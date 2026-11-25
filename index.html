@@ -1,0 +1,7532 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTRON | Power Beyond Limits</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="background-glow"></div>
+    <canvas id="particles"></canvas>
+
+    <header class="navbar">
+        <a href="#" class="logo">ULTRON<span>.</span></a>
+
+        <nav id="nav-menu">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+        </nav>
+
+        <button class="menu-toggle" id="menu-toggle"
+                aria-label="Toggle menu">☰</button>
+    </header>
+
+    <main>
+        <section class="hero" id="home">
+
+            <div class="hero-content">
+                <div class="tag">THE NEXT DIGITAL EXPERIENCE</div>
+
+                <h1>WELCOME TO <span>ULTRON</span></h1>
+
+                <h2>POWER BEYOND LIMITS</h2>
+
+                <p>
+                    Explore a futuristic digital platform
+                    designed for connectivity, transparency
+                    and innovation.
+                </p>
+
+                <div class="hero-buttons">
+                    <button class="btn primary" id="register-btn">
+                        Get Started
+                    </button>
+
+                    <button class="btn secondary" id="login-btn">
+                        Member Login
+                    </button>
+                </div>
+
+                <div class="demo-label">DEMO PLATFORM</div>
+            </div>
+
+            
+<div class="hero-visual infinity-visual">
+
+    <div class="aurora aurora-blue"></div>
+    <div class="aurora aurora-purple"></div>
+    <div class="aurora aurora-pink"></div>
+
+    <div class="hologram-grid"></div>
+
+    <div class="infinity-ring ring-1"></div>
+    <div class="infinity-ring ring-2"></div>
+    <div class="infinity-ring ring-3"></div>
+    <div class="infinity-ring ring-4"></div>
+
+    <div class="infinity-core">
+        <div class="core-shine"></div>
+        <span>U</span>
+    </div>
+
+    <div class="floating-card float-one">
+        <span class="float-icon">✦</span>
+        <div>
+            <strong>ULTRON</strong>
+            <small>Digital Experience</small>
+        </div>
+    </div>
+
+    <div class="floating-card float-two">
+        <span class="float-icon">◈</span>
+        <div>
+            <strong>INFINITY</strong>
+            <small>Beyond Limits</small>
+        </div>
+    </div>
+
+    <div class="floating-card float-three">
+        <span class="status-dot"></span>
+        <div>
+            <strong>DEMO MODE</strong>
+            <small>Platform Preview</small>
+        </div>
+    </div>
+
+</div>
+
+
+        </section>
+
+        <section class="about" id="about">
+            <h2>Discover <span>ULTRON</span></h2>
+            <p>A modern digital experience built for the future.</p>
+        </section>
+
+        <section class="features" id="features">
+            <h2>Platform Features</h2>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>Smart Dashboard</h3>
+                    <p>Explore your digital activity.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3>Digital Network</h3>
+                    <p>Discover your network connections.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3>Rank & Achievements</h3>
+                    <p>Track your milestones.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3>Transparent Records</h3>
+                    <p>View your activity history.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <h2>ULTRON</h2>
+        <p>Power Beyond Limits</p>
+        <p>&copy; 2026 ULTRON. All Rights Reserved.</p>
+    </footer>
+
+    
+<!-- AUTHENTICATION INTERFACE -->
+
+<dialog id="register-modal" class="auth-modal">
+    <button type="button" class="close-modal"
+        aria-label="Close">×</button>
+
+    <div class="auth-header">
+        <h2>ULTRON</h2>
+        <h3>Create Account</h3>
+        <p>Registration Preview</p>
+    </div>
+
+    <form id="register-form">
+
+        <label for="referral-id">Referral ID</label>
+        <input id="referral-id" type="text"
+            placeholder="Enter Referral ID" required>
+
+        <label for="full-name">Full Name</label>
+        <input id="full-name" type="text"
+            placeholder="Enter Full Name" required>
+
+        <label for="mobile">Mobile Number</label>
+        <input id="mobile" type="tel"
+            placeholder="Enter Mobile Number" required>
+
+        <label for="email">Email Address</label>
+        <input id="email" type="email"
+            placeholder="Enter Email Address" required>
+
+        <label for="country">Country</label>
+        <select id="country" required>
+            <option value="">Select Country</option>
+            <option>India</option>
+            <option>Bangladesh</option>
+            <option>Nepal</option>
+            <option>United Arab Emirates</option>
+            <option>United States</option>
+            <option>United Kingdom</option>
+            <option>Other</option>
+        </select>
+
+        <label for="register-password">Password</label>
+        <div class="password-field">
+            <input type="password"
+                id="register-password"
+                placeholder="Create Password"
+                minlength="8" required>
+            <button type="button" class="toggle-password">
+                Show
+            </button>
+        </div>
+
+        <div class="strength-bar">
+            <div id="strength-fill"></div>
+        </div>
+
+        <small id="strength-text"></small>
+
+        <label for="confirm-password">Confirm Password</label>
+        <input type="password"
+            id="confirm-password"
+            placeholder="Confirm Password" required>
+
+        <button type="submit" class="auth-submit">
+            Preview Registration
+        </button>
+
+        <p class="auth-switch">
+            Already have an account?
+            <button type="button" id="switch-login">
+                Login
+            </button>
+        </p>
+
+        <p class="demo-label">
+            DEMO ONLY — USE SAMPLE DETAILS
+        </p>
+
+    </form>
+</dialog>
+
+
+<!-- MEMBER LOGIN -->
+
+<dialog id="login-modal" class="auth-modal">
+    <button type="button" class="close-modal"
+        aria-label="Close">×</button>
+
+    <div class="auth-header">
+        <h2>ULTRON</h2>
+        <h3>Welcome Back</h3>
+        <p>Member Login Preview</p>
+    </div>
+
+    <form id="login-form">
+
+        <label for="login-member-id">Member ID</label>
+        <input type="text" id="login-member-id"
+            placeholder="Enter Member ID" required>
+
+        <label for="login-password">Password</label>
+
+        <div class="password-field">
+            <input type="password" id="login-password"
+                placeholder="Enter Password" required>
+
+            <button type="button" class="toggle-password">
+                Show
+            </button>
+        </div>
+
+        <button type="button" id="forgot-password">
+            Forgot Password?
+        </button>
+
+        <button type="submit" class="auth-submit">
+            Preview Login
+        </button>
+
+        <p class="auth-switch">
+            New to ULTRON?
+            <button type="button" id="switch-register">
+                Create Account
+            </button>
+        </p>
+
+        <p class="demo-label">
+            DEMO ONLY — USE SAMPLE DETAILS
+        </p>
+
+    </form>
+</dialog>
+
+
+<!-- ULTRON V3 MEMBER DASHBOARD -->
+
+<section id="member-dashboard" class="member-dashboard" hidden>
+
+    <!-- SIDEBAR -->
+
+    <aside class="dashboard-sidebar" id="dashboard-sidebar">
+
+        <div class="dashboard-brand">
+            ULTRON<span>.</span>
+        </div>
+
+        <div class="member-info">
+            <div class="member-avatar">U</div>
+            <h3>Demo Member</h3>
+            <p>UL123456</p>
+            <span class="member-status">DEMO ACCOUNT</span>
+        </div>
+
+        <div class="dashboard-menu">
+
+            <button class="dashboard-link active"
+                data-page="dashboard">Dashboard</button>
+
+            <button class="dashboard-link"
+                data-page="deposit">Deposit</button>
+
+            <button class="dashboard-link"
+                data-page="network">My Network</button>
+
+            <button class="dashboard-link"
+                data-page="income">Income Details</button>
+
+            <button class="dashboard-link"
+                data-page="rank">Rank & Achievements</button>
+
+            <button class="dashboard-link"
+                data-page="transfer">Wallet Transfer</button>
+
+            <button class="dashboard-link"
+                data-page="withdrawal">Withdrawal</button>
+
+            <button class="dashboard-link"
+                data-page="transactions">Transaction History</button>
+
+            <button class="dashboard-link"
+                data-page="profile">My Profile</button>
+
+            <button class="dashboard-link"
+                data-page="support">Support</button>
+
+            <button id="dashboard-logout"
+                class="dashboard-link logout-link">Logout</button>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN DASHBOARD -->
+
+    <div class="dashboard-main">
+
+        
+<!-- ULTRON V6 - PREMIUM DASHBOARD HEADER -->
+
+<header class="dashboard-topbar">
+
+    <div class="premium-header-left">
+
+        <button id="sidebar-toggle"
+                aria-label="Toggle Sidebar">
+            &#9776;
+        </button>
+
+        <div class="premium-header-brand">
+
+            <strong>ULTRON<span>.</span></strong>
+
+            <h3>Member Dashboard</h3>
+
+        </div>
+
+    </div>
+
+    <div class="premium-header-right">
+
+<!-- ULTRON V6 - BALANCE PRIVACY -->
+
+<button type="button"
+        id="balance-visibility-toggle"
+        class="balance-visibility-toggle"
+        aria-label="Hide balances"
+        aria-pressed="false"
+        title="Hide balances">
+
+    <svg id="balance-eye-open"
+         width="22"
+         height="22"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+
+        <path d="M2 12s3.6-7 10-7
+                 10 7 10 7-3.6 7-10 7
+                 -10-7-10-7"/>
+
+        <circle cx="12" cy="12" r="3"/>
+
+    </svg>
+
+    <svg id="balance-eye-closed"
+         width="22"
+         height="22"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         hidden>
+
+        <path d="M2 2l20 20"/>
+
+        <path d="M10.5 5.1A11 11 0 0 1 12 5
+                 c6.4 0 10 7 10 7
+                 a15 15 0 0 1-2.5 3.2"/>
+
+        <path d="M6.5 6.5C3.5 8.5 2 12 2 12
+                 s3.6 7 10 7
+                 a10 10 0 0 0 5.5-1.5"/>
+
+    </svg>
+
+</button>
+
+
+        <div class="dashboard-demo">
+            DEMO MODE
+        </div>
+
+        
+<!-- ULTRON V6 - NOTIFICATION CENTER -->
+
+<div class="notification-container">
+
+    <button type="button"
+            id="notification-toggle"
+            class="premium-notification"
+            aria-label="Notifications"
+            aria-expanded="false"
+            aria-controls="notification-panel">
+
+        <svg width="22" height="22"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+            <path d="M18 8a6 6 0 0 0-12 0
+                     c0 7-3 7-3 9h18
+                     c0-2-3-2-3-9"/>
+
+            <path d="M10 21h4"/>
+
+        </svg>
+
+        <span id="notification-count"
+              class="notification-count"
+              hidden>
+            0
+        </span>
+
+    </button>
+
+    <div id="notification-panel"
+         class="notification-panel"
+         hidden>
+
+        <div class="notification-header">
+
+            <div>
+                <h3>Notifications</h3>
+                <small>ULTRON Activity Center</small>
+            </div>
+
+            <button type="button"
+                    id="notification-close"
+                    aria-label="Close notifications">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="notification-actions">
+
+            <button type="button"
+                    id="notification-read-all">
+                Mark All as Read
+            </button>
+
+            <button type="button"
+                    id="notification-clear-all">
+                Clear All
+            </button>
+
+        </div>
+
+        <div id="notification-list"
+             class="notification-list"
+             aria-live="polite">
+        </div>
+
+        <div class="notification-footer">
+            DEMO NOTIFICATIONS
+        </div>
+
+    </div>
+
+</div>
+
+
+        <div class="premium-header-profile">
+
+            <div class="premium-header-avatar">
+                U
+            </div>
+
+            <div class="premium-header-user">
+
+                <strong>Demo Member</strong>
+
+                <small>UL123456</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
+
+        <div class="dashboard-content" id="dashboard-home">
+
+            <div class="dashboard-welcome">
+                <h1>Welcome, <span>Demo Member</span></h1>
+                <p>Your ULTRON Dashboard Overview</p>
+            </div>
+
+            <!-- WITHDRAWAL WALLET -->
+
+            
+<!-- ULTRON V6 - PREMIUM RANK BANNER -->
+
+<div id="dashboard-rank-banner"
+     class="dashboard-rank-banner"
+     hidden>
+
+    <div class="rank-banner-orbit orbit-one"></div>
+
+    <div class="rank-banner-orbit orbit-two"></div>
+
+    <div class="rank-banner-emblem"
+         id="rank-banner-emblem">
+        &#9733;
+    </div>
+
+    <div class="rank-banner-content">
+
+        <span class="rank-banner-label">
+            ULTRON ACHIEVEMENT
+        </span>
+
+        <h2 id="rank-banner-name">
+            UNRANKED
+        </h2>
+
+        <p>Power Beyond Limits</p>
+
+        <small id="rank-banner-number"></small>
+
+    </div>
+
+    <button type="button"
+            id="rank-banner-view"
+            class="rank-banner-button">
+
+        View Achievements &#8594;
+
+    </button>
+
+</div>
+
+            <div class="withdrawal-overview">
+                <p>Withdrawal Wallet</p>
+                <h2>$0.00</h2>
+                <small>Demo Balance</small>
+            </div>
+
+            <!-- INCOME CARDS -->
+
+            <div class="income-grid">
+
+               
+<!-- ULTRON V6 - QUICK ACTION BUTTONS -->
+
+<div class="quick-action-section">
+
+    <h2>Quick Actions</h2>
+
+    <div class="quick-action-grid">
+
+        <button type="button"
+                class="quick-action-card"
+                data-quick-page="deposit"
+                style="--quick-color: #00d9ff;">
+
+            <span class="quick-action-icon">&#8595;</span>
+
+            <strong>Deposit</strong>
+
+            <small>Deposit Overview</small>
+
+        </button>
+
+        <button type="button"
+                class="quick-action-card"
+                data-quick-page="transfer"
+                style="--quick-color: #a855f7;">
+
+            <span class="quick-action-icon">&#8644;</span>
+
+            <strong>Transfer</strong>
+
+            <small>Wallet Transfer</small>
+
+        </button>
+
+        <button type="button"
+                class="quick-action-card"
+                data-quick-page="withdrawal"
+                style="--quick-color: #00ff9d;">
+
+            <span class="quick-action-icon">&#8593;</span>
+
+            <strong>Withdrawal</strong>
+
+            <small>Withdrawal Overview</small>
+
+        </button>
+
+        <button type="button"
+                class="quick-action-card"
+                data-quick-page="network"
+                style="--quick-color: #ff7900;">
+
+            <span class="quick-action-icon">&#9670;</span>
+
+            <strong>My Network</strong>
+
+            <small>Network Overview</small>
+
+        </button>
+
+        <button type="button"
+                class="quick-action-card"
+                data-quick-page="rank"
+                style="--quick-color: #ffd700;">
+
+            <span class="quick-action-icon">&#9733;</span>
+
+            <strong>Achievements</strong>
+
+            <small>Rank Overview</small>
+
+        </button>
+
+        <button type="button"
+                class="quick-action-card"
+                data-quick-page="support"
+                style="--quick-color: #ff0080;">
+
+            <span class="quick-action-icon">&#9742;</span>
+
+            <strong>Support</strong>
+
+            <small>Help Center</small>
+
+        </button>
+
+    </div>
+
+</div>
+
+                <div class="income-card ignite-card">
+                    <div class="income-icon">🔥</div>
+                    <p>Ignite Income</p>
+                    <h2>$0.00</h2>
+                </div>
+
+                <div class="income-card infinity-card">
+                    <div class="income-icon">∞</div>
+                    <p>Infinity Income</p>
+                    <h2>$0.00</h2>
+                </div>
+
+                <div class="income-card pulse-card">
+                    <div class="income-icon">ϟ</div>
+                    <p>Pulse Income</p>
+                    <h2>$0.00</h2>
+                </div>
+
+                <div class="income-card synergy-card">
+                    <div class="income-icon">◈</div>
+                    <p>Synergy Income</p>
+                    <h2>$0.00</h2>
+                </div>
+
+                <div class="income-card prestige-card">
+                    <div class="income-icon">♛</div>
+                    <p>Prestige Income</p>
+                    <h2>$0.00</h2>
+                </div>
+
+                <div class="income-card total-card">
+                    <div class="income-icon">✦</div>
+                    <p>Total Income</p>
+                    <h2>$0.00</h2>
+                </div>
+
+            </div>
+
+            <!-- NETWORK OVERVIEW -->
+
+            
+<!-- ULTRON V6 - INCOME ANALYTICS -->
+
+<div class="analytics-panel">
+
+    <div class="analytics-header">
+
+        <div>
+
+            <h2>Income Analytics</h2>
+
+            <p>Track your income activity</p>
+
+        </div>
+
+        <div class="analytics-filters"
+             role="group"
+             aria-label="Analytics period">
+
+            <button type="button"
+                    class="analytics-filter active"
+                    data-period="7"
+                    aria-pressed="true">
+                7 Days
+            </button>
+
+            <button type="button"
+                    class="analytics-filter"
+                    data-period="30"
+                    aria-pressed="false">
+                30 Days
+            </button>
+
+            <button type="button"
+                    class="analytics-filter"
+                    data-period="365"
+                    aria-pressed="false">
+                1 Year
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="analytics-summary">
+
+        <div>
+
+            <p>Total Recorded Income</p>
+
+            <h2 id="analytics-total">$0.00</h2>
+
+        </div>
+
+        <span class="analytics-demo">
+            DEMO DATA
+        </span>
+
+    </div>
+
+    <div class="analytics-chart-wrapper">
+
+        <svg id="income-analytics-chart"
+             viewBox="0 0 760 280"
+             role="img"
+             aria-label="Demo income analytics chart">
+        </svg>
+
+    </div>
+
+    <div id="analytics-tooltip"
+         class="analytics-tooltip"
+         aria-live="polite">
+
+        No recorded income
+
+    </div>
+
+    <div class="analytics-legend">
+
+        <span class="analytics-legend-dot"></span>
+
+        Total Income
+
+    </div>
+
+    <p class="portal-notice">
+
+        Demo analytics only. No real financial
+        records are connected.
+
+    </p>
+
+</div>
+
+            <div class="network-overview">
+
+                <h2>Network Overview</h2>
+
+                <div class="network-grid">
+
+                    <div class="network-card">
+                        <p>Direct Members</p>
+                        <h2>0</h2>
+                    </div>
+
+                    <div class="network-card">
+                        <p>Total Network</p>
+                        <h2>0</h2>
+                    </div>
+
+                    <div class="network-card">
+                        <p>Active Members</p>
+                        <h2>0</h2>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RECENT ACTIVITY -->
+
+            
+<!-- ULTRON V6 - NETWORK ANALYTICS -->
+
+<div class="network-analytics-panel">
+
+    <div class="network-analytics-header">
+
+        <div>
+            <h2>Network Analytics</h2>
+            <p>Explore your network distribution</p>
+        </div>
+
+        <span class="analytics-demo">DEMO DATA</span>
+
+    </div>
+
+    <div class="network-analytics-summary">
+
+        <p>Total Network Members</p>
+
+        <h2 id="network-analytics-total">0</h2>
+
+        <small>5 Network Levels</small>
+
+    </div>
+
+    <div id="network-level-bars"
+         class="network-level-bars">
+    </div>
+
+    <div class="network-level-details"
+         aria-live="polite">
+
+        <h3 id="selected-network-level">
+            Level 1 Overview
+        </h3>
+
+        <div class="network-detail-grid">
+
+            <div>
+                <p>Total Members</p>
+                <strong id="selected-level-total">0</strong>
+            </div>
+
+            <div>
+                <p>Active Members</p>
+                <strong id="selected-level-active">0</strong>
+            </div>
+
+            <div>
+                <p>Inactive Members</p>
+                <strong id="selected-level-inactive">0</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <button type="button"
+            id="view-full-network"
+            class="network-view-button">
+
+        View Full Network &#8594;
+
+    </button>
+
+    <p class="portal-notice">
+        Demo analytics only. No live member records
+        are connected.
+    </p>
+
+</div>
+
+            <div class="recent-activity">
+                <h2>Recent Activity</h2>
+                <p>No transactions available.</p>
+            </div>
+
+        </div>
+
+<!-- ULTRON DEPOSIT PAGE -->
+
+<div class="dashboard-content dashboard-page"
+     id="page-deposit" hidden>
+
+    <div class="dashboard-welcome">
+        <h1><span>Deposit</span></h1>
+        <p>Cryptocurrency Deposit Overview</p>
+    </div>
+
+    <div class="withdrawal-overview">
+        <p>Total Approved Deposit</p>
+        <h2>$0.00</h2>
+        <small>Demo Balance</small>
+    </div>
+
+    <div class="portal-panel">
+
+        <h2>Deposit Information</h2>
+
+        <form class="portal-form" id="deposit-preview-form">
+
+            <label>Cryptocurrency</label>
+
+            <select disabled>
+                <option>USDT - Tether</option>
+            </select>
+
+            <label>Blockchain Network</label>
+
+            <input type="text"
+                   value="BNB Smart Chain (BEP20)"
+                   readonly>
+
+            <label>Deposit Address</label>
+
+            <input type="text"
+                   value="Not configured - Demo only"
+                   readonly>
+
+            <label>Deposit Amount (USDT)</label>
+
+            <input type="number"
+                   placeholder="0.00"
+                   disabled>
+
+            <label>Transaction Hash</label>
+
+            <input type="text"
+                   placeholder="Transaction Hash Preview"
+                   disabled>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+                Deposit Preview Only
+            </button>
+
+            <p class="portal-notice">
+                DEMO MODE - Real deposits are disabled.
+            </p>
+
+        </form>
+
+    </div>
+
+    <div class="portal-panel">
+
+        <h2>Deposit History</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+                    <tr>
+                        <th>Date (IST)</th>
+                        <th>Currency</th>
+                        <th>Amount</th>
+                        <th>Network</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="5">
+                            No deposit records available.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ULTRON MY NETWORK PAGE -->
+
+<div class="dashboard-content dashboard-page"
+     id="page-network" hidden>
+
+    <div class="dashboard-welcome">
+        <h1><span>My Network</span></h1>
+        <p>Explore Your Digital Network</p>
+    </div>
+
+    <!-- NETWORK SUMMARY -->
+
+    <div class="income-grid">
+
+        <div class="income-card pulse-card">
+            <div class="income-icon">◎</div>
+            <p>Direct Members</p>
+            <h2>0</h2>
+        </div>
+
+        <div class="income-card infinity-card">
+            <div class="income-icon">∞</div>
+            <p>Total Network</p>
+            <h2>0</h2>
+        </div>
+
+        <div class="income-card synergy-card">
+            <div class="income-icon">✓</div>
+            <p>Active Members</p>
+            <h2>0</h2>
+        </div>
+
+        <div class="income-card ignite-card">
+            <div class="income-icon">○</div>
+            <p>Inactive Members</p>
+            <h2>0</h2>
+        </div>
+
+    </div>
+
+    <!-- REFERRAL INFORMATION -->
+
+    <div class="portal-panel">
+
+        <h2>My Referral Link</h2>
+
+        <div class="portal-form">
+
+            <label>Referral ID</label>
+
+            <input type="text"
+                   value="UL123456"
+                   readonly>
+
+            <label>Referral Link</label>
+
+            <input type="text"
+                   value="Demo referral - Not configured"
+                   readonly>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+                Copy Referral Link
+            </button>
+
+            <p class="portal-notice">
+                DEMO MODE - Referral registration is not connected.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- LEVEL-WISE NETWORK -->
+
+    <div class="portal-panel">
+
+        <h2>Level-wise Network</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+                    <tr>
+                        <th>Level</th>
+                        <th>Total Members</th>
+                        <th>Active</th>
+                        <th>Inactive</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Level 1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+
+                    <tr>
+                        <td>Level 2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+
+                    <tr>
+                        <td>Level 3</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+
+                    <tr>
+                        <td>Level 4</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+
+                    <tr>
+                        <td>Level 5</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- NETWORK TREE -->
+
+    <div class="portal-panel">
+
+        <h2>Network Tree</h2>
+
+        <div class="network-tree">
+
+            <div class="tree-root">
+                <div class="tree-avatar">U</div>
+                <h3>Demo Member</h3>
+                <p>UL123456</p>
+            </div>
+
+            <div class="tree-connector"></div>
+
+            <div class="tree-empty">
+                No direct members available.
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- DIRECT MEMBER LIST -->
+
+    <div class="portal-panel">
+
+        <h2>Direct Member List</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+                    <tr>
+                        <th>Member ID</th>
+                        <th>Name</th>
+                        <th>Joining Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="4">
+                            No members available.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ULTRON INCOME DETAILS PAGE -->
+
+<div class="dashboard-content dashboard-page"
+     id="page-income" hidden>
+
+    <div class="dashboard-welcome">
+        <h1><span>Income Details</span></h1>
+        <p>Track Your Income Overview</p>
+    </div>
+
+    <!-- TOTAL LIFETIME INCOME -->
+
+    <div class="withdrawal-overview">
+        <p>Total Lifetime Income</p>
+        <h2>$0.00</h2>
+        <small>All Income Categories - Demo</small>
+    </div>
+
+    <!-- INCOME DETAILS CARDS -->
+
+    <div class="income-grid">
+
+        <!-- IGNITE INCOME -->
+
+        <div class="income-card ignite-card">
+
+            <div class="income-icon">🔥</div>
+
+            <h3>Ignite Income</h3>
+
+            <div class="income-detail-row">
+                <p>Lifetime Income</p>
+                <h2>$0.00</h2>
+            </div>
+
+            <div class="income-detail-row">
+                <p>Wallet Balance</p>
+                <h2>$0.00</h2>
+            </div>
+
+        </div>
+
+        <!-- INFINITY INCOME -->
+
+        <div class="income-card infinity-card">
+
+            <div class="income-icon">∞</div>
+
+            <h3>Infinity Income</h3>
+
+            <div class="income-detail-row">
+                <p>Lifetime Income</p>
+                <h2>$0.00</h2>
+            </div>
+
+            <div class="income-detail-row">
+                <p>Wallet Balance</p>
+                <h2>$0.00</h2>
+            </div>
+
+        </div>
+
+        <!-- PULSE INCOME -->
+
+        <div class="income-card pulse-card">
+
+            <div class="income-icon">ϟ</div>
+
+            <h3>Pulse Income</h3>
+
+            <div class="income-detail-row">
+                <p>Lifetime Income</p>
+                <h2>$0.00</h2>
+            </div>
+
+            <div class="income-detail-row">
+                <p>Wallet Balance</p>
+                <h2>$0.00</h2>
+            </div>
+
+        </div>
+
+        <!-- SYNERGY INCOME -->
+
+        <div class="income-card synergy-card">
+
+            <div class="income-icon">◈</div>
+
+            <h3>Synergy Income</h3>
+
+            <div class="income-detail-row">
+                <p>Lifetime Income</p>
+                <h2>$0.00</h2>
+            </div>
+
+            <div class="income-detail-row">
+                <p>Wallet Balance</p>
+                <h2>$0.00</h2>
+            </div>
+
+        </div>
+
+        <!-- PRESTIGE INCOME -->
+
+        <div class="income-card prestige-card">
+
+            <div class="income-icon">♛</div>
+
+            <h3>Prestige Income</h3>
+
+            <div class="income-detail-row">
+                <p>Lifetime Income</p>
+                <h2>$0.00</h2>
+            </div>
+
+            <div class="income-detail-row">
+                <p>Wallet Balance</p>
+                <h2>$0.00</h2>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- INCOME HISTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Income History</h2>
+
+        <div class="portal-form">
+
+            <label for="income-filter">
+                Select Income Type
+            </label>
+
+            <select id="income-filter">
+
+                <option value="all">
+                    All Income Types
+                </option>
+
+                <option value="ignite">
+                    Ignite Income
+                </option>
+
+                <option value="infinity">
+                    Infinity Income
+                </option>
+
+                <option value="pulse">
+                    Pulse Income
+                </option>
+
+                <option value="synergy">
+                    Synergy Income
+                </option>
+
+                <option value="prestige">
+                    Prestige Income
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Date (IST)</th>
+                        <th>Income Type</th>
+                        <th>Reference ID</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="income-history-body">
+
+                    <tr>
+                        <td colspan="5">
+                            No income records available.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+            DEMO MODE - No real income or payouts
+            are generated.
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ULTRON RANK & ACHIEVEMENTS PAGE -->
+
+<div class="dashboard-content dashboard-page"
+     id="page-rank" hidden>
+
+    <div class="dashboard-welcome">
+        <h1><span>Rank & Achievements</span></h1>
+        <p>Explore Your Achievement Journey</p>
+    </div>
+
+    <!-- CURRENT RANK -->
+
+    <div class="portal-panel current-rank-panel">
+
+        <div class="current-rank-icon">♢</div>
+
+        <p>Current Rank</p>
+
+        <h2>UNRANKED</h2>
+
+        <small>No rank achieved yet.</small>
+
+        <div class="rank-progress">
+            <div class="rank-progress-fill"
+                 style="width: 0%"></div>
+        </div>
+
+        <p>Demo Progress: 0%</p>
+
+    </div>
+
+    <!-- RANK COLLECTION -->
+
+    <div class="portal-panel">
+
+        <h2>Rank Collection</h2>
+
+        <div class="rank-grid">
+
+            <div class="rank-card"
+                 style="--rank-color: #ff7900">
+
+                <div class="rank-emblem">🔥</div>
+                <small>RANK 01</small>
+                <h3>IGNITOR</h3>
+                <span class="rank-status">LOCKED</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #00d9ff">
+
+                <div class="rank-emblem">ϟ</div>
+                <small>RANK 02</small>
+                <h3>VOLTEX</h3>
+                <span class="rank-status">LOCKED</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #a855f7">
+
+                <div class="rank-emblem">✦</div>
+                <small>RANK 03</small>
+                <h3>PULSAR</h3>
+                <span class="rank-status">LOCKED</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #00ff9d">
+
+                <div class="rank-emblem">⬡</div>
+                <small>RANK 04</small>
+                <h3>NEXION</h3>
+                <span class="rank-status">LOCKED</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #ff0080">
+
+                <div class="rank-emblem">★</div>
+                <small>RANK 05</small>
+                <h3>QUASAR</h3>
+                <span class="rank-status">LOCKED</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #397bff">
+
+                <div class="rank-emblem">◎</div>
+                <small>RANK 06</small>
+                <h3>VORTEX</h3>
+                <span class="rank-status">LOCKED</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #c084fc">
+
+                <div class="rank-emblem">✧</div>
+                <small>RANK 07</small>
+                <h3>ASTRION</h3>
+                <span class="rank-status">LOCKED</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #ff5577">
+
+                <div class="rank-emblem">◆</div>
+                <small>RANK 08</small>
+                <h3>NOVARIS</h3>
+                <span class="rank-status">LOCKED</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #ffd700">
+
+                <div class="rank-emblem">♜</div>
+                <small>RANK 09</small>
+                <h3>TITANEX</h3>
+                <span class="rank-status">LOCKED</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #00ffe5">
+
+                <div class="rank-emblem">♛</div>
+                <small>RANK 10</small>
+                <h3>INFINION</h3>
+                <span class="rank-status">LOCKED</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ACHIEVEMENT HISTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Achievement History</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+                    <tr>
+                        <th>Date (IST)</th>
+                        <th>Rank</th>
+                        <th>Achievement</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td colspan="4">
+                            No achievements available.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+            DEMO MODE - Rank qualification and
+            financial rewards are not enabled.
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ULTRON WALLET TRANSFER PAGE -->
+
+<div class="dashboard-content dashboard-page"
+     id="page-transfer" hidden>
+
+    <div class="dashboard-welcome">
+        <h1><span>Wallet Transfer</span></h1>
+        <p>Internal Wallet Transfer Overview</p>
+    </div>
+
+    <!-- WITHDRAWAL WALLET BALANCE -->
+
+    <div class="withdrawal-overview">
+
+        <p>Withdrawal Wallet Balance</p>
+        <h2>$0.00</h2>
+        <small>Demo Balance</small>
+
+    </div>
+
+    <!-- WALLET TRANSFER FORM -->
+
+    <div class="portal-panel">
+
+        <h2>Internal Wallet Transfer</h2>
+
+        <form class="portal-form"
+              id="wallet-transfer-form">
+
+            <label for="transfer-wallet">
+                Transfer From
+            </label>
+
+            <select id="transfer-wallet">
+
+                <option value="">
+                    Select Income Wallet
+                </option>
+
+                <option value="ignite">
+                    Ignite Income Wallet
+                </option>
+
+                <option value="infinity">
+                    Infinity Income Wallet
+                </option>
+
+                <option value="pulse">
+                    Pulse Income Wallet
+                </option>
+
+                <option value="synergy">
+                    Synergy Income Wallet
+                </option>
+
+                <option value="prestige">
+                    Prestige Income Wallet
+                </option>
+
+            </select>
+
+            <p class="portal-notice">
+                Available Balance: $0.00
+            </p>
+
+            <div class="transfer-arrow">↓</div>
+
+            <label for="transfer-destination">
+                Transfer To
+            </label>
+
+            <input type="text"
+                   id="transfer-destination"
+                   value="Withdrawal Wallet"
+                   readonly>
+
+            <label for="transfer-amount">
+                Transfer Amount ($)
+            </label>
+
+            <input type="number"
+                   id="transfer-amount"
+                   placeholder="0.00"
+                   disabled>
+
+            <!-- TRANSFER SUMMARY -->
+
+            <div class="transfer-summary">
+
+                <div class="summary-row">
+
+                    <span>Transfer Amount</span>
+                    <strong>$0.00</strong>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Transfer Fee</span>
+                    <strong>$0.00</strong>
+
+                </div>
+
+                <div class="summary-row net-transfer">
+
+                    <span>Net Transfer</span>
+                    <strong>$0.00</strong>
+
+                </div>
+
+            </div>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Transfer Preview Only
+
+            </button>
+
+            <p class="portal-notice">
+
+                DEMO MODE - Real wallet transfers
+                are disabled.
+
+            </p>
+
+        </form>
+
+    </div>
+
+    <!-- TRANSFER HISTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Transfer History</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Date (IST)</th>
+                        <th>From Wallet</th>
+                        <th>To Wallet</th>
+                        <th>Amount</th>
+                        <th>Fee</th>
+                        <th>Net Amount</th>
+                        <th>Status</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td colspan="7">
+                            No transfer records available.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ULTRON WITHDRAWAL PAGE -->
+
+<div class="dashboard-content dashboard-page"
+     id="page-withdrawal" hidden>
+
+    <div class="dashboard-welcome">
+        <h1><span>Withdrawal</span></h1>
+        <p>Manage Your Withdrawal Requests</p>
+    </div>
+
+    <!-- AVAILABLE BALANCE -->
+
+    <div class="withdrawal-overview">
+
+        <p>Available Withdrawal Balance</p>
+        <h2>$0.00</h2>
+        <small>Demo Balance</small>
+
+    </div>
+
+    <!-- WITHDRAWAL SUMMARY -->
+
+    <div class="income-grid">
+
+        <div class="income-card ignite-card">
+
+            <div class="income-icon">◷</div>
+            <p>Pending Withdrawal</p>
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="income-card synergy-card">
+
+            <div class="income-icon">✓</div>
+            <p>Total Withdrawn</p>
+            <h2>$0.00</h2>
+
+        </div>
+
+    </div>
+
+    <!-- WITHDRAWAL FORM -->
+
+    <div class="portal-panel">
+
+        <h2>Withdrawal Request</h2>
+
+        <form class="portal-form"
+              id="withdrawal-preview-form">
+
+            <label for="withdrawal-currency">
+                Cryptocurrency
+            </label>
+
+            <select id="withdrawal-currency" disabled>
+
+                <option value="usdt">
+                    USDT - Tether
+                </option>
+
+            </select>
+
+            <label for="withdrawal-network">
+                Blockchain Network
+            </label>
+
+            <input type="text"
+                   id="withdrawal-network"
+                   value="BNB Smart Chain (BEP20)"
+                   readonly>
+
+            <label for="withdrawal-address">
+                Receiving Wallet Address
+            </label>
+
+            <input type="text"
+                   id="withdrawal-address"
+                   placeholder="Wallet Address Preview"
+                   disabled>
+
+            <label for="withdrawal-amount">
+                Withdrawal Amount ($)
+            </label>
+
+            <input type="number"
+                   id="withdrawal-amount"
+                   placeholder="0.00"
+                   disabled>
+
+            <!-- WITHDRAWAL AMOUNT SUMMARY -->
+
+            <div class="transfer-summary">
+
+                <div class="summary-row">
+
+                    <span>Withdrawal Amount</span>
+                    <strong>$0.00</strong>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Withdrawal Fee</span>
+                    <strong>$0.00</strong>
+
+                </div>
+
+                <div class="summary-row net-transfer">
+
+                    <span>Net Receivable</span>
+                    <strong>$0.00</strong>
+
+                </div>
+
+            </div>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Withdrawal Preview Only
+
+            </button>
+
+            <p class="portal-notice">
+
+                DEMO MODE - Real withdrawals
+                are disabled.
+
+            </p>
+
+        </form>
+
+    </div>
+
+    <!-- WITHDRAWAL HISTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Withdrawal History</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Date (IST)</th>
+                        <th>Currency</th>
+                        <th>Amount</th>
+                        <th>Fee</th>
+                        <th>Net Amount</th>
+                        <th>Status</th>
+                        <th>Transaction Hash</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td colspan="8">
+                            No withdrawal records available.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ULTRON TRANSACTION HISTORY PAGE -->
+
+<div class="dashboard-content dashboard-page"
+     id="page-transactions" hidden>
+
+    <div class="dashboard-welcome">
+
+        <h1><span>Transaction History</span></h1>
+
+        <p>Track All Your Digital Transactions</p>
+
+    </div>
+
+    <!-- TRANSACTION SUMMARY -->
+
+    <div class="income-grid">
+
+        <div class="income-card pulse-card">
+
+            <div class="income-icon">↻</div>
+            <p>Total Transactions</p>
+            <h2>0</h2>
+
+        </div>
+
+        <div class="income-card synergy-card">
+
+            <div class="income-icon">✓</div>
+            <p>Completed</p>
+            <h2>0</h2>
+
+        </div>
+
+        <div class="income-card ignite-card">
+
+            <div class="income-icon">◷</div>
+            <p>Pending</p>
+            <h2>0</h2>
+
+        </div>
+
+        <div class="income-card total-card">
+
+            <div class="income-icon">×</div>
+            <p>Rejected</p>
+            <h2>0</h2>
+
+        </div>
+
+    </div>
+
+    <!-- TRANSACTION FILTERS -->
+
+    <div class="portal-panel">
+
+        <h2>Transaction Filters</h2>
+
+        <form class="portal-form"
+              id="transaction-filter-form">
+
+            <label for="transaction-type">
+                Transaction Type
+            </label>
+
+            <select id="transaction-type">
+
+                <option value="all">
+                    All Transactions
+                </option>
+
+                <option value="deposit">
+                    Deposit
+                </option>
+
+                <option value="ignite">
+                    Ignite Income
+                </option>
+
+                <option value="infinity">
+                    Infinity Income
+                </option>
+
+                <option value="pulse">
+                    Pulse Income
+                </option>
+
+                <option value="synergy">
+                    Synergy Income
+                </option>
+
+                <option value="prestige">
+                    Prestige Income
+                </option>
+
+                <option value="transfer">
+                    Wallet Transfer
+                </option>
+
+                <option value="withdrawal">
+                    Withdrawal
+                </option>
+
+            </select>
+
+            <label for="transaction-status">
+                Transaction Status
+            </label>
+
+            <select id="transaction-status">
+
+                <option value="all">
+                    All Status
+                </option>
+
+                <option value="completed">
+                    Completed
+                </option>
+
+                <option value="pending">
+                    Pending
+                </option>
+
+                <option value="rejected">
+                    Rejected
+                </option>
+
+            </select>
+
+            <label for="transaction-from-date">
+                From Date (IST)
+            </label>
+
+            <input type="date"
+                   id="transaction-from-date">
+
+            <label for="transaction-to-date">
+                To Date (IST)
+            </label>
+
+            <input type="date"
+                   id="transaction-to-date">
+
+            <button type="submit"
+                    class="portal-submit"
+                    disabled>
+
+                Apply Filters
+
+            </button>
+
+            <button type="reset"
+                    class="portal-submit">
+
+                Reset Filters
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- TRANSACTION RECORDS -->
+
+    <div class="portal-panel">
+
+        <h2>Transaction Records</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Date (IST)</th>
+                        <th>Transaction Type</th>
+                        <th>Wallet</th>
+                        <th>Credit / Debit</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Reference ID</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="transaction-history-body">
+
+                    <tr>
+
+                        <td colspan="8">
+                            No transactions available.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - No real financial
+            transactions are recorded.
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ULTRON MY PROFILE PAGE -->
+
+<div class="dashboard-content dashboard-page"
+     id="page-profile" hidden>
+
+    <div class="dashboard-welcome">
+
+        <h1><span>My Profile</span></h1>
+        <p>Manage Your Personal Information</p>
+
+    </div>
+
+    <!-- PROFILE HEADER -->
+
+    <div class="portal-panel profile-header">
+
+        <div class="profile-avatar">U</div>
+
+        <h2>Demo Member</h2>
+
+        <p>UL123456</p>
+
+        <span class="member-status">
+            DEMO ACCOUNT
+        </span>
+
+    </div>
+
+    <!-- PERSONAL INFORMATION -->
+
+    <div class="portal-panel">
+
+        <h2>Personal Information</h2>
+
+        <div class="portal-form">
+
+            <label for="profile-name">
+                Full Name
+            </label>
+
+            <input type="text"
+                   id="profile-name"
+                   value="Demo Member"
+                   readonly>
+
+            <label for="profile-mobile">
+                Mobile Number
+            </label>
+
+            <input type="text"
+                   id="profile-mobile"
+                   value="Not configured"
+                   readonly>
+
+            <label for="profile-email">
+                Email Address
+            </label>
+
+            <input type="text"
+                   id="profile-email"
+                   value="Not configured"
+                   readonly>
+
+            <label for="profile-country">
+                Country
+            </label>
+
+            <input type="text"
+                   id="profile-country"
+                   value="India"
+                   readonly>
+
+        </div>
+
+    </div>
+
+    <!-- ACCOUNT INFORMATION -->
+
+    <div class="portal-panel">
+
+        <h2>Account Information</h2>
+
+        <div class="portal-form">
+
+            <label for="profile-member-id">
+                Member ID
+            </label>
+
+            <input type="text"
+                   id="profile-member-id"
+                   value="UL123456"
+                   readonly>
+
+            <label for="profile-referral-id">
+                Referral ID
+            </label>
+
+            <input type="text"
+                   id="profile-referral-id"
+                   value="Not configured"
+                   readonly>
+
+            <label for="profile-joining-date">
+                Joining Date (IST)
+            </label>
+
+            <input type="text"
+                   id="profile-joining-date"
+                   value="Not available"
+                   readonly>
+
+            <label for="profile-account-status">
+                Account Status
+            </label>
+
+            <input type="text"
+                   id="profile-account-status"
+                   value="DEMO ACCOUNT"
+                   readonly>
+
+        </div>
+
+    </div>
+
+    <!-- PASSWORD SECURITY -->
+
+    <div class="portal-panel">
+
+        <h2>Change Password</h2>
+
+        <form class="portal-form"
+              id="change-password-form">
+
+            <label for="current-password">
+                Current Password
+            </label>
+
+            <input type="password"
+                   id="current-password"
+                   placeholder="Enter Current Password"
+                   disabled>
+
+            <label for="new-password">
+                New Password
+            </label>
+
+            <input type="password"
+                   id="new-password"
+                   placeholder="Enter New Password"
+                   disabled>
+
+            <label for="confirm-new-password">
+                Confirm New Password
+            </label>
+
+            <input type="password"
+                   id="confirm-new-password"
+                   placeholder="Confirm New Password"
+                   disabled>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Password Update Preview
+
+            </button>
+
+            <p class="portal-notice">
+
+                DEMO MODE - Real password updates
+                are not enabled.
+
+            </p>
+
+        </form>
+
+    </div>
+
+    <!-- ACCOUNT SECURITY -->
+
+    <div class="portal-panel">
+
+        <h2>Account Security</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Email Verification</span>
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Mobile Verification</span>
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Last Login</span>
+                <strong>Not available</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Account Security</span>
+                <strong>Demo Mode</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ULTRON SUPPORT PAGE -->
+
+<div class="dashboard-content dashboard-page"
+     id="page-support" hidden>
+
+    <div class="dashboard-welcome">
+
+        <h1><span>Support Center</span></h1>
+
+        <p>How Can We Help You?</p>
+
+    </div>
+
+    <!-- SUPPORT HEADER -->
+
+    <div class="portal-panel support-header">
+
+        <div class="support-icon">☏</div>
+
+        <h2>ULTRON SUPPORT</h2>
+
+        <p>Member Assistance Center</p>
+
+    </div>
+
+    <!-- SUPPORT SUMMARY -->
+
+    <div class="income-grid">
+
+        <div class="income-card pulse-card">
+
+            <div class="income-icon">✉</div>
+            <p>Open Tickets</p>
+            <h2>0</h2>
+
+        </div>
+
+        <div class="income-card ignite-card">
+
+            <div class="income-icon">◷</div>
+            <p>Pending Tickets</p>
+            <h2>0</h2>
+
+        </div>
+
+        <div class="income-card synergy-card">
+
+            <div class="income-icon">✓</div>
+            <p>Resolved Tickets</p>
+            <h2>0</h2>
+
+        </div>
+
+    </div>
+
+    <!-- CREATE SUPPORT TICKET -->
+
+    <div class="portal-panel">
+
+        <h2>Create Support Ticket</h2>
+
+        <form class="portal-form"
+              id="support-ticket-form">
+
+            <label for="support-category">
+                Support Category
+            </label>
+
+            <select id="support-category">
+
+                <option value="">
+                    Select Category
+                </option>
+
+                <option value="account">
+                    Account & Login
+                </option>
+
+                <option value="deposit">
+                    Deposit Related
+                </option>
+
+                <option value="withdrawal">
+                    Withdrawal Related
+                </option>
+
+                <option value="income">
+                    Income Related
+                </option>
+
+                <option value="network">
+                    Network Related
+                </option>
+
+                <option value="wallet">
+                    Wallet Related
+                </option>
+
+                <option value="technical">
+                    Technical Issue
+                </option>
+
+                <option value="other">
+                    Other
+                </option>
+
+            </select>
+
+            <label for="support-subject">
+                Subject
+            </label>
+
+            <input type="text"
+                   id="support-subject"
+                   placeholder="Enter Subject"
+                   maxlength="100"
+                   disabled>
+
+            <label for="support-message">
+                Message
+            </label>
+
+            <textarea id="support-message"
+                      rows="6"
+                      maxlength="2000"
+                      placeholder="Describe your issue..."
+                      disabled></textarea>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Submit Ticket Preview
+
+            </button>
+
+            <p class="portal-notice">
+
+                DEMO MODE - Support service
+                is not connected.
+
+            </p>
+
+        </form>
+
+    </div>
+
+    <!-- SUPPORT TICKET HISTORY -->
+
+    <div class="portal-panel">
+
+        <h2>My Support Tickets</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Ticket ID</th>
+                        <th>Date (IST)</th>
+                        <th>Category</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Last Updated</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td colspan="6">
+                            No support tickets available.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- SECURITY NOTICE -->
+
+    <div class="portal-panel">
+
+        <h2>Security Reminder</h2>
+
+        <p class="portal-notice">
+
+            Never share your password, private key,
+            recovery phrase or OTP with anyone.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     ULTRON V5 - ADMIN LOGIN INTERFACE
+====================================== -->
+
+<dialog id="admin-login-modal"
+        class="auth-modal admin-auth-modal">
+
+    <button type="button"
+            class="close-modal"
+            aria-label="Close">
+
+        &times;
+
+    </button>
+
+    <!-- ADMIN LOGIN HEADER -->
+
+    <div class="admin-auth-header">
+
+        <div class="admin-security-icon">
+
+            &#9881;
+
+        </div>
+
+        <h2>ULTRON<span>.</span></h2>
+
+        <h3>ADMIN ACCESS</h3>
+
+        <p>Administration Control Center</p>
+
+    </div>
+
+    <!-- ADMIN LOGIN FORM -->
+
+    <form id="admin-login-form">
+
+        <label for="admin-login-id">
+
+            Administrator ID
+
+        </label>
+
+        <input type="text"
+               id="admin-login-id"
+               placeholder="Enter Admin ID"
+               autocomplete="off"
+               required>
+
+        <label for="admin-login-password">
+
+            Password
+
+        </label>
+
+        <div class="password-field">
+
+            <input type="password"
+                   id="admin-login-password"
+                   placeholder="Enter Password"
+                   autocomplete="off"
+                   required>
+
+            <button type="button"
+                    class="toggle-password">
+
+                Show
+
+            </button>
+
+        </div>
+
+        <button type="submit"
+                class="auth-submit admin-auth-submit">
+
+            ACCESS DEMO PANEL
+
+        </button>
+
+        <div class="admin-security-notice">
+
+            <span>DEMO MODE</span>
+
+            <p>
+
+                No real administrator authentication.
+                Use sample credentials only.
+
+            </p>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<!-- =====================================
+     ULTRON V5 - ADMIN DASHBOARD
+====================================== -->
+
+<section id="admin-dashboard"
+         class="admin-dashboard"
+         hidden>
+
+    <!-- ADMIN SIDEBAR -->
+
+    <aside class="admin-sidebar"
+           id="admin-sidebar">
+
+        <div class="admin-brand">
+
+            ULTRON<span>.</span>
+
+        </div>
+
+        <div class="admin-profile">
+
+            <div class="admin-avatar">A</div>
+
+            <h3>Administrator</h3>
+
+            <p>ULADMIN</p>
+
+            <span class="admin-role">
+                DEMO ADMIN
+            </span>
+
+        </div>
+
+        <!-- ADMIN NAVIGATION -->
+
+        <div class="admin-menu">
+
+            <button class="admin-link active"
+                    data-admin-page="dashboard">
+                Admin Dashboard
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="members">
+                Member Management
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="deposits">
+                Deposit Management
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="withdrawals">
+                Withdrawal Management
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="network">
+                Network Management
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="income">
+                Income Monitoring
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="ranks">
+                Rank Management
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="reports">
+                Wallet & Transaction Reports
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="crypto">
+                Crypto Settings
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="settings">
+                System Settings
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="support">
+                Support Management
+            </button>
+
+            <button class="admin-link"
+                    data-admin-page="security">
+                Security & Audit Logs
+            </button>
+
+            <button class="admin-link admin-logout"
+                    id="admin-logout">
+                Logout
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- ADMIN MAIN CONTENT -->
+
+    <div class="admin-main">
+
+        <!-- ADMIN TOPBAR -->
+
+        <header class="admin-topbar">
+
+            <button id="admin-sidebar-toggle"
+                    aria-label="Toggle Admin Sidebar">
+
+                &#9776;
+
+            </button>
+
+            <h3 id="admin-page-title">
+
+                Admin Dashboard
+
+            </h3>
+
+            <div class="admin-demo-label">
+
+                DEMO MODE
+
+            </div>
+
+        </header>
+
+        <!-- ADMIN DASHBOARD HOME -->
+
+        <div class="admin-content"
+             id="admin-home">
+
+            <div class="admin-welcome">
+
+                <h1>
+
+                    Welcome, <span>Admin</span>
+
+                </h1>
+
+                <p>
+
+                    ULTRON Platform Management Overview
+
+                </p>
+
+            </div>
+
+            <!-- ADMIN STATISTICS -->
+
+            <div class="admin-stats-grid">
+    
+<!-- ULTRON V6 - ADMIN QUICK MANAGEMENT -->
+
+<div class="admin-quick-section">
+
+    <div class="admin-quick-header">
+
+        <div>
+            <h2>Quick Management</h2>
+            <p>Administration Control Center</p>
+        </div>
+
+        <span class="analytics-demo">DEMO MODE</span>
+
+    </div>
+
+    <div class="admin-quick-grid">
+
+        <button type="button"
+                class="admin-quick-card"
+                data-admin-quick="members"
+                style="--quick-color: #00d9ff;">
+
+            <span class="admin-quick-icon">&#9673;</span>
+            <strong>Members</strong>
+            <small>Member Management</small>
+
+        </button>
+
+        <button type="button"
+                class="admin-quick-card"
+                data-admin-quick="deposits"
+                style="--quick-color: #a855f7;">
+
+            <span class="admin-quick-icon">&#8595;</span>
+            <strong>Deposits</strong>
+            <small>Deposit Overview</small>
+
+        </button>
+
+        <button type="button"
+                class="admin-quick-card"
+                data-admin-quick="withdrawals"
+                style="--quick-color: #ff7900;">
+
+            <span class="admin-quick-icon">&#8593;</span>
+            <strong>Withdrawals</strong>
+            <small>Withdrawal Overview</small>
+
+        </button>
+
+        <button type="button"
+                class="admin-quick-card"
+                data-admin-quick="network"
+                style="--quick-color: #00ff9d;">
+
+            <span class="admin-quick-icon">&#9670;</span>
+            <strong>Network</strong>
+            <small>Network Management</small>
+
+        </button>
+
+        <button type="button"
+                class="admin-quick-card"
+                data-admin-quick="reports"
+                style="--quick-color: #ffd700;">
+
+            <span class="admin-quick-icon">&#9638;</span>
+            <strong>Reports</strong>
+            <small>Transaction Reports</small>
+
+        </button>
+
+        <button type="button"
+                class="admin-quick-card"
+                data-admin-quick="security"
+                style="--quick-color: #ff0080;">
+
+            <span class="admin-quick-icon">&#9881;</span>
+            <strong>Security</strong>
+            <small>Security &amp; Audit Logs</small>
+
+        </button>
+
+    </div>
+
+</div>
+            
+
+                <div class="admin-stat-card"
+                     style="--admin-accent: #00d9ff;">
+
+                    <div class="admin-stat-icon">
+                        &#9673;
+                    </div>
+
+                    <p>Total Members</p>
+
+                    <h2>0</h2>
+
+                </div>
+
+                <div class="admin-stat-card"
+                     style="--admin-accent: #00ff9d;">
+
+                    <div class="admin-stat-icon">
+                        &#10003;
+                    </div>
+
+                    <p>Active Members</p>
+
+                    <h2>0</h2>
+
+                </div>
+
+                <div class="admin-stat-card"
+                     style="--admin-accent: #ff5577;">
+
+                    <div class="admin-stat-icon">
+                        &#10005;
+                    </div>
+
+                    <p>Blocked Members</p>
+
+                    <h2>0</h2>
+
+                </div>
+
+                <div class="admin-stat-card"
+                     style="--admin-accent: #a855f7;">
+
+                    <div class="admin-stat-icon">
+                        &#8595;
+                    </div>
+
+                    <p>Total Deposits</p>
+
+                    <h2>$0.00</h2>
+
+                </div>
+
+                <div class="admin-stat-card"
+                     style="--admin-accent: #ff7900;">
+
+                    <div class="admin-stat-icon">
+                        &#8593;
+                    </div>
+
+                    <p>Total Withdrawals</p>
+
+                    <h2>$0.00</h2>
+
+                </div>
+
+                <div class="admin-stat-card"
+                     style="--admin-accent: #ffd700;">
+
+                    <div class="admin-stat-icon">
+                        &#9733;
+                    </div>
+
+                    <p>Total Income</p>
+
+                    <h2>$0.00</h2>
+
+                </div>
+
+                <div class="admin-stat-card"
+                     style="--admin-accent: #ff0080;">
+
+                    <div class="admin-stat-icon">
+                        &#9719;
+                    </div>
+
+                    <p>Pending Deposits</p>
+
+                    <h2>0</h2>
+
+                </div>
+
+                <div class="admin-stat-card"
+                     style="--admin-accent: #397bff;">
+
+                    <div class="admin-stat-icon">
+                        &#9719;
+                    </div>
+
+                    <p>Pending Withdrawals</p>
+
+                    <h2>0</h2>
+
+                </div>
+
+            </div>
+
+            <!-- SYSTEM STATUS -->
+
+            <div class="portal-panel">
+
+                <h2>System Status</h2>
+
+                <div class="admin-system-grid">
+
+                    <div class="admin-system-item">
+
+                        <span class="system-indicator
+                                     system-online"></span>
+
+                        <div>
+
+                            <h3>Frontend</h3>
+
+                            <p>Ready</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="admin-system-item">
+
+                        <span class="system-indicator
+                                     system-offline"></span>
+
+                        <div>
+
+                            <h3>Backend</h3>
+
+                            <p>Not Connected</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="admin-system-item">
+
+                        <span class="system-indicator
+                                     system-offline"></span>
+
+                        <div>
+
+                            <h3>Database</h3>
+
+                            <p>Not Connected</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="admin-system-item">
+
+                        <span class="system-indicator
+                                     system-online"></span>
+
+                        <div>
+
+                            <h3>Demo Mode</h3>
+
+                            <p>Enabled</p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- RECENT PLATFORM ACTIVITY -->
+
+            <div class="portal-panel">
+
+                <h2>Recent Platform Activity</h2>
+
+                <div class="portal-table-wrapper">
+
+                    <table class="portal-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Date (IST)</th>
+
+                                <th>Member ID</th>
+
+                                <th>Activity</th>
+
+                                <th>Amount</th>
+
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+
+                                <td colspan="5">
+
+                                    No activity recorded.
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <!-- DEMO NOTICE -->
+
+            <p class="portal-notice">
+
+                DEMO MODE - All statistics are
+                sample values. No real financial
+                operations are enabled.
+
+            </p>
+
+        </div>
+
+        <!-- ADMIN MANAGEMENT PAGES GO HERE -->
+ 
+<!-- =====================================
+     ULTRON - SECURITY & AUDIT LOGS
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-security" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>Security &amp; Audit Logs</span></h1>
+
+        <p>Platform Security &amp; Administrative Accountability</p>
+
+    </div>
+
+    <!-- SECURITY STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#9670;</div>
+
+            <p>Security Events</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00ff9d;">
+
+            <div class="admin-stat-icon">&#10003;</div>
+
+            <p>Successful Logins</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff5577;">
+
+            <div class="admin-stat-icon">&#9888;</div>
+
+            <p>Failed Logins</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #a855f7;">
+
+            <div class="admin-stat-icon">&#9881;</div>
+
+            <p>Admin Activities</p>
+
+            <h2>0</h2>
+
+        </div>
+
+    </div>
+
+    <!-- SECURITY CONFIGURATION -->
+
+    <div class="portal-panel">
+
+        <h2>Security Configuration</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Server Authentication</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Two-Factor Authentication</span>
+
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Password Hashing</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Role-Based Access Control</span>
+
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Session Protection</span>
+
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Rate Limiting</span>
+
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Database Security</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Audit Log Storage</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Automatic Backup</span>
+
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Security Audit</span>
+
+                <strong>Pending</strong>
+
+            </div>
+
+        </div>
+
+        <p class="portal-notice">
+
+            Security features shown here are
+            configuration previews only.
+            Production security is not enabled.
+
+        </p>
+
+    </div>
+
+    <!-- SECURITY AND AUDIT FILTERS -->
+
+    <div class="portal-panel">
+
+        <h2>Security &amp; Audit Filters</h2>
+
+        <form class="portal-form"
+              id="admin-security-filter-form">
+
+            <label for="admin-security-search">
+
+                Search Security Event
+
+            </label>
+
+            <input type="search"
+                   id="admin-security-search"
+                   placeholder="Event ID or User ID">
+
+            <label for="admin-security-event">
+
+                Event Type
+
+            </label>
+
+            <select id="admin-security-event">
+
+                <option value="all">
+                    All Event Types
+                </option>
+
+                <option value="login">
+                    Login
+                </option>
+
+                <option value="logout">
+                    Logout
+                </option>
+
+                <option value="failed-login">
+                    Failed Login
+                </option>
+
+                <option value="member-status">
+                    Member Status Change
+                </option>
+
+                <option value="deposit-review">
+                    Deposit Review
+                </option>
+
+                <option value="withdrawal-review">
+                    Withdrawal Review
+                </option>
+
+                <option value="settings">
+                    Settings Change
+                </option>
+
+                <option value="support">
+                    Support Activity
+                </option>
+
+                <option value="security">
+                    Security Alert
+                </option>
+
+            </select>
+
+            <label for="admin-security-severity">
+
+                Severity
+
+            </label>
+
+            <select id="admin-security-severity">
+
+                <option value="all">All Severity Levels</option>
+
+                <option value="info">Information</option>
+
+                <option value="warning">Warning</option>
+
+                <option value="critical">Critical</option>
+
+            </select>
+
+            <label for="admin-security-from-date">
+
+                From Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-security-from-date">
+
+            <label for="admin-security-to-date">
+
+                To Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-security-to-date">
+
+            <button type="submit"
+                    class="portal-submit"
+                    disabled>
+
+                Search Audit Logs
+
+            </button>
+
+            <button type="reset"
+                    class="portal-submit">
+
+                Reset Filters
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- LOGIN HISTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Login History</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Login ID</th>
+
+                        <th>User ID</th>
+
+                        <th>User Role</th>
+
+                        <th>Date (IST)</th>
+
+                        <th>IP Address</th>
+
+                        <th>Device</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="admin-login-history-body">
+
+                    <tr>
+
+                        <td colspan="7">
+
+                            No login records available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- ADMINISTRATIVE AUDIT LOGS -->
+
+    <div class="portal-panel">
+
+        <h2>Administrative Audit Logs</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Event ID</th>
+
+                        <th>Admin ID</th>
+
+                        <th>Date (IST)</th>
+
+                        <th>Action</th>
+
+                        <th>Target Reference</th>
+
+                        <th>Description</th>
+
+                        <th>Severity</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="admin-audit-table-body">
+
+                    <tr>
+
+                        <td colspan="8">
+
+                            No audit logs available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - No administrative
+            activity is permanently recorded.
+
+        </p>
+
+    </div>
+
+    <!-- SECURITY ALERTS -->
+
+    <div class="portal-panel">
+
+        <h2>Security Alerts</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Alert ID</th>
+
+                        <th>Date (IST)</th>
+
+                        <th>Alert Type</th>
+
+                        <th>Description</th>
+
+                        <th>Severity</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td colspan="6">
+
+                            No security alert records available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- AUDIT INTEGRITY -->
+
+    <div class="portal-panel">
+
+        <h2>Audit Integrity Status</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Persistent Audit Logging</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Audit Integrity Verification</span>
+
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Manual Audit Log Editing</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Manual Audit Log Deletion</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Financial Record Deletion</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>System Mode</span>
+
+                <strong>Demo</strong>
+
+            </div>
+
+        </div>
+
+        <p class="portal-notice">
+
+            Production audit records must be
+            protected against unauthorized
+            modification and deletion.
+
+            Passwords, private keys, recovery
+            phrases and authentication tokens
+            must never be stored in audit logs.
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     ULTRON - SUPPORT MANAGEMENT
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-support" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>Support Management</span></h1>
+
+        <p>Member Assistance &amp; Support Center</p>
+
+    </div>
+
+    <!-- SUPPORT STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#9742;</div>
+
+            <p>Total Tickets</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff7900;">
+
+            <div class="admin-stat-icon">&#9993;</div>
+
+            <p>Open Tickets</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ffd700;">
+
+            <div class="admin-stat-icon">&#9719;</div>
+
+            <p>Pending Tickets</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00ff9d;">
+
+            <div class="admin-stat-icon">&#10003;</div>
+
+            <p>Resolved Tickets</p>
+
+            <h2>0</h2>
+
+        </div>
+
+    </div>
+
+    <!-- SUPPORT TICKET FILTERS -->
+
+    <div class="portal-panel">
+
+        <h2>Support Ticket Filters</h2>
+
+        <form class="portal-form"
+              id="admin-support-filter-form">
+
+            <label for="admin-support-search">
+
+                Search Ticket
+
+            </label>
+
+            <input type="search"
+                   id="admin-support-search"
+                   placeholder="Ticket ID or Member ID">
+
+            <label for="admin-support-category">
+
+                Ticket Category
+
+            </label>
+
+            <select id="admin-support-category">
+
+                <option value="all">All Categories</option>
+
+                <option value="account">Account</option>
+
+                <option value="deposit">Deposit</option>
+
+                <option value="withdrawal">Withdrawal</option>
+
+                <option value="income">Income</option>
+
+                <option value="network">Network</option>
+
+                <option value="wallet">Wallet</option>
+
+                <option value="technical">Technical</option>
+
+                <option value="other">Other</option>
+
+            </select>
+
+            <label for="admin-support-status">
+
+                Ticket Status
+
+            </label>
+
+            <select id="admin-support-status">
+
+                <option value="all">All Status</option>
+
+                <option value="open">Open</option>
+
+                <option value="pending">Pending</option>
+
+                <option value="resolved">Resolved</option>
+
+            </select>
+
+            <label for="admin-support-priority">
+
+                Ticket Priority
+
+            </label>
+
+            <select id="admin-support-priority">
+
+                <option value="all">All Priorities</option>
+
+                <option value="low">Low</option>
+
+                <option value="normal">Normal</option>
+
+                <option value="high">High</option>
+
+                <option value="urgent">Urgent</option>
+
+            </select>
+
+            <label for="admin-support-from-date">
+
+                From Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-support-from-date">
+
+            <label for="admin-support-to-date">
+
+                To Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-support-to-date">
+
+            <button type="submit"
+                    class="portal-submit"
+                    disabled>
+
+                Search Tickets
+
+            </button>
+
+            <button type="reset"
+                    class="portal-submit">
+
+                Reset Filters
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- SUPPORT TICKET DIRECTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Support Ticket Directory</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Ticket ID</th>
+
+                        <th>Member ID</th>
+
+                        <th>Category</th>
+
+                        <th>Subject</th>
+
+                        <th>Priority</th>
+
+                        <th>Created Date (IST)</th>
+
+                        <th>Last Updated (IST)</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="admin-support-table-body">
+
+                    <tr>
+
+                        <td colspan="9">
+
+                            No support tickets available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - No real support
+            tickets are connected.
+
+        </p>
+
+    </div>
+
+    <!-- TICKET DETAILS AND REPLY -->
+
+    <div class="portal-panel">
+
+        <h2>Ticket Details &amp; Reply</h2>
+
+        <div class="portal-form">
+
+            <label for="admin-selected-ticket">
+
+                Selected Ticket ID
+
+            </label>
+
+            <input type="text"
+                   id="admin-selected-ticket"
+                   value="No ticket selected"
+                   readonly>
+
+            <label for="admin-ticket-member">
+
+                Member ID
+
+            </label>
+
+            <input type="text"
+                   id="admin-ticket-member"
+                   value="Not available"
+                   readonly>
+
+            <label for="admin-ticket-subject">
+
+                Ticket Subject
+
+            </label>
+
+            <input type="text"
+                   id="admin-ticket-subject"
+                   value="Not available"
+                   readonly>
+
+            <label for="admin-ticket-message">
+
+                Member Message
+
+            </label>
+
+            <textarea id="admin-ticket-message"
+                      rows="5"
+                      readonly>No message available.</textarea>
+
+            <label for="admin-ticket-reply">
+
+                Administrator Reply
+
+            </label>
+
+            <textarea id="admin-ticket-reply"
+                      rows="5"
+                      placeholder="Write your reply..."
+                      disabled></textarea>
+
+            <label for="admin-ticket-priority">
+
+                Update Priority
+
+            </label>
+
+            <select id="admin-ticket-priority"
+                    disabled>
+
+                <option>Normal</option>
+
+                <option>Low</option>
+
+                <option>High</option>
+
+                <option>Urgent</option>
+
+            </select>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Send Reply Preview
+
+            </button>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Mark Pending Preview
+
+            </button>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Mark Resolved Preview
+
+            </button>
+
+        </div>
+
+        <p class="portal-notice">
+
+            Ticket replies and status updates
+            are disabled in Demo Mode.
+
+        </p>
+
+    </div>
+
+    <!-- SUPPORT CONVERSATION HISTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Support Conversation History</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Message ID</th>
+
+                        <th>Ticket ID</th>
+
+                        <th>Sender</th>
+
+                        <th>Message</th>
+
+                        <th>Date (IST)</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td colspan="5">
+
+                            No conversation history available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- SUPPORT SECURITY NOTICE -->
+
+    <div class="portal-panel">
+
+        <h2>Support Security Guidelines</h2>
+
+        <p class="portal-notice">
+
+            Administrators must never request
+            member passwords, private keys,
+            recovery phrases or OTP codes.
+
+        </p>
+
+        <p class="portal-notice">
+
+            Member complaints should be recorded
+            accurately and handled transparently.
+
+        </p>
+
+        <p class="portal-notice">
+
+            DEMO MODE - No real messages,
+            notifications or support records
+            are stored.
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     ULTRON - SYSTEM SETTINGS
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-settings" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>System Settings</span></h1>
+
+        <p>Platform Configuration &amp; Controls</p>
+
+    </div>
+
+    <!-- SYSTEM STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #a855f7;">
+
+            <div class="admin-stat-icon">&#9881;</div>
+
+            <p>System Mode</p>
+
+            <h2>DEMO</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#9673;</div>
+
+            <p>Platform Status</p>
+
+            <h2>PREVIEW</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff7900;">
+
+            <div class="admin-stat-icon">&#9888;</div>
+
+            <p>Maintenance Mode</p>
+
+            <h2>OFF</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00ff9d;">
+
+            <div class="admin-stat-icon">&#9719;</div>
+
+            <p>Time Zone</p>
+
+            <h2>IST</h2>
+
+        </div>
+
+    </div>
+
+    <!-- GENERAL SETTINGS -->
+
+    <div class="portal-panel">
+
+        <h2>General Settings</h2>
+
+        <div class="portal-form">
+
+            <label for="admin-platform-name">
+                Platform Name
+            </label>
+
+            <input type="text"
+                   id="admin-platform-name"
+                   value="ULTRON"
+                   readonly>
+
+            <label for="admin-platform-tagline">
+                Platform Tagline
+            </label>
+
+            <input type="text"
+                   id="admin-platform-tagline"
+                   value="Power Beyond Limits"
+                   readonly>
+
+            <label for="admin-default-currency">
+                Default Display Currency
+            </label>
+
+            <input type="text"
+                   id="admin-default-currency"
+                   value="USD ($)"
+                   readonly>
+
+            <label for="admin-decimal-places">
+                Decimal Places
+            </label>
+
+            <input type="number"
+                   id="admin-decimal-places"
+                   value="2"
+                   readonly>
+
+            <label for="admin-system-timezone">
+                System Time Zone
+            </label>
+
+            <input type="text"
+                   id="admin-system-timezone"
+                   value="Asia/Kolkata (IST)"
+                   readonly>
+
+            <label for="admin-system-language">
+                Platform Language
+            </label>
+
+            <input type="text"
+                   id="admin-system-language"
+                   value="English"
+                   readonly>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Save General Settings Preview
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- REGISTRATION SETTINGS -->
+
+    <div class="portal-panel">
+
+        <h2>Registration Settings</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Registration Preview</span>
+
+                <strong>Enabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Referral ID Required</span>
+
+                <strong>Yes</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Member ID Format</span>
+
+                <strong>UL + 6 Digits</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Unique Email Address</span>
+
+                <strong>Planned</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Unique Mobile Number</span>
+
+                <strong>Planned</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Minimum Password Length</span>
+
+                <strong>8 Characters</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Real Account Registration</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+        </div>
+
+        <p class="portal-notice">
+
+            Registration rules are displayed
+            for preview only. No real accounts
+            are created or stored.
+
+        </p>
+
+    </div>
+
+    <!-- SYSTEM CONTROLS -->
+
+    <div class="portal-panel">
+
+        <h2>System Controls</h2>
+
+        <div class="portal-form">
+
+            <label for="admin-registration-control">
+                Registration Preview
+            </label>
+
+            <select id="admin-registration-control"
+                    disabled>
+
+                <option>Enabled</option>
+
+            </select>
+
+            <label for="admin-maintenance-control">
+                Maintenance Mode
+            </label>
+
+            <select id="admin-maintenance-control"
+                    disabled>
+
+                <option>Off</option>
+
+            </select>
+
+            <label for="admin-deposit-control">
+                Real Deposit Operations
+            </label>
+
+            <select id="admin-deposit-control"
+                    disabled>
+
+                <option>Disabled</option>
+
+            </select>
+
+            <label for="admin-withdrawal-control">
+                Real Withdrawal Operations
+            </label>
+
+            <select id="admin-withdrawal-control"
+                    disabled>
+
+                <option>Disabled</option>
+
+            </select>
+
+            <label for="admin-income-control">
+                Automatic Income Processing
+            </label>
+
+            <select id="admin-income-control"
+                    disabled>
+
+                <option>Disabled</option>
+
+            </select>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Save System Controls Preview
+
+            </button>
+
+        </div>
+
+        <p class="portal-notice">
+
+            System controls cannot be changed
+            in Demo Mode.
+
+        </p>
+
+    </div>
+
+    <!-- SYSTEM INFRASTRUCTURE -->
+
+    <div class="portal-panel">
+
+        <h2>System Infrastructure</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Frontend</span>
+
+                <strong>HTML / CSS / JavaScript</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Backend Server</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Database</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Server Authentication</span>
+
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Automatic Backup</span>
+
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Scheduled Jobs</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Security Audit</span>
+
+                <strong>Pending</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Compliance Review</span>
+
+                <strong>Pending</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PLATFORM INFORMATION -->
+
+    <div class="portal-panel">
+
+        <h2>Platform Information</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Platform Name</span>
+
+                <strong>ULTRON</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Development Version</span>
+
+                <strong>V5</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Release Type</span>
+
+                <strong>Frontend Demo</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Production Ready</span>
+
+                <strong>No</strong>
+
+            </div>
+
+        </div>
+
+        <p class="portal-notice">
+
+            ULTRON is currently a frontend
+            demonstration. Real financial
+            operations are not enabled.
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     ULTRON - CRYPTO SETTINGS
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-crypto" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>Crypto Settings</span></h1>
+
+        <p>Cryptocurrency &amp; Network Configuration</p>
+
+    </div>
+
+    <!-- CRYPTO STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#9673;</div>
+
+            <p>Configured Currencies (Demo)</p>
+
+            <h2>1</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #a855f7;">
+
+            <div class="admin-stat-icon">&#9670;</div>
+
+            <p>Active Networks</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff7900;">
+
+            <div class="admin-stat-icon">&#8595;</div>
+
+            <p>Deposit Gateway</p>
+
+            <h2>OFF</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff5577;">
+
+            <div class="admin-stat-icon">&#8593;</div>
+
+            <p>Withdrawal Gateway</p>
+
+            <h2>OFF</h2>
+
+        </div>
+
+    </div>
+
+    <!-- CRYPTO CURRENCY DIRECTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Cryptocurrency Directory</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Currency</th>
+
+                        <th>Symbol</th>
+
+                        <th>Network</th>
+
+                        <th>Deposit</th>
+
+                        <th>Withdrawal</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td>Tether</td>
+
+                        <td>USDT</td>
+
+                        <td>BEP20</td>
+
+                        <td>Disabled</td>
+
+                        <td>Disabled</td>
+
+                        <td>Demo</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Future Platform Token</td>
+
+                        <td>Not configured</td>
+
+                        <td>Not configured</td>
+
+                        <td>Disabled</td>
+
+                        <td>Disabled</td>
+
+                        <td>Inactive</td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- USDT CONFIGURATION PREVIEW -->
+
+    <div class="portal-panel">
+
+        <h2>USDT Configuration</h2>
+
+        <div class="portal-form">
+
+            <label for="admin-crypto-name">
+
+                Currency Name
+
+            </label>
+
+            <input type="text"
+                   id="admin-crypto-name"
+                   value="Tether (USDT)"
+                   readonly>
+
+            <label for="admin-crypto-network">
+
+                Blockchain Network
+
+            </label>
+
+            <input type="text"
+                   id="admin-crypto-network"
+                   value="BNB Smart Chain (BEP20)"
+                   readonly>
+
+            <label for="admin-crypto-contract">
+
+                Token Contract Address
+
+            </label>
+
+            <input type="text"
+                   id="admin-crypto-contract"
+                   value="Not verified"
+                   readonly>
+
+            <label for="admin-crypto-address">
+
+                Deposit Wallet Address
+
+            </label>
+
+            <input type="text"
+                   id="admin-crypto-address"
+                   value="Not configured"
+                   readonly>
+
+            <label for="admin-crypto-deposit-status">
+
+                Deposit Status
+
+            </label>
+
+            <input type="text"
+                   id="admin-crypto-deposit-status"
+                   value="Disabled"
+                   readonly>
+
+            <label for="admin-crypto-withdrawal-status">
+
+                Withdrawal Status
+
+            </label>
+
+            <input type="text"
+                   id="admin-crypto-withdrawal-status"
+                   value="Disabled"
+                   readonly>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Save Configuration Preview
+
+            </button>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - No receiving wallet
+            or payment gateway is configured.
+
+        </p>
+
+    </div>
+
+    <!-- FUTURE TOKEN PREVIEW -->
+
+    <div class="portal-panel">
+
+        <h2>Future Platform Token</h2>
+
+        <div class="portal-form">
+
+            <label for="admin-future-token-name">
+
+                Token Name
+
+            </label>
+
+            <input type="text"
+                   id="admin-future-token-name"
+                   placeholder="Not configured"
+                   disabled>
+
+            <label for="admin-future-token-symbol">
+
+                Token Symbol
+
+            </label>
+
+            <input type="text"
+                   id="admin-future-token-symbol"
+                   placeholder="Not configured"
+                   disabled>
+
+            <label for="admin-future-token-network">
+
+                Blockchain Network
+
+            </label>
+
+            <input type="text"
+                   id="admin-future-token-network"
+                   placeholder="Not configured"
+                   disabled>
+
+            <label for="admin-future-token-contract">
+
+                Token Contract Address
+
+            </label>
+
+            <input type="text"
+                   id="admin-future-token-contract"
+                   placeholder="Not configured"
+                   disabled>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Add Token Preview
+
+            </button>
+
+        </div>
+
+        <p class="portal-notice">
+
+            Future token integration is disabled.
+
+        </p>
+
+    </div>
+
+    <!-- CRYPTO SECURITY STATUS -->
+
+    <div class="portal-panel">
+
+        <h2>Crypto Security Status</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Blockchain Connection</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Token Contract Verification</span>
+
+                <strong>Not verified</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Wallet Ownership Verification</span>
+
+                <strong>Not verified</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Transaction Verification</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Asset Reserve Verification</span>
+
+                <strong>Not verified</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Automatic Crypto Payments</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Compliance Review</span>
+
+                <strong>Pending</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>System Mode</span>
+
+                <strong>Demo</strong>
+
+            </div>
+
+        </div>
+
+        <p class="portal-notice">
+
+            Never enter private keys, recovery
+            phrases or wallet passwords into
+            this interface.
+
+            Real crypto operations require
+            secure infrastructure, verified
+            reserves and legal compliance.
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     ULTRON - WALLET & TRANSACTION REPORTS
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-reports" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>Wallet &amp; Transaction Reports</span></h1>
+
+        <p>Financial Records &amp; Wallet Overview</p>
+
+    </div>
+
+    <!-- TOTAL WALLET BALANCE -->
+
+    <div class="withdrawal-overview">
+
+        <p>Total Recorded Wallet Balance</p>
+
+        <h2>$0.00</h2>
+
+        <small>Demo Values</small>
+
+    </div>
+
+    <!-- WALLET STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff7900;">
+
+            <div class="admin-stat-icon">&#9889;</div>
+
+            <p>Ignite Wallet</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #a855f7;">
+
+            <div class="admin-stat-icon">&#8734;</div>
+
+            <p>Infinity Wallet</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#8767;</div>
+
+            <p>Pulse Wallet</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00ff9d;">
+
+            <div class="admin-stat-icon">&#9670;</div>
+
+            <p>Synergy Wallet</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ffd700;">
+
+            <div class="admin-stat-icon">&#9733;</div>
+
+            <p>Prestige Wallet</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff0080;">
+
+            <div class="admin-stat-icon">&#36;</div>
+
+            <p>Withdrawal Wallet</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+    </div>
+
+    <!-- TRANSACTION SUMMARY -->
+
+    <div class="portal-panel">
+
+        <h2>Transaction Summary</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Total Transactions</span>
+
+                <strong>0</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Total Credits</span>
+
+                <strong>$0.00</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Total Debits</span>
+
+                <strong>$0.00</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Total Transfer Fees</span>
+
+                <strong>$0.00</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Total Completed Withdrawals</span>
+
+                <strong>$0.00</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TRANSACTION FILTERS -->
+
+    <div class="portal-panel">
+
+        <h2>Transaction Filters</h2>
+
+        <form class="portal-form"
+              id="admin-report-filter-form">
+
+            <label for="admin-report-search">
+
+                Search Transaction
+
+            </label>
+
+            <input type="search"
+                   id="admin-report-search"
+                   placeholder="Member ID or Transaction ID">
+
+            <label for="admin-report-wallet">
+
+                Wallet Type
+
+            </label>
+
+            <select id="admin-report-wallet">
+
+                <option value="all">All Wallets</option>
+
+                <option value="ignite">Ignite Wallet</option>
+
+                <option value="infinity">Infinity Wallet</option>
+
+                <option value="pulse">Pulse Wallet</option>
+
+                <option value="synergy">Synergy Wallet</option>
+
+                <option value="prestige">Prestige Wallet</option>
+
+                <option value="withdrawal">Withdrawal Wallet</option>
+
+            </select>
+
+            <label for="admin-report-type">
+
+                Transaction Type
+
+            </label>
+
+            <select id="admin-report-type">
+
+                <option value="all">
+                    All Transaction Types
+                </option>
+
+                <option value="credit">Credit</option>
+
+                <option value="debit">Debit</option>
+
+                <option value="transfer">Wallet Transfer</option>
+
+                <option value="fee">Transfer Fee</option>
+
+                <option value="withdrawal">Withdrawal</option>
+
+            </select>
+
+            <label for="admin-report-status">
+
+                Transaction Status
+
+            </label>
+
+            <select id="admin-report-status">
+
+                <option value="all">All Status</option>
+
+                <option value="pending">Pending</option>
+
+                <option value="completed">Completed</option>
+
+                <option value="rejected">Rejected</option>
+
+            </select>
+
+            <label for="admin-report-from-date">
+
+                From Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-report-from-date">
+
+            <label for="admin-report-to-date">
+
+                To Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-report-to-date">
+
+            <button type="submit"
+                    class="portal-submit"
+                    disabled>
+
+                Search Transactions
+
+            </button>
+
+            <button type="reset"
+                    class="portal-submit">
+
+                Reset Filters
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- TRANSACTION HISTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Transaction History</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Transaction ID</th>
+
+                        <th>Member ID</th>
+
+                        <th>Date (IST)</th>
+
+                        <th>Wallet Type</th>
+
+                        <th>Transaction Type</th>
+
+                        <th>Credit</th>
+
+                        <th>Debit</th>
+
+                        <th>Reference ID</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="admin-report-table-body">
+
+                    <tr>
+
+                        <td colspan="9">
+
+                            No transactions available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - No real transaction
+            records are connected.
+
+        </p>
+
+    </div>
+
+    <!-- REPORT EXPORT PREVIEW -->
+
+    <div class="portal-panel">
+
+        <h2>Export Reports</h2>
+
+        <div class="portal-form">
+
+            <label for="admin-export-type">
+
+                Select Report Type
+
+            </label>
+
+            <select id="admin-export-type">
+
+                <option value="wallets">
+                    Wallet Balance Report
+                </option>
+
+                <option value="transactions">
+                    Transaction Report
+                </option>
+
+                <option value="income">
+                    Income Report
+                </option>
+
+                <option value="deposits">
+                    Deposit Report
+                </option>
+
+                <option value="withdrawals">
+                    Withdrawal Report
+                </option>
+
+            </select>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Export CSV Preview
+
+            </button>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Export PDF Preview
+
+            </button>
+
+        </div>
+
+        <p class="portal-notice">
+
+            Report downloads are disabled
+            in Demo Mode.
+
+        </p>
+
+    </div>
+
+    <!-- FINANCIAL ACCOUNTING STATUS -->
+
+    <div class="portal-panel">
+
+        <h2>Financial Accounting Status</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Ledger Reconciliation</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Verified Asset Reserves</span>
+
+                <strong>Not verified</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Outstanding Liabilities</span>
+
+                <strong>Not calculated</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Independent Revenue</span>
+
+                <strong>Not verified</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Manual Balance Update</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Transaction Deletion</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>System Mode</span>
+
+                <strong>Demo</strong>
+
+            </div>
+
+        </div>
+
+        <p class="portal-notice">
+
+            Recorded wallet balances do not
+            establish actual asset reserves.
+
+            Real financial operations require
+            verified funds, accurate accounting
+            and legal compliance.
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     ULTRON - RANK MANAGEMENT
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-ranks" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>Rank Management</span></h1>
+
+        <p>Monitor Member Ranks &amp; Achievements</p>
+
+    </div>
+
+    <!-- RANK STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #a855f7;">
+
+            <div class="admin-stat-icon">&#9733;</div>
+
+            <p>Total Ranks</p>
+
+            <h2>10</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00ff9d;">
+
+            <div class="admin-stat-icon">&#10003;</div>
+
+            <p>Ranked Members</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#9670;</div>
+
+            <p>Total Achievements</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ffd700;">
+
+            <div class="admin-stat-icon">&#9819;</div>
+
+            <p>Highest Achieved Rank</p>
+
+            <h2>NONE</h2>
+
+        </div>
+
+    </div>
+
+    <!-- RANK COLLECTION -->
+
+    <div class="portal-panel">
+
+        <h2>ULTRON Rank Collection</h2>
+
+        <div class="rank-grid">
+
+            <div class="rank-card"
+                 style="--rank-color: #ff7900;">
+
+                <div class="rank-emblem">&#9889;</div>
+
+                <small>RANK 01</small>
+
+                <h3>IGNITOR</h3>
+
+                <span class="rank-status">0 MEMBERS</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #00d9ff;">
+
+                <div class="rank-emblem">&#9670;</div>
+
+                <small>RANK 02</small>
+
+                <h3>VOLTEX</h3>
+
+                <span class="rank-status">0 MEMBERS</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #a855f7;">
+
+                <div class="rank-emblem">&#10022;</div>
+
+                <small>RANK 03</small>
+
+                <h3>PULSAR</h3>
+
+                <span class="rank-status">0 MEMBERS</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #00ff9d;">
+
+                <div class="rank-emblem">&#9673;</div>
+
+                <small>RANK 04</small>
+
+                <h3>NEXION</h3>
+
+                <span class="rank-status">0 MEMBERS</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #ff0080;">
+
+                <div class="rank-emblem">&#9733;</div>
+
+                <small>RANK 05</small>
+
+                <h3>QUASAR</h3>
+
+                <span class="rank-status">0 MEMBERS</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #397bff;">
+
+                <div class="rank-emblem">&#8734;</div>
+
+                <small>RANK 06</small>
+
+                <h3>VORTEX</h3>
+
+                <span class="rank-status">0 MEMBERS</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #c084fc;">
+
+                <div class="rank-emblem">&#10023;</div>
+
+                <small>RANK 07</small>
+
+                <h3>ASTRION</h3>
+
+                <span class="rank-status">0 MEMBERS</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #ff5577;">
+
+                <div class="rank-emblem">&#9826;</div>
+
+                <small>RANK 08</small>
+
+                <h3>NOVARIS</h3>
+
+                <span class="rank-status">0 MEMBERS</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #ffd700;">
+
+                <div class="rank-emblem">&#9819;</div>
+
+                <small>RANK 09</small>
+
+                <h3>TITANEX</h3>
+
+                <span class="rank-status">0 MEMBERS</span>
+
+            </div>
+
+            <div class="rank-card"
+                 style="--rank-color: #00ffe5;">
+
+                <div class="rank-emblem">&#10070;</div>
+
+                <small>RANK 10</small>
+
+                <h3>INFINION</h3>
+
+                <span class="rank-status">0 MEMBERS</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- RANK FILTERS -->
+
+    <div class="portal-panel">
+
+        <h2>Rank Filters</h2>
+
+        <form class="portal-form"
+              id="admin-rank-filter-form">
+
+            <label for="admin-rank-member">
+
+                Member ID
+
+            </label>
+
+            <input type="search"
+                   id="admin-rank-member"
+                   placeholder="Enter Member ID">
+
+            <label for="admin-rank-type">
+
+                Select Rank
+
+            </label>
+
+            <select id="admin-rank-type">
+
+                <option value="all">All Ranks</option>
+
+                <option value="unranked">UNRANKED</option>
+
+                <option value="ignitor">IGNITOR</option>
+
+                <option value="voltex">VOLTEX</option>
+
+                <option value="pulsar">PULSAR</option>
+
+                <option value="nexion">NEXION</option>
+
+                <option value="quasar">QUASAR</option>
+
+                <option value="vortex">VORTEX</option>
+
+                <option value="astrion">ASTRION</option>
+
+                <option value="novaris">NOVARIS</option>
+
+                <option value="titanex">TITANEX</option>
+
+                <option value="infinion">INFINION</option>
+
+            </select>
+
+            <label for="admin-rank-from-date">
+
+                From Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-rank-from-date">
+
+            <label for="admin-rank-to-date">
+
+                To Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-rank-to-date">
+
+            <button type="submit"
+                    class="portal-submit"
+                    disabled>
+
+                Search Rank Records
+
+            </button>
+
+            <button type="reset"
+                    class="portal-submit">
+
+                Reset Filters
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- RANK ACHIEVEMENT HISTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Rank Achievement History</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Achievement ID</th>
+
+                        <th>Member ID</th>
+
+                        <th>Full Name</th>
+
+                        <th>Previous Rank</th>
+
+                        <th>Achieved Rank</th>
+
+                        <th>Achievement Date (IST)</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="admin-rank-table-body">
+
+                    <tr>
+
+                        <td colspan="7">
+
+                            No achievements recorded.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- RANK SYSTEM STATUS -->
+
+    <div class="portal-panel">
+
+        <h2>Rank System Status</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Total Rank Categories</span>
+
+                <strong>10</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Achievement Verification</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Automatic Rank Processing</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Manual Rank Assignment</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Achievement History</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>System Mode</span>
+
+                <strong>Demo</strong>
+
+            </div>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - Rank records are not
+            connected to real member data.
+            No financial rewards are processed.
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     ULTRON - INCOME MONITORING
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-income" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>Income Monitoring</span></h1>
+
+        <p>Monitor Platform Income Records</p>
+
+    </div>
+
+    <!-- TOTAL INCOME -->
+
+    <div class="withdrawal-overview">
+
+        <p>Total Recorded Income</p>
+
+        <h2>$0.00</h2>
+
+        <small>Demo Balance</small>
+
+    </div>
+
+    <!-- INCOME STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff7900;">
+
+            <div class="admin-stat-icon">&#9889;</div>
+
+            <p>Ignite Income</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #a855f7;">
+
+            <div class="admin-stat-icon">&#8734;</div>
+
+            <p>Infinity Income</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#8767;</div>
+
+            <p>Pulse Income</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00ff9d;">
+
+            <div class="admin-stat-icon">&#9670;</div>
+
+            <p>Synergy Income</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ffd700;">
+
+            <div class="admin-stat-icon">&#9733;</div>
+
+            <p>Prestige Income</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+    </div>
+
+    <!-- INCOME FILTERS -->
+
+    <div class="portal-panel">
+
+        <h2>Income Filters</h2>
+
+        <form class="portal-form"
+              id="admin-income-filter-form">
+
+            <label for="admin-income-member">
+
+                Member ID
+
+            </label>
+
+            <input type="search"
+                   id="admin-income-member"
+                   placeholder="Enter Member ID">
+
+            <label for="admin-income-type">
+
+                Income Type
+
+            </label>
+
+            <select id="admin-income-type">
+
+                <option value="all">
+                    All Income Types
+                </option>
+
+                <option value="ignite">
+                    Ignite Income
+                </option>
+
+                <option value="infinity">
+                    Infinity Income
+                </option>
+
+                <option value="pulse">
+                    Pulse Income
+                </option>
+
+                <option value="synergy">
+                    Synergy Income
+                </option>
+
+                <option value="prestige">
+                    Prestige Income
+                </option>
+
+            </select>
+
+            <label for="admin-income-from-date">
+
+                From Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-income-from-date">
+
+            <label for="admin-income-to-date">
+
+                To Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-income-to-date">
+
+            <button type="submit"
+                    class="portal-submit"
+                    disabled>
+
+                Search Income Records
+
+            </button>
+
+            <button type="reset"
+                    class="portal-submit">
+
+                Reset Filters
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- INCOME HISTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Income History</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Income ID</th>
+
+                        <th>Member ID</th>
+
+                        <th>Date (IST)</th>
+
+                        <th>Income Type</th>
+
+                        <th>Reference ID</th>
+
+                        <th>Amount</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="admin-income-table-body">
+
+                    <tr>
+
+                        <td colspan="7">
+
+                            No income records available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - No real income records
+            are connected.
+
+        </p>
+
+    </div>
+
+    <!-- INCOME ACCOUNTING STATUS -->
+
+    <div class="portal-panel">
+
+        <h2>Income Accounting Status</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Verified Revenue</span>
+
+                <strong>Not configured</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Available Payout Funds</span>
+
+                <strong>Not verified</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Accounting Verification</span>
+
+                <strong>Not connected</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Automatic Income Processing</span>
+
+                <strong>Disabled</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Last Processing Date</span>
+
+                <strong>Not available</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>System Mode</span>
+
+                <strong>Demo</strong>
+
+            </div>
+
+        </div>
+
+        <p class="portal-notice">
+
+            Real income processing requires verified
+            lawful revenue, sufficient payout funds
+            and compliance review.
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     ULTRON - NETWORK MANAGEMENT
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-network" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>Network Management</span></h1>
+
+        <p>Monitor Platform Network Structure</p>
+
+    </div>
+
+    <!-- NETWORK STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#9673;</div>
+
+            <p>Total Network</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00ff9d;">
+
+            <div class="admin-stat-icon">&#10003;</div>
+
+            <p>Active Members</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #a855f7;">
+
+            <div class="admin-stat-icon">&#9670;</div>
+
+            <p>Direct Connections</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ffd700;">
+
+            <div class="admin-stat-icon">&#9733;</div>
+
+            <p>Network Levels</p>
+
+            <h2>5</h2>
+
+        </div>
+
+    </div>
+
+    <!-- NETWORK CONFIGURATION -->
+
+    <div class="portal-panel">
+
+        <h2>Network Configuration</h2>
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Network Type</span>
+
+                <strong>Unilevel</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Direct Referral Limit</span>
+
+                <strong>Unlimited</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Display Depth</span>
+
+                <strong>5 Levels</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>System Mode</span>
+
+                <strong>Demo</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- NETWORK SEARCH -->
+
+    <div class="portal-panel">
+
+        <h2>Search Member Network</h2>
+
+        <form class="portal-form"
+              id="admin-network-search-form">
+
+            <label for="admin-network-member">
+
+                Member ID
+
+            </label>
+
+            <input type="search"
+                   id="admin-network-member"
+                   placeholder="Enter Member ID">
+
+            <label for="admin-network-level">
+
+                Network Level
+
+            </label>
+
+            <select id="admin-network-level">
+
+                <option value="all">All Levels</option>
+
+                <option value="1">Level 1</option>
+
+                <option value="2">Level 2</option>
+
+                <option value="3">Level 3</option>
+
+                <option value="4">Level 4</option>
+
+                <option value="5">Level 5</option>
+
+            </select>
+
+            <button type="submit"
+                    class="portal-submit"
+                    disabled>
+
+                Search Network
+
+            </button>
+
+            <button type="reset"
+                    class="portal-submit">
+
+                Reset Filters
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- NETWORK TREE -->
+
+    <div class="portal-panel">
+
+        <h2>Network Tree</h2>
+
+        <div class="network-tree">
+
+            <div class="tree-root">
+
+                <div class="tree-avatar">U</div>
+
+                <h3>Member Not Selected</h3>
+
+                <p>No Member ID</p>
+
+            </div>
+
+            <div class="tree-connector"></div>
+
+            <div class="tree-empty">
+
+                No network records available.
+
+            </div>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - Network visualization
+            is not connected to member records.
+
+        </p>
+
+    </div>
+
+    <!-- LEVEL WISE NETWORK -->
+
+    <div class="portal-panel">
+
+        <h2>Level-wise Network</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Level</th>
+
+                        <th>Total Members</th>
+
+                        <th>Active Members</th>
+
+                        <th>Blocked Members</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Level 1</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+
+                    <tr>
+                        <td>Level 2</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+
+                    <tr>
+                        <td>Level 3</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+
+                    <tr>
+                        <td>Level 4</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+
+                    <tr>
+                        <td>Level 5</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- NETWORK MEMBER DIRECTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Network Member Directory</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Member ID</th>
+
+                        <th>Full Name</th>
+
+                        <th>Referral ID</th>
+
+                        <th>Network Level</th>
+
+                        <th>Direct Members</th>
+
+                        <th>Joining Date (IST)</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="admin-network-table-body">
+
+                    <tr>
+
+                        <td colspan="7">
+
+                            No network members available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - All network statistics
+            are static sample values.
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =====================================
+     ULTRON - WITHDRAWAL MANAGEMENT
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-withdrawals" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>Withdrawal Management</span></h1>
+
+        <p>Monitor and Review Withdrawal Requests</p>
+
+    </div>
+
+    <!-- WITHDRAWAL STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#8593;</div>
+
+            <p>Total Withdrawn</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff7900;">
+
+            <div class="admin-stat-icon">&#9719;</div>
+
+            <p>Pending Amount</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ffd700;">
+
+            <div class="admin-stat-icon">&#9719;</div>
+
+            <p>Pending Requests</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #a855f7;">
+
+            <div class="admin-stat-icon">&#10003;</div>
+
+            <p>Approved Requests</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00ff9d;">
+
+            <div class="admin-stat-icon">&#10003;</div>
+
+            <p>Completed Requests</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff5577;">
+
+            <div class="admin-stat-icon">&#10005;</div>
+
+            <p>Rejected Requests</p>
+
+            <h2>0</h2>
+
+        </div>
+
+    </div>
+
+    <!-- WITHDRAWAL FILTERS -->
+
+    <div class="portal-panel">
+
+        <h2>Withdrawal Filters</h2>
+
+        <form class="portal-form"
+              id="admin-withdrawal-filter-form">
+
+            <label for="admin-withdrawal-search">
+
+                Search Withdrawal
+
+            </label>
+
+            <input type="search"
+                   id="admin-withdrawal-search"
+                   placeholder="Member ID or Request ID">
+
+            <label for="admin-withdrawal-currency">
+
+                Currency
+
+            </label>
+
+            <select id="admin-withdrawal-currency">
+
+                <option value="all">
+                    All Currencies
+                </option>
+
+                <option value="usdt">
+                    USDT
+                </option>
+
+            </select>
+
+            <label for="admin-withdrawal-status">
+
+                Withdrawal Status
+
+            </label>
+
+            <select id="admin-withdrawal-status">
+
+                <option value="all">
+                    All Status
+                </option>
+
+                <option value="pending">
+                    Pending
+                </option>
+
+                <option value="approved">
+                    Approved
+                </option>
+
+                <option value="completed">
+                    Completed
+                </option>
+
+                <option value="rejected">
+                    Rejected
+                </option>
+
+            </select>
+
+            <label for="admin-withdrawal-from-date">
+
+                From Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-withdrawal-from-date">
+
+            <label for="admin-withdrawal-to-date">
+
+                To Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-withdrawal-to-date">
+
+            <button type="submit"
+                    class="portal-submit"
+                    disabled>
+
+                Search Withdrawals
+
+            </button>
+
+            <button type="reset"
+                    class="portal-submit">
+
+                Reset Filters
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- WITHDRAWAL RECORDS -->
+
+    <div class="portal-panel">
+
+        <h2>Withdrawal Records</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Request ID</th>
+
+                        <th>Member ID</th>
+
+                        <th>Date (IST)</th>
+
+                        <th>Currency</th>
+
+                        <th>Network</th>
+
+                        <th>Wallet Address</th>
+
+                        <th>Amount</th>
+
+                        <th>Fee</th>
+
+                        <th>Net Amount</th>
+
+                        <th>Status</th>
+
+                        <th>Transaction Hash</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="admin-withdrawal-table-body">
+
+                    <tr>
+
+                        <td colspan="12">
+
+                            No withdrawal records available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - No real withdrawal records
+            are connected.
+
+        </p>
+
+    </div>
+
+    <!-- WITHDRAWAL REVIEW -->
+
+    <div class="portal-panel">
+
+        <h2>Withdrawal Review</h2>
+
+        <div class="portal-form">
+
+            <label for="admin-selected-withdrawal">
+
+                Selected Withdrawal Request
+
+            </label>
+
+            <input type="text"
+                   id="admin-selected-withdrawal"
+                   value="No withdrawal selected"
+                   readonly>
+
+            <div class="transfer-summary">
+
+                <div class="summary-row">
+
+                    <span>Member ID</span>
+
+                    <strong>Not available</strong>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Currency</span>
+
+                    <strong>USDT</strong>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Network</span>
+
+                    <strong>BEP20</strong>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Withdrawal Amount</span>
+
+                    <strong>$0.00</strong>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Withdrawal Fee</span>
+
+                    <strong>$0.00</strong>
+
+                </div>
+
+                <div class="summary-row net-transfer">
+
+                    <span>Net Payable</span>
+
+                    <strong>$0.00</strong>
+
+                </div>
+
+            </div>
+
+            <label for="admin-withdrawal-wallet">
+
+                Destination Wallet Address
+
+            </label>
+
+            <input type="text"
+                   id="admin-withdrawal-wallet"
+                   value="Not available"
+                   readonly>
+
+            <label for="admin-withdrawal-hash">
+
+                Transaction Hash
+
+            </label>
+
+            <input type="text"
+                   id="admin-withdrawal-hash"
+                   placeholder="Not connected"
+                   disabled>
+
+            <label for="admin-withdrawal-remarks">
+
+                Review Remarks
+
+            </label>
+
+            <textarea id="admin-withdrawal-remarks"
+                      rows="4"
+                      placeholder="Enter review remarks"
+                      disabled></textarea>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Approve Withdrawal Preview
+
+            </button>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Mark Completed Preview
+
+            </button>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Reject Withdrawal Preview
+
+            </button>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - Withdrawal approval,
+            rejection, wallet debits and crypto
+            transfers are disabled.
+
+        </p>
+
+    </div>
+
+</div>
+        
+
+<!-- =====================================
+     ULTRON - DEPOSIT MANAGEMENT
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-deposits" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>Deposit Management</span></h1>
+
+        <p>Monitor Digital Deposit Records</p>
+
+    </div>
+
+    <!-- DEPOSIT STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#8595;</div>
+
+            <p>Total Approved Deposit</p>
+
+            <h2>$0.00</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff7900;">
+
+            <div class="admin-stat-icon">&#9719;</div>
+
+            <p>Pending Deposits</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00ff9d;">
+
+            <div class="admin-stat-icon">&#10003;</div>
+
+            <p>Approved Deposits</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff5577;">
+
+            <div class="admin-stat-icon">&#10005;</div>
+
+            <p>Rejected Deposits</p>
+
+            <h2>0</h2>
+
+        </div>
+
+    </div>
+
+    <!-- DEPOSIT SEARCH AND FILTER -->
+
+    <div class="portal-panel">
+
+        <h2>Deposit Filters</h2>
+
+        <form class="portal-form"
+              id="admin-deposit-filter-form">
+
+            <label for="admin-deposit-search">
+
+                Search Deposit
+
+            </label>
+
+            <input type="search"
+                   id="admin-deposit-search"
+                   placeholder="Member ID or Transaction Hash">
+
+            <label for="admin-deposit-currency">
+
+                Currency
+
+            </label>
+
+            <select id="admin-deposit-currency">
+
+                <option value="all">
+                    All Currencies
+                </option>
+
+                <option value="usdt">
+                    USDT
+                </option>
+
+            </select>
+
+            <label for="admin-deposit-status">
+
+                Deposit Status
+
+            </label>
+
+            <select id="admin-deposit-status">
+
+                <option value="all">
+                    All Status
+                </option>
+
+                <option value="pending">
+                    Pending
+                </option>
+
+                <option value="approved">
+                    Approved
+                </option>
+
+                <option value="rejected">
+                    Rejected
+                </option>
+
+            </select>
+
+            <label for="admin-deposit-from-date">
+
+                From Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-deposit-from-date">
+
+            <label for="admin-deposit-to-date">
+
+                To Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-deposit-to-date">
+
+            <button type="submit"
+                    class="portal-submit"
+                    disabled>
+
+                Search Deposits
+
+            </button>
+
+            <button type="reset"
+                    class="portal-submit">
+
+                Reset Filters
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- DEPOSIT RECORDS -->
+
+    <div class="portal-panel">
+
+        <h2>Deposit Records</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Deposit ID</th>
+
+                        <th>Member ID</th>
+
+                        <th>Date (IST)</th>
+
+                        <th>Currency</th>
+
+                        <th>Network</th>
+
+                        <th>Amount</th>
+
+                        <th>Transaction Hash</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="admin-deposit-table-body">
+
+                    <tr>
+
+                        <td colspan="9">
+
+                            No deposit records available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - No real deposit records
+            are connected.
+
+        </p>
+
+    </div>
+
+    <!-- DEPOSIT REVIEW PREVIEW -->
+
+    <div class="portal-panel">
+
+        <h2>Deposit Review</h2>
+
+        <div class="portal-form">
+
+            <label for="admin-selected-deposit">
+
+                Selected Deposit ID
+
+            </label>
+
+            <input type="text"
+                   id="admin-selected-deposit"
+                   value="No deposit selected"
+                   readonly>
+
+            <div class="transfer-summary">
+
+                <div class="summary-row">
+
+                    <span>Member ID</span>
+
+                    <strong>Not available</strong>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Currency</span>
+
+                    <strong>USDT</strong>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Network</span>
+
+                    <strong>BNB Smart Chain (BEP20)</strong>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Deposit Amount</span>
+
+                    <strong>$0.00</strong>
+
+                </div>
+
+                <div class="summary-row">
+
+                    <span>Transaction Verification</span>
+
+                    <strong>Not connected</strong>
+
+                </div>
+
+            </div>
+
+            <label for="admin-deposit-remarks">
+
+                Review Remarks
+
+            </label>
+
+            <textarea id="admin-deposit-remarks"
+                      rows="4"
+                      placeholder="Enter review remarks"
+                      disabled></textarea>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                View Transaction Preview
+
+            </button>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Approve Deposit Preview
+
+            </button>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Reject Deposit Preview
+
+            </button>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - Deposit verification,
+            approval, rejection and wallet credits
+            are disabled.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================
+     ULTRON - MEMBER MANAGEMENT
+====================================== -->
+
+<div class="admin-content admin-page"
+     id="admin-page-members" hidden>
+
+    <div class="admin-welcome">
+
+        <h1><span>Member Management</span></h1>
+
+        <p>Manage and Monitor Platform Members</p>
+
+    </div>
+
+    <!-- MEMBER STATISTICS -->
+
+    <div class="admin-stats-grid">
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00d9ff;">
+
+            <div class="admin-stat-icon">&#9673;</div>
+
+            <p>Total Members</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #00ff9d;">
+
+            <div class="admin-stat-icon">&#10003;</div>
+
+            <p>Active Members</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ff5577;">
+
+            <div class="admin-stat-icon">&#10005;</div>
+
+            <p>Blocked Members</p>
+
+            <h2>0</h2>
+
+        </div>
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #ffd700;">
+
+            <div class="admin-stat-icon">+</div>
+
+            <p>New Members Today</p>
+
+            <h2>0</h2>
+
+        </div>
+
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+
+    <div class="portal-panel">
+
+        <h2>Search &amp; Filter Members</h2>
+
+        <form class="portal-form"
+              id="admin-member-search-form">
+
+            <label for="admin-member-search">
+
+                Search Member
+
+            </label>
+
+            <input type="search"
+                   id="admin-member-search"
+                   placeholder="Search Member ID, Name, Email...">
+
+            <label for="admin-member-status">
+
+                Account Status
+
+            </label>
+
+            <select id="admin-member-status">
+
+                <option value="all">
+                    All Status
+                </option>
+
+                <option value="active">
+                    Active
+                </option>
+
+                <option value="blocked">
+                    Blocked
+                </option>
+
+            </select>
+
+            <label for="admin-member-from-date">
+
+                Joining From Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-member-from-date">
+
+            <label for="admin-member-to-date">
+
+                Joining To Date (IST)
+
+            </label>
+
+            <input type="date"
+                   id="admin-member-to-date">
+
+            <button type="submit"
+                    class="portal-submit"
+                    disabled>
+
+                Search Members
+
+            </button>
+
+            <button type="reset"
+                    class="portal-submit">
+
+                Reset Filters
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- MEMBER DIRECTORY -->
+
+    <div class="portal-panel">
+
+        <h2>Member Directory</h2>
+
+        <div class="portal-table-wrapper">
+
+            <table class="portal-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Member ID</th>
+
+                        <th>Full Name</th>
+
+                        <th>Mobile Number</th>
+
+                        <th>Email Address</th>
+
+                        <th>Country</th>
+
+                        <th>Referral ID</th>
+
+                        <th>Joining Date (IST)</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="admin-member-table-body">
+
+                    <tr>
+
+                        <td colspan="9">
+
+                            No members available.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="portal-notice">
+
+            DEMO MODE - No real member records
+            are connected.
+
+        </p>
+
+    </div>
+
+    <!-- MEMBER MANAGEMENT CONTROLS -->
+
+    <div class="portal-panel">
+
+        <h2>Member Management Controls</h2>
+
+        <div class="portal-form">
+
+            <label for="admin-selected-member">
+
+                Selected Member ID
+
+            </label>
+
+            <input type="text"
+                   id="admin-selected-member"
+                   value="No member selected"
+                   readonly>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                View Member Details
+
+            </button>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Block Member
+
+            </button>
+
+            <button type="button"
+                    class="portal-submit"
+                    disabled>
+
+                Unblock Member
+
+            </button>
+
+        </div>
+
+        <p class="portal-notice">
+
+            Member management actions are disabled
+            in Demo Mode.
+
+        </p>
+
+    </div>
+
+</div>
+
+    </div>
+
+</section>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
