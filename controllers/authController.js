@@ -280,6 +280,37 @@ async function getMemberProfile(req, res) {
     });
 }
 
+async function logoutMember(req, res) {
+    try {
+        const { error } = await supabaseAdmin
+            .from("revoked_sessions")
+            .insert({
+                session_id: req.sessionId,
+                user_id: req.user.id
+            });
+
+        if (error && error.code !== "23505") {
+            return res.status(503).json({
+                success: false,
+                message: "Logout service unavailable"
+            });
+        }
+
+        res.set("Cache-Control", "no-store");
+
+        return res.status(200).json({
+            success: true,
+            message: "Logout successful"
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Logout failed"
+        });
+    }
+}
+
 module.exports = {
     getMemberProfile,
     registrationSchema,
@@ -288,6 +319,7 @@ module.exports = {
     findMemberById,
     verifyMemberPassword,
     loginMember,
+    logoutMember,
     validateRegistration,
     checkRegistration,
     checkDuplicateMember,

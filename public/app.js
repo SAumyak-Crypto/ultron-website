@@ -937,16 +937,53 @@ document.addEventListener("keydown", event => {
 
 // LOGOUT
 
-dashboardLogout.addEventListener("click", () => {
+dashboardLogout.addEventListener("click", async () => {
 
     const confirmLogout =
         confirm("Do you want to logout?");
 
-    if (confirmLogout) {
+    if (!confirmLogout) return;
 
+    if (!memberAccessToken) {
         closeMemberDashboard();
+        return;
+    }
 
-        console.log("ULTRON Demo Logout Successful");
+    dashboardLogout.disabled = true;
+
+    try {
+
+        const response = await fetch("/api/auth/logout", {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${memberAccessToken}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (
+            (response.ok && data.success) ||
+            response.status === 401
+        ) {
+
+            closeMemberDashboard();
+
+            console.log("ULTRON Secure Logout Successful");
+
+        } else {
+
+            alert("Secure logout failed. Please try again.");
+
+        }
+
+    } catch (error) {
+
+        alert("Unable to connect to the server. Please try again.");
+
+    } finally {
+
+        dashboardLogout.disabled = false;
 
     }
 

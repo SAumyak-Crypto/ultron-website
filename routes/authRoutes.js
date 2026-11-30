@@ -4,6 +4,7 @@ const rateLimit = require("express-rate-limit");
 const {
     getMemberProfile,
     loginMember,
+    logoutMember,
     checkRegistration
 } = require("../controllers/authController");
 
@@ -12,6 +13,7 @@ const {
 } = require("../middleware/authMiddleware");
 
 const router = express.Router();
+
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 5,
@@ -36,11 +38,15 @@ const registrationLimiter = rateLimit({
 });
 
 router.post("/login", loginLimiter, loginMember);
+
 router.post(
     "/register/validate",
     registrationLimiter,
     checkRegistration
 );
+
 router.get("/me", requireMember, getMemberProfile);
+
+router.post("/logout", requireMember, logoutMember);
 
 module.exports = router;

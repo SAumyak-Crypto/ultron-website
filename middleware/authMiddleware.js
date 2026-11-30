@@ -22,6 +22,63 @@ async function requireMember(req, res, next) {
             });
         }
 
+        // VERIFIED TOKEN SESSION ID
+        let sessionId;
+
+        try {
+            const parts = token.split(".");
+
+            if (parts.length !== 3) {
+                throw new Error("Invalid token");
+            }
+
+            const payload = JSON.parse(
+                Buffer.from(parts[1], "base64url").toString("utf8")
+            );
+
+            sessionId = payload.session_id;
+
+            const uuidPattern =
+                /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+            if (
+                typeof sessionId !== "string" ||
+                !uuidPattern.test(sessionId) ||
+                payload.sub !== data.user.id
+            ) {
+                throw new Error("Invalid session");
+            }
+
+        } catch {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid session information"
+            });
+        }
+
+        // SESSION REVOCATION CHECK
+        const { data: revokedSession, error: sessionError } =
+            await supabaseAdmin
+                .from("revoked_sessions")
+                .select("session_id")
+                .eq("session_id", sessionId)
+                .maybeSingle();
+
+        if (sessionError) {
+            return res.status(503).json({
+                success: false,
+                message: "Session verification unavailable"
+            });
+        }
+
+        if (revokedSession) {
+            return res.status(401).json({
+                success: false,
+                message: "Session revoked. Please login again."
+            });
+        }
+
+        // MEMBER PROFILE VERIFICATION
         const { data: profile, error: profileError } =
             await supabaseAdmin
                 .from("profile")
@@ -45,6 +102,7 @@ async function requireMember(req, res, next) {
 
         req.user = data.user;
         req.member = profile;
+        req.sessionId = sessionId;
 
         next();
 
