@@ -246,10 +246,136 @@ if (referralCode) {
         referralCode.trim().toUpperCase();
 }
 
+// REGISTRATION SUCCESS MODAL
+
+const registrationSuccessModal =
+    document.getElementById("registration-success-modal");
+
+const successPassword =
+    document.getElementById("success-password");
+
+const successMemberId =
+    document.getElementById("success-member-id");
+
+const toggleSuccessPassword =
+    document.getElementById("toggle-success-password");
+
+function showRegistrationSuccess(member, password) {
+
+    document.getElementById("success-full-name").value =
+        member.full_name;
+
+    successMemberId.value = member.member_id;
+
+    successPassword.value = password;
+    successPassword.type = "password";
+
+    toggleSuccessPassword.textContent = "Show";
+
+    document.getElementById("success-account-status").value =
+        member.status;
+
+    registerForm.reset();
+    updatePasswordStrength();
+
+    registerModal.close();
+
+    registrationSuccessModal.showModal();
+}
+
+// SHOW / HIDE PASSWORD
+
+toggleSuccessPassword.addEventListener("click", () => {
+
+    const hidden = successPassword.type === "password";
+
+    successPassword.type = hidden ? "text" : "password";
+
+    toggleSuccessPassword.textContent =
+        hidden ? "Hide" : "Show";
+
+});
+
+// COPY CREDENTIALS
+
+async function copyRegistrationValue(value) {
+
+    try {
+
+        await navigator.clipboard.writeText(value);
+
+        alert("Copied successfully.");
+
+    } catch {
+
+        alert("Unable to copy. Please copy manually.");
+
+    }
+
+}
+
+document.getElementById("copy-success-member-id")
+    .addEventListener("click", () => {
+
+        copyRegistrationValue(successMemberId.value);
+
+    });
+
+document.getElementById("copy-success-password")
+    .addEventListener("click", () => {
+
+        copyRegistrationValue(successPassword.value);
+
+    });
+
+// CLEAR SUCCESS INFORMATION
+
+function clearRegistrationSuccess() {
+
+    document.getElementById("success-full-name").value = "";
+
+    successMemberId.value = "";
+
+    successPassword.value = "";
+    successPassword.type = "password";
+
+    toggleSuccessPassword.textContent = "Show";
+
+    document.getElementById("success-account-status").value = "";
+
+}
+
+registrationSuccessModal.addEventListener(
+    "close",
+    clearRegistrationSuccess
+);
+
+// LOGIN NOW BUTTON
+
+document.getElementById("success-login-button")
+    .addEventListener("click", () => {
+
+        const memberId = successMemberId.value;
+
+        clearRegistrationSuccess();
+
+        registrationSuccessModal.close();
+
+        loginForm.reset();
+
+        document.getElementById("login-member-id").value =
+            memberId;
+
+        loginModal.showModal();
+
+    });
 
 // REGISTRATION FORM PREVIEW
 
-registerForm.addEventListener("submit", event => {
+// TEST ACCOUNT REGISTRATION
+
+registerForm.addEventListener("submit", async event => {
+
     event.preventDefault();
 
     const password = registerPassword.value;
@@ -267,16 +393,62 @@ registerForm.addEventListener("submit", event => {
         return;
     }
 
-    alert(
-        "Registration form validated successfully. " +
-        "Demo only. No account has been created."
-    );
+    const submitButton =
+        registerForm.querySelector('button[type="submit"]');
 
-    registerForm.reset();
-    updatePasswordStrength();
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
 
-    registerModal.close();
-    loginModal.showModal();
+    try {
+
+        const response = await fetch("/api/auth/register/test", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+
+                full_name: document
+                    .getElementById("full-name").value.trim(),
+
+                mobile: document
+                    .getElementById("mobile").value.trim(),
+
+                email: document
+                    .getElementById("email").value.trim(),
+
+                country: document
+                    .getElementById("country").value,
+
+                password: password,
+
+                confirm_password: confirmPassword
+
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            alert(data.message || "Registration failed.");
+            return;
+        }
+
+        showRegistrationSuccess(data.member, password);
+
+    } catch (error) {
+
+        alert("Unable to connect to the server.");
+
+    } finally {
+
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
+
+    }
+
 });
 
 let memberAccessToken = null;

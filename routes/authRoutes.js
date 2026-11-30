@@ -5,6 +5,7 @@ const {
     getMemberProfile,
     loginMember,
     logoutMember,
+    registerMember,
     checkRegistration
 } = require("../controllers/authController");
 
@@ -48,5 +49,11 @@ router.post(
 router.get("/me", requireMember, getMemberProfile);
 
 router.post("/logout", requireMember, logoutMember);
+
+router.post(
+    "/register/test",
+    registrationLimiter,
+    registerMember
+);
 
 module.exports = router;

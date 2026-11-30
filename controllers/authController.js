@@ -139,17 +139,6 @@ async function loginMember(req, res) {
 
         res.set("Cache-Control", "no-store");
 
-        const duplicate = await checkDuplicateMember(
-    result.data.email,
-    result.data.mobile
-);
-
-if (duplicate.emailExists || duplicate.mobileExists) {
-    return res.status(400).json({
-        success: false,
-        message: "Registration details unavailable"
-    });
-}
         return res.status(200).json({
             success: true,
             message: "Login successful",
@@ -311,6 +300,167 @@ async function logoutMember(req, res) {
     }
 }
 
+const standaloneRegistrationSchema = z.object({
+
+    full_name: z.string()
+        .trim()
+        .min(3)
+        .max(100),
+
+    mobile: z.string()
+        .trim()
+        .regex(/^\+?[0-9]{10,15}$/)
+        .transform(value => value.replace(/^\+/, "")),
+
+    email: z.string()
+        .trim()
+        .email()
+        .max(254)
+        .toLowerCase(),
+
+    country: z.string()
+        .trim()
+        .min(2)
+        .max(100),
+
+    password: z.string()
+        .min(8)
+        .max(72),
+
+    confirm_password: z.string()
+        .min(8)
+        .max(72)
+
+}).strict().refine(
+    data => data.password === data.confirm_password,
+    {
+        message: "Passwords do not match",
+        path: ["confirm_password"]
+    }
+);
+
+async function registerMember(req, res) {
+
+    res.set("Cache-Control", "no-store");
+
+    if (
+        process.env.NODE_ENV === "production" ||
+        process.env.ENABLE_TEST_REGISTRATION !== "true" ||
+        !["127.0.0.1", "::1", "::ffff:127.0.0.1"]
+            .includes(req.socket.remoteAddress)
+    ) {
+        return res.status(403).json({
+            success: false,
+            message: "Test registration is disabled"
+        });
+    }
+
+    const result =
+        standaloneRegistrationSchema.safeParse(req.body);
+
+    if (!result.success) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid registration details"
+        });
+    }
+
+    const {
+        full_name,
+        mobile,
+        email,
+        country,
+        password
+    } = result.data;
+
+    let authUserId = null;
+
+    try {
+
+        const duplicate =
+            await checkDuplicateMember(email, mobile);
+
+        if (duplicate.emailExists || duplicate.mobileExists) {
+            return res.status(409).json({
+                success: false,
+                message: "Registration details unavailable"
+            });
+        }
+
+        const { data: memberId, error: idError } =
+            await supabaseAdmin.rpc("generate_member_id");
+
+        if (idError || !memberId) {
+            throw new Error("Member ID generation failed");
+        }
+
+        const { data: authData, error: authError } =
+            await supabaseAdmin.auth.admin.createUser({
+                email,
+                password,
+                email_confirm: true
+            });
+
+        if (authError || !authData?.user) {
+            return res.status(400).json({
+                success: false,
+                message: "Unable to create test account"
+            });
+        }
+
+        authUserId = authData.user.id;
+
+        const { error: profileError } =
+            await supabaseAdmin
+                .from("profile")
+                .insert({
+                    id: authUserId,
+                    member_id: memberId,
+                    full_name,
+                    mobile,
+                    email,
+                    country,
+                    referral_id: null,
+                    status: "ACTIVE"
+                });
+
+        if (profileError) {
+            throw new Error("Profile creation failed");
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: "Registration successful",
+            member: {
+                member_id: memberId,
+                full_name,
+                status: "ACTIVE"
+            }
+        });
+
+    } catch (error) {
+
+        if (authUserId) {
+            try {
+                const { error: cleanupError } =
+                    await supabaseAdmin.auth.admin
+                        .deleteUser(authUserId);
+
+                if (cleanupError) {
+                    console.error("Test account cleanup required");
+                }
+            } catch {
+                console.error("Test account cleanup required");
+            }
+        }
+
+        return res.status(503).json({
+            success: false,
+            message: "Registration service unavailable"
+        });
+    }
+}
+
 module.exports = {
     getMemberProfile,
     registrationSchema,
@@ -320,6 +470,7 @@ module.exports = {
     verifyMemberPassword,
     loginMember,
     logoutMember,
+    registerMember,
     validateRegistration,
     checkRegistration,
     checkDuplicateMember,

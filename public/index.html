@@ -150,14 +150,13 @@
     <div class="auth-header">
         <h2>ULTRON</h2>
         <h3>Create Account</h3>
-        <p>Registration Preview</p>
+        <p>Local Test Registration</p>
     </div>
 
     <form id="register-form">
 
-        <label for="referral-id">Referral ID</label>
-        <input id="referral-id" type="text"
-            placeholder="Enter Referral ID" required>
+       <label for="referral-id" hidden>Referral ID</label>
+<input id="referral-id" type="hidden">
 
         <label for="full-name">Full Name</label>
         <input id="full-name" type="text"
@@ -206,8 +205,8 @@
             placeholder="Confirm Password" required>
 
         <button type="submit" class="auth-submit">
-            Preview Registration
-        </button>
+    Create Test Account
+</button>
 
         <p class="auth-switch">
             Already have an account?
@@ -221,6 +220,92 @@
         </p>
 
     </form>
+</dialog>
+
+<!-- REGISTRATION SUCCESS MODAL -->
+
+<dialog id="registration-success-modal"
+        class="auth-modal">
+
+    <div class="auth-header">
+
+        <h2>ULTRON</h2>
+
+        <h3>Registration Successful!</h3>
+
+        <p>Welcome to ULTRON</p>
+
+    </div>
+
+    <div class="portal-form">
+
+        <label for="success-full-name">
+            Full Name
+        </label>
+
+        <input type="text"
+               id="success-full-name"
+               readonly>
+
+        <label for="success-member-id">
+            Member ID
+        </label>
+
+        <input type="text"
+               id="success-member-id"
+               readonly>
+
+        <button type="button"
+                id="copy-success-member-id"
+                class="auth-submit">
+            Copy Member ID
+        </button>
+
+        <label for="success-password">
+            Password
+        </label>
+
+        <div class="password-field">
+
+            <input type="password"
+                   id="success-password"
+                   autocomplete="off"
+                   readonly>
+
+            <button type="button"
+                    id="toggle-success-password">
+                Show
+            </button>
+
+        </div>
+
+        <button type="button"
+                id="copy-success-password"
+                class="auth-submit">
+            Copy Password
+        </button>
+
+        <label for="success-account-status">
+            Account Status
+        </label>
+
+        <input type="text"
+               id="success-account-status"
+               readonly>
+
+        <p class="auth-switch">
+            Please save your login credentials securely.
+            Your password will not be displayed again.
+        </p>
+
+        <button type="button"
+                id="success-login-button"
+                class="auth-submit">
+            LOGIN NOW
+        </button>
+
+    </div>
+
 </dialog>
 
 
