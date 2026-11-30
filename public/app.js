@@ -279,15 +279,102 @@ registerForm.addEventListener("submit", event => {
     loginModal.showModal();
 });
 
-// LOGIN FORM PREVIEW
+let memberAccessToken = null;
+let authenticatedMember = null;
+let memberSessionTimer = null;
 
-loginForm.addEventListener("submit", event => {
+// MEMBER LOGIN API TEST
+
+loginForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    loginForm.reset();
-    loginModal.close();
+    const memberId = document
+        .getElementById("login-member-id")
+        .value.trim().toUpperCase();
 
-    openMemberDashboard();
+    const password = document
+        .getElementById("login-password").value;
+
+    const submitButton = loginForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
+
+    try {
+        const response = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                member_id: memberId,
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            alert(data.message || "Login failed");
+            return;
+        }
+
+        const profileResponse = await fetch("/api/auth/me", {
+    method: "GET",
+    headers: {
+        Authorization: `Bearer ${data.access_token}`
+    },
+    cache: "no-store"
+});
+
+const profileData = await profileResponse.json();
+
+if (!profileResponse.ok || !profileData.success) {
+    alert("Member verification failed.");
+    return;
+}
+
+memberAccessToken = data.access_token;
+authenticatedMember = profileData.member;
+
+clearTimeout(memberSessionTimer);
+
+const expiresIn = (Number(data.expires_at) * 1000) - Date.now();
+
+if (!Number.isFinite(expiresIn) || expiresIn <= 0) {
+    closeMemberDashboard();
+    alert("Invalid or expired session.");
+    return;
+}
+
+memberSessionTimer = setTimeout(() => {
+    closeMemberDashboard();
+    alert("Your session has expired. Please login again.");
+}, expiresIn);
+
+alert(
+    "Member verified successfully.\n\n" +
+    "Member ID: " + profileData.member.member_id + "\n" +
+    "Name: " + profileData.member.full_name + "\n" +
+    "Status: " + profileData.member.status
+);
+
+        loginForm.reset();
+        loginModal.close();
+
+        openMemberDashboard();
+
+    } catch (error) {
+        alert("Unable to connect to the server.");
+
+    } finally {
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
+    }
 });
 
 
@@ -491,7 +578,90 @@ sidebarToggle.setAttribute("aria-expanded", "false");
 
 // OPEN MEMBER DASHBOARD
 
+// AUTHENTICATED MEMBER INFORMATION
+
+function renderMemberInformation() {
+    if (!authenticatedMember) return;
+
+    const name = authenticatedMember.full_name;
+    const memberId = authenticatedMember.member_id;
+    const status = authenticatedMember.status;
+    const avatar = name.trim().charAt(0).toUpperCase();
+
+    const fields = {
+        "sidebar-member-name": name,
+        "sidebar-member-id": memberId,
+        "sidebar-member-status": status,
+        "sidebar-member-avatar": avatar,
+
+        "header-member-name": name,
+        "header-member-id": memberId,
+        "header-member-avatar": avatar,
+
+        "welcome-member-name": name,
+
+        "profile-member-name": name,
+        "profile-member-id": memberId,
+        "profile-member-status": status,
+        "profile-member-avatar": avatar
+    };
+
+    Object.entries(fields).forEach(([id, value]) => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value;
+        }
+    });
+}
+
+// CLEAR AUTHENTICATED MEMBER INFORMATION
+
+function clearMemberInformation() {
+
+    const fields = [
+        "sidebar-member-name",
+        "sidebar-member-id",
+        "sidebar-member-status",
+        "header-member-name",
+        "header-member-id",
+        "welcome-member-name",
+        "profile-member-name",
+        "profile-member-id",
+        "profile-member-status"
+    ];
+
+    fields.forEach(id => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = "—";
+        }
+    });
+
+    const avatars = [
+        "sidebar-member-avatar",
+        "header-member-avatar",
+        "profile-member-avatar"
+    ];
+
+    avatars.forEach(id => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = "U";
+        }
+    });
+}
+
 function openMemberDashboard() {
+
+        if (!memberAccessToken || !authenticatedMember) {
+        alert("Authentication required.");
+        return;
+    }
+
+renderMemberInformation();
 
     landingElements.forEach(element => {
 
@@ -514,6 +684,14 @@ function openMemberDashboard() {
 // CLOSE MEMBER DASHBOARD
 
 function closeMemberDashboard() {
+
+        memberAccessToken = null;
+    authenticatedMember = null;
+
+    clearMemberInformation();
+
+        clearTimeout(memberSessionTimer);
+    memberSessionTimer = null;
 
     memberDashboard.hidden = true;
 
