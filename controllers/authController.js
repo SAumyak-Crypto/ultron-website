@@ -1,0 +1,287 @@
+const { z } = require("zod");
+const { createClient } = require("@supabase/supabase-js");
+const { supabaseAdmin } = require("../config/supabase");
+
+function createAuthClient() {
+    return createClient(
+        process.env.SUPABASE_URL,
+        process.env.SUPABASE_ANON_KEY,
+        {
+            auth: {
+                autoRefreshToken: false,
+                persistSession: false,
+                detectSessionInUrl: false
+            }
+        }
+    );
+}
+
+const registrationSchema = z.object({
+
+    referral_id: z.string()
+        .trim()
+        .regex(/^UL[0-9]{6}$/, "Invalid Referral ID"),
+
+    full_name: z.string()
+        .trim()
+        .min(3)
+        .max(100),
+
+    mobile: z.string()
+    .trim()
+    .regex(/^\+?[0-9]{10,15}$/, "Invalid mobile number")
+    .transform(value => value.replace(/^\+/, "")),
+
+    email: z.string()
+        .trim()
+        .email()
+        .max(254)
+        .toLowerCase(),
+
+    country: z.string()
+        .trim()
+        .min(2)
+        .max(100),
+
+    password: z.string()
+        .min(8)
+        .max(72),
+
+    confirm_password: z.string()
+        .min(8)
+        .max(72)
+
+}).strict().refine(
+    (data) => data.password === data.confirm_password,
+    {
+        message: "Passwords do not match",
+        path: ["confirm_password"]
+    }
+);
+const loginSchema = z.object({
+
+    member_id: z.string()
+        .trim()
+        .toUpperCase()
+        .regex(/^UL[0-9]{6}$/, "Invalid Member ID"),
+
+    password: z.string()
+        .min(8)
+        .max(72)
+
+}).strict();
+
+async function findMemberById(memberId) {
+    const { data, error } = await supabaseAdmin
+        .from("profile")
+        .select("id, member_id, email, full_name, status")
+        .eq("member_id", memberId)
+        .maybeSingle();
+
+    if (error) {
+        throw new Error("Member lookup failed");
+    }
+
+    return data;
+}
+
+async function verifyMemberPassword(member, password) {
+
+    if (!member || member.status !== "ACTIVE") {
+        return null;
+    }
+
+    const authClient = createAuthClient();
+
+    const { data, error } =
+        await authClient.auth.signInWithPassword({
+            email: member.email,
+            password: password
+        });
+
+    if (error || !data.user || !data.session) {
+        return null;
+    }
+
+    if (data.user.id !== member.id) {
+        return null;
+    }
+
+    return data.session;
+}
+
+async function loginMember(req, res) {
+    try {
+        const result = loginSchema.safeParse(req.body);
+
+        if (!result.success) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid login details"
+            });
+        }
+
+        const { member_id, password } = result.data;
+
+        const member = await findMemberById(member_id);
+
+        const session = await verifyMemberPassword(
+            member,
+            password
+        );
+
+        if (!session) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid Member ID or Password"
+            });
+        }
+
+        res.set("Cache-Control", "no-store");
+
+        const duplicate = await checkDuplicateMember(
+    result.data.email,
+    result.data.mobile
+);
+
+if (duplicate.emailExists || duplicate.mobileExists) {
+    return res.status(400).json({
+        success: false,
+        message: "Registration details unavailable"
+    });
+}
+        return res.status(200).json({
+            success: true,
+            message: "Login successful",
+            access_token: session.access_token,
+            expires_at: session.expires_at,
+            member: {
+                member_id: member.member_id,
+                full_name: member.full_name,
+                status: member.status
+            }
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Login service unavailable"
+        });
+    }
+}
+
+function validateRegistration(input) {
+    const result = registrationSchema.safeParse(input);
+
+    if (!result.success) {
+        return {
+            success: false,
+            message: "Invalid registration details"
+        };
+    }
+
+    return {
+        success: true,
+        data: result.data
+    };
+}
+
+async function checkDuplicateMember(email, mobile) {
+    const { data: emailMember, error: emailError } =
+        await supabaseAdmin
+            .from("profile")
+            .select("id")
+            .eq("email", email)
+            .maybeSingle();
+
+    if (emailError) {
+        throw new Error("Email verification failed");
+    }
+
+    const { data: mobileMember, error: mobileError } =
+        await supabaseAdmin
+            .from("profile")
+            .select("id")
+            .eq("mobile", mobile)
+            .maybeSingle();
+
+    if (mobileError) {
+        throw new Error("Mobile verification failed");
+    }
+
+    return {
+        emailExists: !!emailMember,
+        mobileExists: !!mobileMember
+    };
+}
+
+async function checkRegistration(req, res) {
+    try {
+        const result = validateRegistration(req.body);
+
+        if (!result.success) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid registration details"
+            });
+        }
+
+        const referral = await findMemberById(
+            result.data.referral_id
+        );
+
+        if (!referral || referral.status !== "ACTIVE") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid or inactive Referral ID"
+            });
+        }
+
+        const duplicate = await checkDuplicateMember(
+            result.data.email,
+            result.data.mobile
+        );
+
+        if (duplicate.emailExists || duplicate.mobileExists) {
+            return res.status(400).json({
+                success: false,
+                message: "Registration details unavailable"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Registration details validated"
+        });
+
+    } catch (error) {
+        return res.status(503).json({
+            success: false,
+            message: "Registration validation unavailable"
+        });
+    }
+}
+
+async function getMemberProfile(req, res) {
+    return res.status(200).json({
+        success: true,
+        member: {
+            member_id: req.member.member_id,
+            full_name: req.member.full_name,
+            status: req.member.status
+        }
+    });
+}
+
+module.exports = {
+    getMemberProfile,
+    registrationSchema,
+    loginSchema,
+    createAuthClient,
+    findMemberById,
+    verifyMemberPassword,
+    loginMember,
+    validateRegistration,
+    checkRegistration,
+    checkDuplicateMember,
+};
