@@ -581,7 +581,33 @@ sidebarToggle.setAttribute("aria-expanded", "false");
 // AUTHENTICATED MEMBER INFORMATION
 
 function renderMemberInformation() {
+
     if (!authenticatedMember) return;
+
+    const joiningDate = new Date(authenticatedMember.created_at);
+
+const personalFields = {
+    "profile-name": authenticatedMember.full_name,
+    "profile-mobile": authenticatedMember.mobile,
+    "profile-email": authenticatedMember.email,
+    "profile-country": authenticatedMember.country,
+    "profile-joining-date": Number.isNaN(joiningDate.getTime())
+        ? "—"
+        : joiningDate.toLocaleDateString("en-GB", {
+            timeZone: "Asia/Kolkata",
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        })
+};
+
+Object.entries(personalFields).forEach(([id, value]) => {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.value = value ?? "";
+    }
+});
 
     const name = authenticatedMember.full_name;
     const memberId = authenticatedMember.member_id;
@@ -618,6 +644,21 @@ function renderMemberInformation() {
 // CLEAR AUTHENTICATED MEMBER INFORMATION
 
 function clearMemberInformation() {
+    const personalFields = [
+    "profile-name",
+    "profile-mobile",
+    "profile-email",
+    "profile-country",
+    "profile-joining-date"
+];
+
+personalFields.forEach(id => {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.value = "";
+    }
+});
 
     const fields = [
         "sidebar-member-name",

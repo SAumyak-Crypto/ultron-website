@@ -25,7 +25,7 @@ async function requireMember(req, res, next) {
         const { data: profile, error: profileError } =
             await supabaseAdmin
                 .from("profile")
-                .select("id, member_id, full_name, status")
+                .select("id, member_id, full_name, email, mobile, country, status, created_at")
                 .eq("id", data.user.id)
                 .maybeSingle();
 

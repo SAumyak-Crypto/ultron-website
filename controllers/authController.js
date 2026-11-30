@@ -263,12 +263,19 @@ async function checkRegistration(req, res) {
 }
 
 async function getMemberProfile(req, res) {
+
+    res.set("Cache-Control", "no-store");
+
     return res.status(200).json({
         success: true,
         member: {
             member_id: req.member.member_id,
             full_name: req.member.full_name,
-            status: req.member.status
+            email: req.member.email,
+            mobile: req.member.mobile,
+            country: req.member.country,
+            status: req.member.status,
+            created_at: req.member.created_at
         }
     });
 }
