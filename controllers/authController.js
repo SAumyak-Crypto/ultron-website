@@ -461,6 +461,145 @@ async function registerMember(req, res) {
     }
 }
 
+const adminLoginSchema = z.object({
+
+    admin_id: z.string()
+        .trim()
+        .toUpperCase()
+        .regex(/^ULADMIN[0-9]{3}$/),
+
+    password: z.string()
+        .min(8)
+        .max(72)
+
+}).strict();
+
+
+async function findAdminById(adminId) {
+
+    const { data, error } = await supabaseAdmin
+        .from("admin_users")
+        .select("id, admin_id, full_name, email, role, status")
+        .eq("admin_id", adminId)
+        .maybeSingle();
+
+    if (error) {
+        throw new Error("Admin lookup failed");
+    }
+
+    return data;
+}
+
+async function loginAdmin(req, res) {
+
+    res.set("Cache-Control", "no-store");
+
+    try {
+
+        const result = adminLoginSchema.safeParse(req.body);
+
+        if (!result.success) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid login details"
+            });
+        }
+
+        const { admin_id, password } = result.data;
+
+        const admin = await findAdminById(admin_id);
+
+        if (!admin || admin.status !== "ACTIVE") {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid Admin ID or Password"
+            });
+        }
+
+        const authClient = createAuthClient();
+
+        const { data, error } =
+            await authClient.auth.signInWithPassword({
+                email: admin.email,
+                password
+            });
+
+        if (
+            error ||
+            !data.user ||
+            !data.session ||
+            data.user.id !== admin.id
+        ) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid Admin ID or Password"
+            });
+        }
+
+        await recordAdminActivity(
+    admin.id,
+    "ADMIN_LOGIN",
+    {
+        admin_id: admin.admin_id,
+        role: admin.role
+    }
+);
+
+return res.status(200).json({
+    success: true,
+    message: "Admin login successful",
+            access_token: data.session.access_token,
+            expires_at: data.session.expires_at,
+            admin: {
+                admin_id: admin.admin_id,
+                full_name: admin.full_name,
+                role: admin.role,
+                status: admin.status
+            }
+        });
+
+    } catch (error) {
+
+        return res.status(503).json({
+            success: false,
+            message: "Admin login service unavailable"
+        });
+
+    }
+}
+
+async function recordAdminActivity(adminUserId, action, details = {}) {
+
+    try {
+
+        const { error } = await supabaseAdmin
+            .from("admin_audit_logs")
+            .insert({
+                admin_user_id: adminUserId,
+                action: action,
+                details: details
+            });
+
+        if (error) {
+
+            console.error("Admin audit log failed");
+
+            return false;
+
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Admin audit service unavailable");
+
+        return false;
+
+    }
+
+}
+
 module.exports = {
     getMemberProfile,
     registrationSchema,
@@ -469,6 +608,8 @@ module.exports = {
     findMemberById,
     verifyMemberPassword,
     loginMember,
+    loginAdmin,
+    recordAdminActivity,
     logoutMember,
     registerMember,
     validateRegistration,

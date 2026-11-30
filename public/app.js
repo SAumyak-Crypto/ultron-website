@@ -1198,44 +1198,111 @@ if (adminAccessParams.get("admin") === "demo") {
 
 }
 
+// ADMIN LOGIN AUTHENTICATION
 
-// DEMO ADMIN LOGIN
+let adminAccessToken = null;
+let authenticatedAdmin = null;
+let adminSessionTimer = null;
 
-adminLoginForm.addEventListener("submit", event => {
+adminLoginForm.addEventListener("submit", async event => {
 
     event.preventDefault();
 
-    const demoAdminId =
-        document.getElementById("admin-login-id")
-        .value.trim();
+    const adminId = document
+        .getElementById("admin-login-id")
+        .value.trim().toUpperCase();
 
-    const demoAdminPassword =
-        document.getElementById("admin-login-password")
+    const password = document
+        .getElementById("admin-login-password")
         .value;
 
-    if (
-        demoAdminId !== "ULADMIN" ||
-        demoAdminPassword !== "Demo@123"
-    ) {
+    const submitButton = adminLoginForm
+        .querySelector('button[type="submit"]');
 
-        alert(
-            "Invalid demo credentials. Please use sample credentials."
-        );
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
 
-        return;
+    try {
+
+        const response = await fetch("/api/auth/admin/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                admin_id: adminId,
+                password: password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            alert(data.message || "Admin login failed.");
+            return;
+        }
+
+        const profileResponse = await fetch("/api/auth/admin/me", {
+            method: "GET",
+            headers: {
+                Authorization: `Bearer ${data.access_token}`
+            },
+            cache: "no-store"
+        });
+
+        const profileData = await profileResponse.json();
+
+        if (!profileResponse.ok || !profileData.success) {
+            alert("Admin verification failed.");
+            return;
+        }
+
+        const expiresIn =
+            Number(data.expires_at) * 1000 - Date.now();
+
+        if (!Number.isFinite(expiresIn) || expiresIn <= 0) {
+            alert("Invalid or expired admin session.");
+            return;
+        }
+
+        adminAccessToken = data.access_token;
+        authenticatedAdmin = profileData.admin;
+
+        clearTimeout(adminSessionTimer);
+
+        adminSessionTimer = setTimeout(() => {
+
+            adminAccessToken = null;
+            authenticatedAdmin = null;
+
+            alert("Admin session expired. Please login again.");
+
+            window.location.reload();
+
+        }, expiresIn);
+
+        adminLoginForm.reset();
+
+        adminLoginModal.close();
+
+        openAdminDashboard();
+
+        console.log("ULTRON Admin Authentication Successful");
+
+    } catch (error) {
+
+        alert("Unable to connect to the server.");
+
+    } finally {
+
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
 
     }
 
-    adminLoginForm.reset();
-
-    adminLoginModal.close();
-
-    openAdminDashboard();
-
-    console.log("ULTRON Demo Admin Login Successful");
-
 });
-
 
 // RESET FORM WHEN CLOSED
 
@@ -1291,7 +1358,86 @@ adminSidebarToggle.setAttribute(
 
 // OPEN ADMIN DASHBOARD
 
+function renderAdminInformation() {
+
+    if (!authenticatedAdmin) return;
+
+    document.getElementById(
+        "admin-profile-name"
+    ).textContent = authenticatedAdmin.full_name;
+
+    document.getElementById(
+        "admin-profile-id"
+    ).textContent = authenticatedAdmin.admin_id;
+
+    document.getElementById(
+        "admin-profile-role"
+    ).textContent = authenticatedAdmin.role;
+
+    document.getElementById(
+        "admin-profile-status"
+    ).textContent = authenticatedAdmin.status;
+
+    document.getElementById(
+        "admin-profile-avatar"
+    ).textContent =
+        authenticatedAdmin.full_name.charAt(0).toUpperCase();
+
+    const securityLink = document.getElementById(
+        "admin-security-link"
+    );
+
+    if (securityLink) {
+
+        securityLink.hidden =
+            authenticatedAdmin.role !== "SUPER_ADMIN";
+
+    }
+
+}
+
+
+function clearAdminInformation() {
+
+    document.getElementById("admin-profile-name")
+        .textContent = "—";
+
+    document.getElementById("admin-profile-id")
+        .textContent = "—";
+
+    document.getElementById("admin-profile-role")
+        .textContent = "—";
+
+    document.getElementById("admin-profile-status")
+        .textContent = "—";
+
+    document.getElementById("admin-profile-avatar")
+        .textContent = "A";
+
+}
+
 function openAdminDashboard() {
+
+    if (!adminAccessToken || !authenticatedAdmin) {
+
+        alert("Admin authentication required.");
+
+        return;
+
+    }
+
+    if (
+        authenticatedAdmin.status !== "ACTIVE" ||
+        !["SUPER_ADMIN", "ADMIN"].includes(
+            authenticatedAdmin.role
+        )
+    ) {
+
+        alert("Admin access denied.");
+
+        return;
+
+    }
 
     landingElements.forEach(element => {
 
@@ -1301,7 +1447,9 @@ function openAdminDashboard() {
 
     memberDashboard.hidden = true;
 
-    adminDashboard.hidden = false;
+    renderAdminInformation();
+
+adminDashboard.hidden = false;
 
     openAdminPage("dashboard");
 
@@ -1309,7 +1457,7 @@ function openAdminDashboard() {
 
     window.scrollTo(0, 0);
 
-    console.log("ULTRON Demo Admin Dashboard Opened");
+    console.log("ULTRON Admin Dashboard Opened");
 
 }
 
@@ -1318,7 +1466,20 @@ function openAdminDashboard() {
 
 function closeAdminDashboard() {
 
-    adminDashboard.hidden = true;
+    adminAccessToken = null;
+
+    authenticatedAdmin = null;
+
+    clearTimeout(adminSessionTimer);
+
+    adminSessionTimer = null;
+
+    adminLoginForm.reset();
+
+    clearAdminInformation();
+clearAdminAuditLogs();
+
+adminDashboard.hidden = true;
 
     landingElements.forEach(element => {
 
@@ -1330,12 +1491,32 @@ function closeAdminDashboard() {
 
     window.scrollTo(0, 0);
 
+    console.log("ULTRON Admin Session Cleared");
 }
-
 
 // ADMIN PAGE NAVIGATION
 
+
 function openAdminPage(page) {
+
+    if (!adminAccessToken || !authenticatedAdmin) {
+
+        alert("Admin authentication required.");
+
+        return;
+
+    }
+
+    if (
+        page === "security" &&
+        authenticatedAdmin.role !== "SUPER_ADMIN"
+    ) {
+
+        alert("Super Admin permission required.");
+
+        return;
+
+    }
 
     const targetPage = page === "dashboard"
 
@@ -1398,9 +1579,16 @@ function openAdminPage(page) {
 
     window.scrollTo(0, 0);
 
-    console.log("ULTRON Admin Page Opened:", page);
+    if (page === "security") {
+
+    loadAdminAuditLogs();
 
 }
+
+console.log("ULTRON Admin Page Opened:", page);
+
+}
+
 
 
 // ADMIN MENU EVENTS
@@ -1488,25 +1676,68 @@ document.addEventListener("keydown", event => {
 });
 
 
-// ADMIN LOGOUT
+// ADMIN SECURE LOGOUT
 
-adminLogout.addEventListener("click", () => {
+adminLogout.addEventListener("click", async () => {
 
     const confirmAdminLogout = confirm(
-
         "Do you want to logout from Admin Panel?"
-
     );
 
-    if (confirmAdminLogout) {
+    if (!confirmAdminLogout) {
+        return;
+    }
+
+    if (!adminAccessToken) {
 
         closeAdminDashboard();
-
         openAdminLogin();
 
-        console.log(
-            "ULTRON Demo Admin Logout Successful"
-        );
+        return;
+    }
+
+    adminLogout.disabled = true;
+
+    try {
+
+        const response = await fetch("/api/auth/admin/logout", {
+
+            method: "POST",
+
+            headers: {
+                Authorization: `Bearer ${adminAccessToken}`
+            }
+
+        });
+
+        const data = await response.json();
+
+        if (
+            (response.ok && data.success) ||
+            response.status === 401
+        ) {
+
+            closeAdminDashboard();
+
+            openAdminLogin();
+
+            console.log(
+                "ULTRON Secure Admin Logout Successful"
+            );
+
+        } else {
+
+            alert("Secure logout failed. Please try again.");
+
+        }
+
+    } catch (error) {
+
+        alert("Unable to connect to the server. Please try again.");
+
+    } finally {
+
+        adminLogout.disabled = false;
 
     }
 
@@ -3173,3 +3404,338 @@ window.addEventListener("resize", () => {
 syncUltronMobileOverlay();
 
 console.log("ULTRON V6 Mobile Optimization Ready");
+
+// ULTRON ADMIN AUDIT LOGS
+
+let adminAuditLogs = [];
+
+async function loadAdminAuditLogs() {
+
+    if (
+        !adminAccessToken ||
+        authenticatedAdmin?.role !== "SUPER_ADMIN"
+    ) {
+        return;
+    }
+
+    const requestToken = adminAccessToken;
+
+    const status = document.getElementById(
+        "admin-audit-status"
+    );
+
+    const refreshButton = document.getElementById(
+        "admin-audit-refresh"
+    );
+
+    refreshButton.disabled = true;
+
+    status.textContent = "Loading audit logs...";
+
+    try {
+
+        const response = await fetch(
+            "/api/auth/admin/audit-logs",
+            {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${requestToken}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (adminAccessToken !== requestToken) {
+            return;
+        }
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.message || "Unable to load audit logs."
+            );
+
+        }
+
+        adminAuditLogs = Array.isArray(data.logs)
+            ? data.logs
+            : [];
+
+        updateAdminAuditStatistics();
+
+        filterAdminAuditLogs();
+
+    } catch (error) {
+
+        if (adminAccessToken !== requestToken) {
+            return;
+        }
+
+        adminAuditLogs = [];
+
+        renderAdminAuditLogs([]);
+
+        document.getElementById(
+            "admin-security-total"
+        ).textContent = "—";
+
+        document.getElementById(
+            "admin-security-logins"
+        ).textContent = "—";
+
+        document.getElementById(
+            "admin-security-logouts"
+        ).textContent = "—";
+
+        status.textContent = "Unable to load audit logs.";
+
+    } finally {
+
+        if (adminAccessToken === requestToken) {
+
+            refreshButton.disabled = false;
+
+        }
+
+    }
+
+}
+
+function renderAdminAuditLogs(logs = adminAuditLogs) {
+
+    const tableBody = document.getElementById(
+        "admin-audit-table-body"
+    );
+
+    tableBody.replaceChildren();
+
+    if (logs.length === 0) {
+
+        const row = tableBody.insertRow();
+
+        const cell = row.insertCell();
+
+        cell.colSpan = 5;
+
+        cell.textContent = "No audit records found.";
+
+        return;
+
+    }
+
+    logs.forEach(log => {
+
+        const row = tableBody.insertRow();
+
+        const activityTime = new Date(
+            log.created_at
+        ).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            hour12: false
+        });
+
+        const values = [
+
+            log.id,
+
+            log.details?.admin_id || "—",
+
+            log.details?.role || "—",
+
+            log.action,
+
+            activityTime
+
+        ];
+
+        values.forEach(value => {
+
+            const cell = row.insertCell();
+
+            cell.textContent = String(value);
+
+        });
+
+    });
+
+}
+
+function updateAdminAuditStatistics() {
+
+    const total = adminAuditLogs.length;
+
+    const logins = adminAuditLogs.filter(
+        log => log.action === "ADMIN_LOGIN"
+    ).length;
+
+    const logouts = adminAuditLogs.filter(
+        log => log.action === "ADMIN_LOGOUT"
+    ).length;
+
+    document.getElementById(
+        "admin-security-total"
+    ).textContent = total;
+
+    document.getElementById(
+        "admin-security-logins"
+    ).textContent = logins;
+
+    document.getElementById(
+        "admin-security-logouts"
+    ).textContent = logouts;
+
+}
+
+function filterAdminAuditLogs() {
+
+    if (
+        !adminAccessToken ||
+        authenticatedAdmin?.role !== "SUPER_ADMIN"
+    ) {
+        return;
+    }
+
+    const search = document.getElementById(
+        "admin-security-search"
+    ).value.trim().toLowerCase();
+
+    const eventType = document.getElementById(
+        "admin-security-event"
+    ).value;
+
+    const fromDate = document.getElementById(
+        "admin-security-from-date"
+    ).value;
+
+    const toDate = document.getElementById(
+        "admin-security-to-date"
+    ).value;
+
+    if (fromDate && toDate && fromDate > toDate) {
+
+        alert("Invalid date range.");
+
+        return;
+
+    }
+
+    const filteredLogs = adminAuditLogs.filter(log => {
+
+        const adminId = String(
+            log.details?.admin_id || ""
+        ).toLowerCase();
+
+        const eventId = String(log.id);
+
+        const logDate = new Intl.DateTimeFormat(
+            "en-CA",
+            {
+                timeZone: "Asia/Kolkata",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }
+        ).format(new Date(log.created_at));
+
+        const matchesSearch =
+            !search ||
+            adminId.includes(search) ||
+            eventId.includes(search);
+
+        const matchesEvent =
+            eventType === "all" ||
+            log.action === eventType;
+
+        const matchesFrom =
+            !fromDate || logDate >= fromDate;
+
+        const matchesTo =
+            !toDate || logDate <= toDate;
+
+        return (
+            matchesSearch &&
+            matchesEvent &&
+            matchesFrom &&
+            matchesTo
+        );
+
+    });
+
+    renderAdminAuditLogs(filteredLogs);
+
+    document.getElementById(
+        "admin-audit-status"
+    ).textContent =
+        `${filteredLogs.length} of ${adminAuditLogs.length} records shown.`;
+
+}
+
+// ADMIN AUDIT LOG CONTROLS
+
+document.getElementById(
+    "admin-audit-refresh"
+).addEventListener("click", () => {
+
+    loadAdminAuditLogs();
+
+});
+
+document.getElementById(
+    "admin-security-filter-form"
+).addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    filterAdminAuditLogs();
+
+});
+
+document.getElementById(
+    "admin-security-filter-form"
+).addEventListener("reset", () => {
+
+    setTimeout(() => {
+
+        filterAdminAuditLogs();
+
+    }, 0);
+
+});
+
+function clearAdminAuditLogs() {
+
+    adminAuditLogs = [];
+
+    renderAdminAuditLogs([]);
+
+    document.getElementById(
+        "admin-security-total"
+    ).textContent = "—";
+
+    document.getElementById(
+        "admin-security-logins"
+    ).textContent = "—";
+
+    document.getElementById(
+        "admin-security-logouts"
+    ).textContent = "—";
+
+    document.getElementById(
+        "admin-audit-status"
+    ).textContent = "Audit logs not loaded.";
+
+    document.getElementById(
+        "admin-security-link"
+    ).hidden = true;
+
+    document.getElementById(
+        "admin-audit-refresh"
+    ).disabled = false;
+
+    document.getElementById(
+        "admin-security-filter-form"
+    ).reset();
+
+}

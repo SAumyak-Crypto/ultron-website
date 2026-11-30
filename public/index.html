@@ -2805,19 +2805,23 @@
 
         </div>
 
-        <div class="admin-profile">
+       <div class="admin-profile">
 
-            <div class="admin-avatar">A</div>
+    <div class="admin-avatar" id="admin-profile-avatar">
+        A
+    </div>
 
-            <h3>Administrator</h3>
+    <h3 id="admin-profile-name">—</h3>
 
-            <p>ULADMIN</p>
+    <p id="admin-profile-id">—</p>
 
-            <span class="admin-role">
-                DEMO ADMIN
-            </span>
+    <span class="admin-role" id="admin-profile-role">
+        —
+    </span>
 
-        </div>
+    <p id="admin-profile-status">—</p>
+
+</div>
 
         <!-- ADMIN NAVIGATION -->
 
@@ -2878,10 +2882,12 @@
                 Support Management
             </button>
 
-            <button class="admin-link"
-                    data-admin-page="security">
-                Security & Audit Logs
-            </button>
+           <button class="admin-link"
+        id="admin-security-link"
+        data-admin-page="security"
+        hidden>
+    Security & Audit Logs
+</button>
 
             <button class="admin-link admin-logout"
                     id="admin-logout">
@@ -3298,9 +3304,9 @@
 
             <div class="admin-stat-icon">&#9670;</div>
 
-            <p>Security Events</p>
+            <p>Loaded Security Events</p>
 
-            <h2>0</h2>
+<h2 id="admin-security-total">—</h2>
 
         </div>
 
@@ -3311,7 +3317,7 @@
 
             <p>Successful Logins</p>
 
-            <h2>0</h2>
+<h2 id="admin-security-logins">—</h2>
 
         </div>
 
@@ -3320,9 +3326,9 @@
 
             <div class="admin-stat-icon">&#9888;</div>
 
-            <p>Failed Logins</p>
+<p>Failed Logins</p>
 
-            <h2>0</h2>
+<h2 id="admin-security-failed">N/A</h2>
 
         </div>
 
@@ -3330,10 +3336,9 @@
              style="--admin-accent: #a855f7;">
 
             <div class="admin-stat-icon">&#9881;</div>
+<p>Admin Logouts</p>
 
-            <p>Admin Activities</p>
-
-            <h2>0</h2>
+<h2 id="admin-security-logouts">—</h2>
 
         </div>
 
@@ -3456,7 +3461,7 @@
 
             <input type="search"
                    id="admin-security-search"
-                   placeholder="Event ID or User ID">
+                   placeholder="Event ID or Admin ID"
 
             <label for="admin-security-event">
 
@@ -3466,55 +3471,26 @@
 
             <select id="admin-security-event">
 
-                <option value="all">
-                    All Event Types
-                </option>
+    <option value="all">
+        All Event Types
+    </option>
 
-                <option value="login">
-                    Login
-                </option>
+    <option value="ADMIN_LOGIN">
+        Admin Login
+    </option>
 
-                <option value="logout">
-                    Logout
-                </option>
+    <option value="ADMIN_LOGOUT">
+        Admin Logout
+    </option>
 
-                <option value="failed-login">
-                    Failed Login
-                </option>
-
-                <option value="member-status">
-                    Member Status Change
-                </option>
-
-                <option value="deposit-review">
-                    Deposit Review
-                </option>
-
-                <option value="withdrawal-review">
-                    Withdrawal Review
-                </option>
-
-                <option value="settings">
-                    Settings Change
-                </option>
-
-                <option value="support">
-                    Support Activity
-                </option>
-
-                <option value="security">
-                    Security Alert
-                </option>
-
-            </select>
-
+</select>
             <label for="admin-security-severity">
 
                 Severity
 
             </label>
 
-            <select id="admin-security-severity">
+            <select id="admin-security-severity" disabled>
 
                 <option value="all">All Severity Levels</option>
 
@@ -3545,12 +3521,11 @@
                    id="admin-security-to-date">
 
             <button type="submit"
-                    class="portal-submit"
-                    disabled>
+        class="portal-submit">
 
-                Search Audit Logs
+    Search Audit Logs
 
-            </button>
+</button>
 
             <button type="reset"
                     class="portal-submit">
@@ -3615,66 +3590,77 @@
 
     </div>
 
-    <!-- ADMINISTRATIVE AUDIT LOGS -->
+  <!-- ADMINISTRATIVE AUDIT LOGS -->
 
-    <div class="portal-panel">
+<div class="portal-panel">
 
-        <h2>Administrative Audit Logs</h2>
+    <h2>Administrative Audit Logs</h2>
 
-        <div class="portal-table-wrapper">
+    <button type="button"
+            class="portal-submit"
+            id="admin-audit-refresh">
 
-            <table class="portal-table">
+        Refresh Audit Logs
 
-                <thead>
+    </button>
 
-                    <tr>
+    <p class="portal-notice"
+       id="admin-audit-status"
+       role="status">
 
-                        <th>Event ID</th>
+        Audit logs not loaded.
 
-                        <th>Admin ID</th>
+    </p>
 
-                        <th>Date (IST)</th>
+    <div class="portal-table-wrapper">
 
-                        <th>Action</th>
+        <table class="portal-table">
 
-                        <th>Target Reference</th>
+            <thead>
 
-                        <th>Description</th>
+                <tr>
 
-                        <th>Severity</th>
+                    <th>Event ID</th>
 
-                        <th>Status</th>
+                    <th>Admin ID</th>
 
-                    </tr>
+                    <th>Admin Role</th>
 
-                </thead>
+                    <th>Action</th>
 
-                <tbody id="admin-audit-table-body">
+                    <th>Date &amp; Time (IST)</th>
 
-                    <tr>
+                </tr>
 
-                        <td colspan="8">
+            </thead>
 
-                            No audit logs available.
+            <tbody id="admin-audit-table-body">
 
-                        </td>
+                <tr>
 
-                    </tr>
+                    <td colspan="5">
 
-                </tbody>
+                        No audit logs loaded.
 
-            </table>
+                    </td>
 
-        </div>
+                </tr>
 
-        <p class="portal-notice">
+            </tbody>
 
-            DEMO MODE - No administrative
-            activity is permanently recorded.
-
-        </p>
+        </table>
 
     </div>
+
+    <p class="portal-notice">
+
+        Access restricted to SUPER_ADMIN.
+        Showing up to 100 recent audit records.
+        Audit records are read-only.
+
+    </p>
+
+</div>
 
     <!-- SECURITY ALERTS -->
 
