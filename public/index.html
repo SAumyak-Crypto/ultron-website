@@ -2833,9 +2833,11 @@
             </button>
 
             <button class="admin-link"
-                    data-admin-page="members">
-                Member Management
-            </button>
+        id="admin-members-link"
+        data-admin-page="members"
+        hidden>
+    Member Management
+</button>
 
             <button class="admin-link"
                     data-admin-page="deposits">
@@ -3460,7 +3462,12 @@
             </label>
 
             <input type="search"
-                   id="admin-security-search"
+                   <input
+    type="text"
+    id="admin-security-search"
+    placeholder="Search Admin ID, Member ID or Event"
+    autocomplete="off"
+>
                    placeholder="Event ID or Admin ID"
 
             <label for="admin-security-event">
@@ -3479,9 +3486,11 @@
         Admin Login
     </option>
 
-    <option value="ADMIN_LOGOUT">
-        Admin Logout
-    </option>
+   <option value="ADMIN_LOGOUT">Admin Logout</option>
+
+<option value="TEST_ACCOUNT_STATUS_CHANGED">
+    Account Status Changed
+</option>
 
 </select>
             <label for="admin-security-severity">
@@ -7355,55 +7364,55 @@
 
     </div>
 
-    <!-- MEMBER STATISTICS -->
+<!-- MEMBER STATISTICS -->
 
-    <div class="admin-stats-grid">
+<div class="admin-stats-grid">
 
-        <div class="admin-stat-card"
-             style="--admin-accent: #00d9ff;">
+    <div class="admin-stat-card"
+         style="--admin-accent: #00d9ff;">
 
-            <div class="admin-stat-icon">&#9673;</div>
+        <div class="admin-stat-icon">&#9673;</div>
 
-            <p>Total Members</p>
+        <p>Total Members</p>
 
-            <h2>0</h2>
-
-        </div>
-
-        <div class="admin-stat-card"
-             style="--admin-accent: #00ff9d;">
-
-            <div class="admin-stat-icon">&#10003;</div>
-
-            <p>Active Members</p>
-
-            <h2>0</h2>
-
-        </div>
-
-        <div class="admin-stat-card"
-             style="--admin-accent: #ff5577;">
-
-            <div class="admin-stat-icon">&#10005;</div>
-
-            <p>Blocked Members</p>
-
-            <h2>0</h2>
-
-        </div>
-
-        <div class="admin-stat-card"
-             style="--admin-accent: #ffd700;">
-
-            <div class="admin-stat-icon">+</div>
-
-            <p>New Members Today</p>
-
-            <h2>0</h2>
-
-        </div>
+        <h2 id="admin-member-total">—</h2>
 
     </div>
+
+    <div class="admin-stat-card"
+         style="--admin-accent: #00ff9d;">
+
+        <div class="admin-stat-icon">&#10003;</div>
+
+        <p>Active Members</p>
+
+        <h2 id="admin-member-active">—</h2>
+
+    </div>
+
+    <div class="admin-stat-card"
+         style="--admin-accent: #ff5577;">
+
+        <div class="admin-stat-icon">&#10005;</div>
+
+        <p>Blocked Members</p>
+
+        <h2 id="admin-member-blocked">—</h2>
+
+    </div>
+
+    <div class="admin-stat-card"
+         style="--admin-accent: #ffd700;">
+
+        <div class="admin-stat-icon">+</div>
+
+        <p>New Members Today</p>
+
+        <h2 id="admin-member-today">—</h2>
+
+    </div>
+
+</div>
 
     <!-- SEARCH AND FILTER -->
 
@@ -7411,140 +7420,141 @@
 
         <h2>Search &amp; Filter Members</h2>
 
-        <form class="portal-form"
-              id="admin-member-search-form">
+      <form class="portal-form"
+      id="admin-member-search-form">
 
-            <label for="admin-member-search">
+    <label for="admin-member-search">
+        Search Member
+    </label>
 
-                Search Member
+    <input type="search"
+           id="admin-member-search"
+           placeholder="Search Member ID or Name">
 
-            </label>
+    <label for="admin-member-status">
+        Account Status
+    </label>
 
-            <input type="search"
-                   id="admin-member-search"
-                   placeholder="Search Member ID, Name, Email...">
+    <select id="admin-member-status">
 
-            <label for="admin-member-status">
+        <option value="all">
+            All Status
+        </option>
 
-                Account Status
+        <option value="ACTIVE">
+            Active
+        </option>
 
-            </label>
+        <option value="BLOCKED">
+            Blocked
+        </option>
 
-            <select id="admin-member-status">
+    </select>
 
-                <option value="all">
-                    All Status
-                </option>
+    <label for="admin-member-from-date">
+        Joining From Date (IST)
+    </label>
 
-                <option value="active">
-                    Active
-                </option>
+    <input type="date"
+           id="admin-member-from-date">
 
-                <option value="blocked">
-                    Blocked
-                </option>
+    <label for="admin-member-to-date">
+        Joining To Date (IST)
+    </label>
 
-            </select>
+    <input type="date"
+           id="admin-member-to-date">
 
-            <label for="admin-member-from-date">
+    <button type="submit"
+            class="portal-submit">
 
-                Joining From Date (IST)
+        Search Members
 
-            </label>
+    </button>
 
-            <input type="date"
-                   id="admin-member-from-date">
+    <button type="reset"
+            class="portal-submit">
 
-            <label for="admin-member-to-date">
+        Reset Filters
 
-                Joining To Date (IST)
+    </button>
 
-            </label>
-
-            <input type="date"
-                   id="admin-member-to-date">
-
-            <button type="submit"
-                    class="portal-submit"
-                    disabled>
-
-                Search Members
-
-            </button>
-
-            <button type="reset"
-                    class="portal-submit">
-
-                Reset Filters
-
-            </button>
-
-        </form>
+</form>
 
     </div>
 
-    <!-- MEMBER DIRECTORY -->
+<!-- MEMBER DIRECTORY -->
 
-    <div class="portal-panel">
+<div class="portal-panel">
 
-        <h2>Member Directory</h2>
+    <h2>Member Directory</h2>
 
-        <div class="portal-table-wrapper">
+    <button type="button"
+            class="portal-submit"
+            id="admin-member-refresh">
 
-            <table class="portal-table">
+        Refresh Members
 
-                <thead>
+    </button>
 
-                    <tr>
+    <p class="portal-notice"
+       id="admin-member-directory-status"
+       role="status">
 
-                        <th>Member ID</th>
+        Member records not loaded.
 
-                        <th>Full Name</th>
+    </p>
 
-                        <th>Mobile Number</th>
+    <div class="portal-table-wrapper">
 
-                        <th>Email Address</th>
+        <table class="portal-table">
 
-                        <th>Country</th>
+            <thead>
 
-                        <th>Referral ID</th>
+                <tr>
 
-                        <th>Joining Date (IST)</th>
+                    <th>Member ID</th>
 
-                        <th>Status</th>
+                    <th>Full Name</th>
 
-                        <th>Action</th>
+                    <th>Country</th>
 
-                    </tr>
+                    <th>Joining Date (IST)</th>
 
-                </thead>
+                    <th>Status</th>
 
-                <tbody id="admin-member-table-body">
+                    <th>Action</th>
 
-                    <tr>
+                </tr>
 
-                        <td colspan="9">
+            </thead>
 
-                            No members available.
+            <tbody id="admin-member-table-body">
 
-                        </td>
+                <tr>
 
-                    </tr>
+                    <td colspan="6">
 
-                </tbody>
+                        No member records loaded.
 
-            </table>
+                    </td>
 
-        </div>
+                </tr>
 
-        <p class="portal-notice">
+            </tbody>
 
-            DEMO MODE - No real member records
-            are connected.
-
-        </p>
+        </table>
 
     </div>
+
+    <p class="portal-notice">
+
+        Access restricted to SUPER_ADMIN.
+        Showing up to 100 recent member records.
+
+    </p>
+
+</div>
 
     <!-- MEMBER MANAGEMENT CONTROLS -->
 

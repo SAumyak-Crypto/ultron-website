@@ -1383,14 +1383,26 @@ function renderAdminInformation() {
     ).textContent =
         authenticatedAdmin.full_name.charAt(0).toUpperCase();
 
+    const isSuperAdmin =
+        authenticatedAdmin.role === "SUPER_ADMIN";
+
     const securityLink = document.getElementById(
         "admin-security-link"
     );
 
     if (securityLink) {
 
-        securityLink.hidden =
-            authenticatedAdmin.role !== "SUPER_ADMIN";
+        securityLink.hidden = !isSuperAdmin;
+
+    }
+
+    const membersLink = document.getElementById(
+        "admin-members-link"
+    );
+
+    if (membersLink) {
+
+        membersLink.hidden = !isSuperAdmin;
 
     }
 
@@ -1477,7 +1489,8 @@ function closeAdminDashboard() {
     adminLoginForm.reset();
 
     clearAdminInformation();
-clearAdminAuditLogs();
+    clearAdminAuditLogs();
+    clearAdminMembers();
 
 adminDashboard.hidden = true;
 
@@ -1507,8 +1520,13 @@ function openAdminPage(page) {
 
     }
 
+    const restrictedPages = [
+        "security",
+        "members"
+    ];
+
     if (
-        page === "security" &&
+        restrictedPages.includes(page) &&
         authenticatedAdmin.role !== "SUPER_ADMIN"
     ) {
 
@@ -1581,15 +1599,23 @@ function openAdminPage(page) {
 
     if (page === "security") {
 
-    loadAdminAuditLogs();
+        loadAdminAuditLogs();
+
+    }
+
+    if (page === "members") {
+
+        if (typeof loadAdminMembers === "function") {
+
+            loadAdminMembers();
+
+        }
+
+    }
+
+    console.log("ULTRON Admin Page Opened:", page);
 
 }
-
-console.log("ULTRON Admin Page Opened:", page);
-
-}
-
-
 
 // ADMIN MENU EVENTS
 
@@ -3102,8 +3128,7 @@ function renderUltronDemoMembers(members) {
         const viewButton =
             document.createElement("button");
 
-        viewButton.type = "button";
-
+        viewButton.className = "admin-member-view-btn";
         viewButton.className =
             "demo-member-view-button";
 
@@ -3136,6 +3161,35 @@ function renderUltronDemoMembers(members) {
         });
 
         actionCell.appendChild(viewButton);
+
+        if (member.member_id === "UL100001") {
+
+    const statusButton = document.createElement("button");
+
+    statusButton.type = "button";
+
+    const isBlocked = member.status === "BLOCKED";
+
+    statusButton.textContent = isBlocked
+        ? "Unblock"
+        : "Block";
+
+    statusButton.className = isBlocked
+        ? "admin-member-unblock-btn"
+        : "admin-member-block-btn";
+
+    statusButton.addEventListener("click", () => {
+
+        updateTestAccountStatus(
+            member.member_id,
+            isBlocked ? "ACTIVE" : "BLOCKED"
+        );
+
+    });
+
+    actionCell.appendChild(statusButton);
+
+}
 
         row.appendChild(actionCell);
 
@@ -3536,6 +3590,21 @@ function renderAdminAuditLogs(logs = adminAuditLogs) {
             hour12: false
         });
 
+        let actionText = log.action;
+
+        if (log.action === "TEST_ACCOUNT_STATUS_CHANGED") {
+
+            const memberId = log.details?.member_id || "—";
+
+            const oldStatus = log.details?.old_status || "—";
+
+            const newStatus = log.details?.new_status || "—";
+
+            actionText =
+                `Account Status Changed | ${memberId} | ${oldStatus} → ${newStatus}`;
+
+        }
+
         const values = [
 
             log.id,
@@ -3544,7 +3613,7 @@ function renderAdminAuditLogs(logs = adminAuditLogs) {
 
             log.details?.role || "—",
 
-            log.action,
+            actionText,
 
             activityTime
 
@@ -3623,26 +3692,36 @@ function filterAdminAuditLogs() {
 
     const filteredLogs = adminAuditLogs.filter(log => {
 
-        const adminId = String(
-            log.details?.admin_id || ""
-        ).toLowerCase();
+        const searchableValues = [
 
-        const eventId = String(log.id);
+            log.id,
 
-        const logDate = new Intl.DateTimeFormat(
-            "en-CA",
-            {
-                timeZone: "Asia/Kolkata",
-                year: "numeric",
-                month: "2-digit",
-                day: "2-digit"
-            }
-        ).format(new Date(log.created_at));
+            log.details?.admin_id,
+
+            log.details?.member_id,
+
+            log.details?.role,
+
+            log.details?.old_status,
+
+            log.details?.new_status,
+
+            log.action
+
+        ].map(value =>
+            String(value ?? "").toLowerCase()
+        );
+
+        const logDate = new Date(
+            new Date(log.created_at).getTime()
+            + 19800000
+        ).toISOString().slice(0, 10);
 
         const matchesSearch =
             !search ||
-            adminId.includes(search) ||
-            eventId.includes(search);
+            searchableValues.some(value =>
+                value.includes(search)
+            );
 
         const matchesEvent =
             eventType === "all" ||
@@ -3737,5 +3816,580 @@ function clearAdminAuditLogs() {
     document.getElementById(
         "admin-security-filter-form"
     ).reset();
+
+}
+
+// ULTRON ADMIN MEMBER DIRECTORY
+
+let adminMemberRecords = [];
+
+async function loadAdminMembers() {
+
+    if (
+        !adminAccessToken ||
+        authenticatedAdmin?.role !== "SUPER_ADMIN"
+    ) {
+        return;
+    }
+
+    const requestToken = adminAccessToken;
+
+    const status = document.getElementById(
+        "admin-member-directory-status"
+    );
+
+    const refreshButton = document.getElementById(
+        "admin-member-refresh"
+    );
+
+    if (refreshButton.disabled) return;
+
+    refreshButton.disabled = true;
+
+    status.textContent = "Loading member records...";
+
+    try {
+
+        const response = await fetch(
+            "/api/auth/admin/members",
+            {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${requestToken}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (adminAccessToken !== requestToken) {
+            return;
+        }
+
+        if (!response.ok || !data.success) {
+
+            throw new Error("Member lookup failed");
+
+        }
+
+        adminMemberRecords = Array.isArray(data.members)
+            ? data.members
+            : [];
+
+        renderAdminMembers();
+
+        filterAdminMembers();
+
+        await loadAdminMemberStatistics();
+
+    } catch (error) {
+
+        if (adminAccessToken !== requestToken) {
+            return;
+        }
+
+        adminMemberRecords = [];
+
+        renderAdminMembers([]);
+
+        [
+            "admin-member-total",
+            "admin-member-active",
+            "admin-member-blocked",
+            "admin-member-today"
+        ].forEach(id => {
+
+            document.getElementById(id).textContent = "—";
+
+        });
+
+        status.textContent =
+            "Unable to load member records.";
+
+    } finally {
+
+        if (adminAccessToken === requestToken) {
+
+            refreshButton.disabled = false;
+
+        }
+
+    }
+
+}
+
+function renderAdminMembers(records = adminMemberRecords) {
+
+    const tableBody = document.getElementById(
+        "admin-member-table-body"
+    );
+
+    tableBody.replaceChildren();
+
+    if (records.length === 0) {
+
+        const row = tableBody.insertRow();
+        const cell = row.insertCell();
+
+        cell.colSpan = 6;
+        cell.textContent = "No member records found.";
+
+        return;
+
+    }
+
+    records.forEach(member => {
+
+        const row = tableBody.insertRow();
+
+        const joiningDate = new Date(
+            member.created_at
+        ).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            hour12: false
+        });
+
+        const values = [
+            member.member_id,
+            member.full_name,
+            member.country || "—",
+            joiningDate,
+            member.status
+        ];
+
+        values.forEach(value => {
+
+            const cell = row.insertCell();
+
+            cell.textContent = String(value);
+
+        });
+
+        const actionCell = row.insertCell();
+
+        // VIEW DETAILS BUTTON
+
+        const viewButton = document.createElement("button");
+
+        viewButton.type = "button";
+        viewButton.className = "admin-member-view-btn";
+        viewButton.textContent = "View Details";
+
+        viewButton.addEventListener("click", () => {
+
+            viewAdminMemberDetails(member.member_id);
+
+        });
+
+        actionCell.appendChild(viewButton);
+
+        // TEST ACCOUNT STATUS BUTTON
+
+        if (member.member_id === "UL100001") {
+
+            const statusButton = document.createElement("button");
+
+            statusButton.type = "button";
+
+            const isBlocked = member.status === "BLOCKED";
+
+            statusButton.textContent = isBlocked
+                ? "Unblock"
+                : "Block";
+
+            statusButton.className = isBlocked
+                ? "admin-member-unblock-btn"
+                : "admin-member-block-btn";
+
+            statusButton.addEventListener("click", () => {
+
+                updateTestAccountStatus(
+                    member.member_id,
+                    isBlocked ? "ACTIVE" : "BLOCKED"
+                );
+
+            });
+
+            actionCell.appendChild(statusButton);
+
+        }
+
+    });
+
+}
+
+async function loadAdminMemberStatistics() {
+
+    if (
+        !adminAccessToken ||
+        authenticatedAdmin?.role !== "SUPER_ADMIN"
+    ) {
+        return;
+    }
+
+    const requestToken = adminAccessToken;
+
+    try {
+
+        const response = await fetch(
+            "/api/auth/admin/members/statistics",
+            {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${requestToken}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (adminAccessToken !== requestToken) {
+            return;
+        }
+
+        if (!response.ok || !data.success) {
+            throw new Error("Statistics lookup failed");
+        }
+
+        const statistics = data.statistics;
+
+        document.getElementById(
+            "admin-member-total"
+        ).textContent = statistics.total;
+
+        document.getElementById(
+            "admin-member-active"
+        ).textContent = statistics.active;
+
+        document.getElementById(
+            "admin-member-blocked"
+        ).textContent = statistics.blocked;
+
+        document.getElementById(
+            "admin-member-today"
+        ).textContent = statistics.today;
+
+    } catch (error) {
+
+        if (adminAccessToken !== requestToken) {
+            return;
+        }
+
+        [
+            "admin-member-total",
+            "admin-member-active",
+            "admin-member-blocked",
+            "admin-member-today"
+        ].forEach(id => {
+
+            document.getElementById(id).textContent = "—";
+
+        });
+
+        console.error("Member statistics unavailable");
+
+    }
+
+}
+
+function filterAdminMembers() {
+
+    if (
+        !adminAccessToken ||
+        authenticatedAdmin?.role !== "SUPER_ADMIN"
+    ) {
+        return;
+    }
+
+    const search = document.getElementById(
+        "admin-member-search"
+    ).value.trim().toLowerCase();
+
+    const accountStatus = document.getElementById(
+        "admin-member-status"
+    ).value;
+
+    const fromDate = document.getElementById(
+        "admin-member-from-date"
+    ).value;
+
+    const toDate = document.getElementById(
+        "admin-member-to-date"
+    ).value;
+
+    if (fromDate && toDate && fromDate > toDate) {
+
+        alert("Invalid date range.");
+
+        return;
+
+    }
+
+    const filteredMembers = adminMemberRecords.filter(member => {
+
+        const memberId = String(
+            member.member_id || ""
+        ).toLowerCase();
+
+        const fullName = String(
+            member.full_name || ""
+        ).toLowerCase();
+
+        const joiningDate = new Date(
+            new Date(member.created_at).getTime()
+            + 19800000
+        ).toISOString().slice(0, 10);
+
+        const matchesSearch =
+            !search ||
+            memberId.includes(search) ||
+            fullName.includes(search);
+
+        const matchesStatus =
+            accountStatus === "all" ||
+            member.status === accountStatus;
+
+        const matchesFrom =
+            !fromDate || joiningDate >= fromDate;
+
+        const matchesTo =
+            !toDate || joiningDate <= toDate;
+
+        return (
+            matchesSearch &&
+            matchesStatus &&
+            matchesFrom &&
+            matchesTo
+        );
+
+    });
+
+    renderAdminMembers(filteredMembers);
+
+    document.getElementById(
+        "admin-member-directory-status"
+    ).textContent =
+        `${filteredMembers.length} of ${adminMemberRecords.length} records shown.`;
+
+}
+
+// ADMIN MEMBER DIRECTORY CONTROLS
+
+document.getElementById(
+    "admin-member-refresh"
+).addEventListener("click", () => {
+
+    loadAdminMembers();
+
+});
+
+document.getElementById(
+    "admin-member-search-form"
+).addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    filterAdminMembers();
+
+});
+
+document.getElementById(
+    "admin-member-search-form"
+).addEventListener("reset", () => {
+
+    setTimeout(() => {
+
+        filterAdminMembers();
+
+    }, 0);
+
+});
+
+function clearAdminMembers() {
+
+    adminMemberRecords = [];
+
+    renderAdminMembers([]);
+
+    [
+        "admin-member-total",
+        "admin-member-active",
+        "admin-member-blocked",
+        "admin-member-today"
+    ].forEach(id => {
+
+        document.getElementById(id).textContent = "—";
+
+    });
+
+    document.getElementById(
+        "admin-member-directory-status"
+    ).textContent = "Member records not loaded.";
+
+    document.getElementById(
+        "admin-members-link"
+    ).hidden = true;
+
+    document.getElementById(
+        "admin-member-refresh"
+    ).disabled = false;
+
+    document.getElementById(
+        "admin-member-search-form"
+    ).reset();
+
+}
+
+// ADMIN TEST MEMBER DETAILS
+
+async function viewAdminMemberDetails(memberId) {
+
+    if (
+        !adminAccessToken ||
+        authenticatedAdmin?.role !== "SUPER_ADMIN"
+    ) {
+        return;
+    }
+
+    const requestToken = adminAccessToken;
+
+    try {
+
+        const response = await fetch(
+            `/api/auth/admin/members/details/${encodeURIComponent(memberId)}`,
+            {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${requestToken}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (adminAccessToken !== requestToken) {
+            return;
+        }
+
+        if (!response.ok || !data.success) {
+            throw new Error("Member details unavailable");
+        }
+
+        const member = data.member;
+
+        const formatDate = value => {
+
+            return value
+                ? new Date(value).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata",
+                    hour12: false
+                })
+                : "—";
+
+        };
+
+        alert([
+            "ULTRON — MEMBER DETAILS",
+            "",
+            `Member ID: ${member.member_id}`,
+            `Full Name: ${member.full_name}`,
+            `Country: ${member.country || "—"}`,
+            `Status: ${member.status}`,
+            `Joining Date: ${formatDate(member.created_at)}`,
+            `Last Updated: ${formatDate(member.updated_at)}`
+        ].join("\n"));
+
+    } catch (error) {
+
+        if (adminAccessToken !== requestToken) {
+            return;
+        }
+
+        alert("Unable to load member details.");
+
+    }
+
+}
+
+// LOCAL TEST ACCOUNT STATUS UPDATE
+
+async function updateTestAccountStatus(memberId, newStatus) {
+
+    if (
+        !adminAccessToken ||
+        authenticatedAdmin?.role !== "SUPER_ADMIN"
+    ) {
+        return;
+    }
+
+    if (memberId !== "UL100001") {
+
+        alert("Account management not permitted.");
+
+        return;
+
+    }
+
+    if (!["ACTIVE", "BLOCKED"].includes(newStatus)) {
+        return;
+    }
+
+    const requestToken = adminAccessToken;
+
+    const action = newStatus === "BLOCKED"
+        ? "Block"
+        : "Unblock";
+
+    const confirmed = confirm(
+        `${action} test account ${memberId}?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch(
+            `/api/auth/admin/members/${encodeURIComponent(memberId)}/status`,
+            {
+                method: "PATCH",
+                headers: {
+                    Authorization: `Bearer ${requestToken}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: newStatus
+                }),
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (adminAccessToken !== requestToken) {
+            return;
+        }
+
+        if (!response.ok || !data.success) {
+
+            throw new Error("Account status update failed");
+
+        }
+
+        alert(data.message);
+
+        await loadAdminMembers();
+
+    } catch (error) {
+
+        if (adminAccessToken !== requestToken) {
+            return;
+        }
+
+        alert("Unable to update test account status.");
+
+    }
 
 }

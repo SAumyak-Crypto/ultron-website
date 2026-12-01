@@ -5784,3 +5784,87 @@ html {
     }
 
 }
+
+/* ADMIN MEMBER VIEW DETAILS BUTTON */
+
+.admin-member-view-btn {
+    padding: 8px 14px;
+    background: rgba(0, 229, 255, 0.08);
+    color: #00e5ff;
+    border: 1px solid rgba(0, 229, 255, 0.45);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.admin-member-view-btn:hover {
+    background: #00e5ff;
+    color: #050b18;
+    box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+    transform: translateY(-1px);
+}
+
+.admin-member-view-btn:active {
+    transform: scale(0.96);
+}
+
+.admin-member-view-btn:focus-visible {
+    outline: 2px solid #00e5ff;
+    outline-offset: 3px;
+}
+
+/* ADMIN TEST ACCOUNT STATUS BUTTONS */
+
+.admin-member-block-btn,
+.admin-member-unblock-btn {
+    padding: 8px 14px;
+    margin-left: 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+/* BLOCK BUTTON */
+
+.admin-member-block-btn {
+    background: rgba(239, 68, 68, 0.08);
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+
+.admin-member-block-btn:hover {
+    background: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+}
+
+/* UNBLOCK BUTTON */
+
+.admin-member-unblock-btn {
+    background: rgba(34, 197, 94, 0.08);
+    color: #22c55e;
+    border: 1px solid #22c55e;
+}
+
+.admin-member-unblock-btn:hover {
+    background: #22c55e;
+    color: #050b18;
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
+}
+
+.admin-member-block-btn:active,
+.admin-member-unblock-btn:active {
+    transform: scale(0.96);
+}
+
+.admin-member-block-btn:focus-visible,
+.admin-member-unblock-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
