@@ -1501,6 +1501,7 @@ function closeAdminDashboard() {
     clearAdminInformation();
     clearAdminAuditLogs();
     clearAdminMembers();
+    clearAdminDepositData();
 
 adminDashboard.hidden = true;
 
@@ -1531,9 +1532,10 @@ function openAdminPage(page) {
     }
 
     const restrictedPages = [
-        "security",
-        "members"
-    ];
+    "security",
+    "members",
+    "deposits"
+     ];
 
     if (
         restrictedPages.includes(page) &&
@@ -1622,6 +1624,12 @@ function openAdminPage(page) {
         }
 
     }
+
+    if (page === "deposits") {
+
+    loadAdminDeposits();
+
+}
 
     console.log("ULTRON Admin Page Opened:", page);
 
@@ -5200,3 +5208,736 @@ console.log(
 );
 
 clearUltronDepositData();
+
+
+// ==========================================
+// ULTRON V16 - ADMIN DEPOSIT MANAGEMENT
+// SIMULATION ONLY - NO REAL FUNDS
+// ==========================================
+
+let adminDepositRecords = [];
+let adminSelectedDeposit = null;
+let adminDepositListRequest = 0;
+let adminDepositDetailsRequest = 0;
+let adminDepositReviewRequest = 0;
+let adminDepositReviewBusy = false;
+
+function adminDepositElement(id) {
+    return document.getElementById(id);
+}
+
+function setAdminDepositText(id, value) {
+    adminDepositElement(id).textContent = value;
+}
+
+function canManageAdminDeposits() {
+    return Boolean(
+        adminAccessToken &&
+        authenticatedAdmin?.role === "SUPER_ADMIN" &&
+        authenticatedAdmin?.status === "ACTIVE"
+    );
+}
+
+// DEPOSIT TABLE MESSAGE
+
+function showAdminDepositTableMessage(message) {
+
+    const body = adminDepositElement(
+        "admin-deposit-table-body"
+    );
+
+    body.replaceChildren();
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 10;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    body.appendChild(row);
+
+}
+
+// IST DATE
+
+function getAdminDepositISTDate(value) {
+
+    const date = new Date(value);
+
+    return new Date(
+        date.getTime() + 330 * 60000
+    ).toISOString().slice(0, 10);
+
+}
+
+// DEPOSIT STATISTICS
+
+function renderAdminDepositStatistics() {
+
+    let pending = 0;
+    let approved = 0;
+    let rejected = 0;
+    let total = 0n;
+
+    for (const deposit of adminDepositRecords) {
+
+        if (deposit.status === "PENDING") {
+            pending++;
+        }
+
+        if (deposit.status === "REJECTED") {
+            rejected++;
+        }
+
+        if (deposit.status === "APPROVED") {
+
+            approved++;
+
+            const [whole, fraction = ""] =
+                String(deposit.converted_amount).split(".");
+
+            total += BigInt(whole) * 100000000n
+                + BigInt(fraction.padEnd(8, "0"));
+
+        }
+
+    }
+
+    const amount =
+        `${total / 100000000n}.` +
+        String(total % 100000000n).padStart(8, "0");
+
+    setAdminDepositText(
+        "admin-deposit-total",
+        formatUltronUSDT(amount)
+    );
+
+    setAdminDepositText(
+        "admin-deposit-pending", pending
+    );
+
+    setAdminDepositText(
+        "admin-deposit-approved", approved
+    );
+
+    setAdminDepositText(
+        "admin-deposit-rejected", rejected
+    );
+
+}
+
+// FILTER AND RENDER DEPOSITS
+
+function renderAdminDepositRecords() {
+
+    const search = adminDepositElement(
+        "admin-deposit-search"
+    ).value.trim().toLowerCase();
+
+    const currency = adminDepositElement(
+        "admin-deposit-currency"
+    ).value.toUpperCase();
+
+    const status = adminDepositElement(
+        "admin-deposit-status"
+    ).value.toUpperCase();
+
+    const fromDate = adminDepositElement(
+        "admin-deposit-from-date"
+    ).value;
+
+    const toDate = adminDepositElement(
+        "admin-deposit-to-date"
+    ).value;
+
+    if (fromDate && toDate && fromDate > toDate) {
+
+        setAdminDepositText(
+            "admin-deposit-list-message",
+            "Invalid date range."
+        );
+
+        showAdminDepositTableMessage(
+            "Please correct the date filters."
+        );
+
+        return;
+
+    }
+
+    const records = adminDepositRecords.filter(deposit => {
+
+        const date = getAdminDepositISTDate(
+            deposit.created_at
+        );
+
+        const searchable = [
+            deposit.id,
+            deposit.member?.member_id,
+            deposit.member?.full_name,
+            deposit.transaction_hash,
+            deposit.wallet_address
+        ].join(" ").toLowerCase();
+
+        return (
+            (!search || searchable.includes(search)) &&
+            (currency === "ALL" || deposit.currency === currency) &&
+            (status === "ALL" || deposit.status === status) &&
+            (!fromDate || date >= fromDate) &&
+            (!toDate || date <= toDate)
+        );
+
+    });
+
+    const body = adminDepositElement(
+        "admin-deposit-table-body"
+    );
+
+    body.replaceChildren();
+
+    setAdminDepositText(
+        "admin-deposit-list-message",
+        `Showing ${records.length} of ${adminDepositRecords.length} loaded records (latest 100).`
+    );
+
+    if (!records.length) {
+
+        showAdminDepositTableMessage(
+            "No matching deposit records."
+        );
+
+        return;
+
+    }
+
+    for (const deposit of records) {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            deposit.id,
+            deposit.member?.member_id || "Unavailable",
+            new Date(deposit.created_at).toLocaleString(
+                "en-IN",
+                { timeZone: "Asia/Kolkata" }
+            ),
+            deposit.currency,
+            deposit.network,
+            `${deposit.amount} ${deposit.currency}`,
+            formatUltronUSDT(deposit.converted_amount),
+            deposit.transaction_hash,
+            deposit.status
+        ];
+
+        for (const value of values) {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+
+        }
+
+        const actionCell = document.createElement("td");
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "portal-submit";
+        button.textContent = "View";
+        button.disabled = adminDepositReviewBusy;
+
+        button.addEventListener("click", () => {
+
+            loadAdminDepositDetails(deposit.id);
+
+        });
+
+        actionCell.appendChild(button);
+        row.appendChild(actionCell);
+        body.appendChild(row);
+
+    }
+
+}
+
+// LOAD DEPOSITS FROM DATABASE
+
+async function loadAdminDeposits() {
+
+    if (!canManageAdminDeposits()) return;
+
+    const token = adminAccessToken;
+    const requestId = ++adminDepositListRequest;
+
+    adminDepositRecords = [];
+
+    [
+        "admin-deposit-total",
+        "admin-deposit-pending",
+        "admin-deposit-approved",
+        "admin-deposit-rejected"
+    ].forEach(id => setAdminDepositText(id, "—"));
+
+    showAdminDepositTableMessage("Loading deposits...");
+
+    setAdminDepositText(
+        "admin-deposit-list-message",
+        "Loading simulation records..."
+    );
+
+    try {
+
+        const response = await fetch(
+            "/api/admin/deposits?status=ALL",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== adminAccessToken ||
+            requestId !== adminDepositListRequest
+        ) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true ||
+            !Array.isArray(data.deposits) ||
+            data.deposits.some(d => d.is_simulation !== true)
+        ) {
+            throw new Error("Deposit lookup failed");
+        }
+
+        adminDepositRecords = data.deposits;
+
+        renderAdminDepositStatistics();
+        renderAdminDepositRecords();
+
+    } catch {
+
+        if (
+            token !== adminAccessToken ||
+            requestId !== adminDepositListRequest
+        ) return;
+
+        adminDepositRecords = [];
+
+        showAdminDepositTableMessage(
+            "Deposit records unavailable."
+        );
+
+        setAdminDepositText(
+            "admin-deposit-list-message",
+            "Unable to load deposits."
+        );
+
+    }
+
+}
+
+// REVIEW BUTTON CONTROL
+
+function updateAdminDepositReviewButtons() {
+
+    const pending =
+        canManageAdminDeposits() &&
+        adminSelectedDeposit?.status === "PENDING" &&
+        !adminDepositReviewBusy;
+
+    adminDepositElement(
+        "admin-deposit-approve"
+    ).disabled = !pending ||
+        adminSelectedDeposit?.member?.status !== "ACTIVE";
+
+    adminDepositElement(
+        "admin-deposit-reject"
+    ).disabled = !pending;
+
+    adminDepositElement(
+        "admin-deposit-remarks"
+    ).disabled = !pending;
+
+}
+
+// CLEAR SELECTED DEPOSIT
+
+function clearAdminSelectedDeposit() {
+
+    adminSelectedDeposit = null;
+
+    adminDepositElement(
+        "admin-selected-deposit"
+    ).value = "No deposit selected";
+
+    [
+        "admin-review-member",
+        "admin-review-name",
+        "admin-review-member-status",
+        "admin-review-currency",
+        "admin-review-network",
+        "admin-review-amount",
+        "admin-review-converted",
+        "admin-review-status"
+    ].forEach(id => setAdminDepositText(id, "—"));
+
+    [
+        "admin-review-wallet",
+        "admin-review-hash",
+        "admin-deposit-remarks"
+    ].forEach(id => {
+
+        adminDepositElement(id).value = "";
+
+    });
+
+    setAdminDepositText(
+        "admin-deposit-review-message", ""
+    );
+
+    updateAdminDepositReviewButtons();
+
+}
+
+// LOAD DEPOSIT DETAILS
+
+async function loadAdminDepositDetails(depositId) {
+
+    if (
+        !canManageAdminDeposits() ||
+        adminDepositReviewBusy
+    ) return;
+
+    const token = adminAccessToken;
+    const requestId = ++adminDepositDetailsRequest;
+
+    clearAdminSelectedDeposit();
+
+    setAdminDepositText(
+        "admin-deposit-review-message",
+        "Loading deposit details..."
+    );
+
+    try {
+
+        const response = await fetch(
+            `/api/admin/deposits/${encodeURIComponent(depositId)}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== adminAccessToken ||
+            requestId !== adminDepositDetailsRequest
+        ) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true ||
+            data.deposit?.is_simulation !== true ||
+            data.deposit.id !== depositId
+        ) {
+            throw new Error("Deposit details unavailable");
+        }
+
+        const deposit = data.deposit;
+
+        adminSelectedDeposit = deposit;
+
+        adminDepositElement(
+            "admin-selected-deposit"
+        ).value = deposit.id;
+
+        const fields = {
+            "admin-review-member":
+                deposit.member?.member_id || "Unavailable",
+            "admin-review-name":
+                deposit.member?.full_name || "Unavailable",
+            "admin-review-member-status":
+                deposit.member?.status || "Unavailable",
+            "admin-review-currency": deposit.currency,
+            "admin-review-network": deposit.network,
+            "admin-review-amount":
+                `${deposit.amount} ${deposit.currency}`,
+            "admin-review-converted":
+                formatUltronUSDT(deposit.converted_amount),
+            "admin-review-status": deposit.status
+        };
+
+        for (const [id, value] of Object.entries(fields)) {
+
+            setAdminDepositText(id, value);
+
+        }
+
+        adminDepositElement(
+            "admin-review-wallet"
+        ).value = deposit.wallet_address;
+
+        adminDepositElement(
+            "admin-review-hash"
+        ).value = deposit.transaction_hash;
+
+        adminDepositElement(
+            "admin-deposit-remarks"
+        ).value = deposit.rejection_reason || "";
+
+        setAdminDepositText(
+            "admin-deposit-review-message",
+            "Simulation record loaded."
+        );
+
+        updateAdminDepositReviewButtons();
+
+        adminDepositElement(
+            "admin-deposit-review-panel"
+        ).scrollIntoView({ behavior: "smooth" });
+
+    } catch {
+
+        if (
+            token !== adminAccessToken ||
+            requestId !== adminDepositDetailsRequest
+        ) return;
+
+        clearAdminSelectedDeposit();
+
+        setAdminDepositText(
+            "admin-deposit-review-message",
+            "Unable to load deposit details."
+        );
+
+    }
+
+}
+
+// APPROVE OR REJECT DEPOSIT
+
+async function submitAdminDepositReview(action) {
+
+    if (
+        !canManageAdminDeposits() ||
+        adminDepositReviewBusy ||
+        adminSelectedDeposit?.status !== "PENDING" ||
+        !["APPROVED", "REJECTED"].includes(action)
+    ) return;
+
+    const deposit = adminSelectedDeposit;
+
+    if (
+        action === "APPROVED" &&
+        deposit.member?.status !== "ACTIVE"
+    ) return;
+
+    const reason = adminDepositElement(
+        "admin-deposit-remarks"
+    ).value.trim();
+
+    if (
+        action === "REJECTED" &&
+        (!reason || reason.length > 500)
+    ) {
+
+        setAdminDepositText(
+            "admin-deposit-review-message",
+            "Enter a valid rejection reason."
+        );
+
+        return;
+
+    }
+
+    const confirmation = action === "APPROVED"
+        ? `Approve ${deposit.converted_amount} simulated USDT? No real funds.`
+        : "Reject this simulated deposit?";
+
+    if (!window.confirm(confirmation)) return;
+
+    const token = adminAccessToken;
+    const requestId = ++adminDepositReviewRequest;
+
+    adminDepositReviewBusy = true;
+
+    updateAdminDepositReviewButtons();
+
+    renderAdminDepositRecords();
+
+    setAdminDepositText(
+        "admin-deposit-review-message",
+        "Processing deposit review..."
+    );
+
+    let resultMessage = "";
+
+    try {
+
+        const response = await fetch(
+            `/api/admin/deposits/${encodeURIComponent(deposit.id)}/review`,
+            {
+                method: "PATCH",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    action,
+                    reason: action === "REJECTED"
+                        ? reason
+                        : null
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== adminAccessToken ||
+            requestId !== adminDepositReviewRequest
+        ) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true ||
+            data.status !== action ||
+            data.deposit_id !== deposit.id
+        ) {
+
+            resultMessage =
+                data.message || "Deposit review failed.";
+
+        } else {
+
+            resultMessage = data.message;
+
+        }
+
+    } catch {
+
+        resultMessage =
+            "Connection error. Check deposit status before retrying.";
+
+    } finally {
+
+        if (
+            token === adminAccessToken &&
+            requestId === adminDepositReviewRequest
+        ) {
+
+            adminDepositReviewBusy = false;
+
+            clearAdminSelectedDeposit();
+
+            setAdminDepositText(
+                "admin-deposit-review-message",
+                resultMessage
+            );
+
+            await loadAdminDeposits();
+
+        }
+
+    }
+
+}
+
+// CLEAR ADMIN DEPOSIT DATA ON LOGOUT
+
+function clearAdminDepositData() {
+
+    adminDepositListRequest++;
+    adminDepositDetailsRequest++;
+    adminDepositReviewRequest++;
+
+    adminDepositRecords = [];
+    adminDepositReviewBusy = false;
+
+    adminDepositElement(
+        "admin-deposit-filter-form"
+    ).reset();
+
+    clearAdminSelectedDeposit();
+
+    [
+        "admin-deposit-total",
+        "admin-deposit-pending",
+        "admin-deposit-approved",
+        "admin-deposit-rejected"
+    ].forEach(id => setAdminDepositText(id, "—"));
+
+    showAdminDepositTableMessage(
+        "No deposit records loaded."
+    );
+
+    setAdminDepositText(
+        "admin-deposit-list-message",
+        "Latest 100 simulation records"
+    );
+
+}
+
+// DEPOSIT FILTER EVENTS
+
+adminDepositElement(
+    "admin-deposit-filter-form"
+).addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    if (!canManageAdminDeposits()) return;
+
+    loadAdminDeposits();
+
+});
+
+adminDepositElement(
+    "admin-deposit-filter-form"
+).addEventListener("reset", () => {
+
+    queueMicrotask(() => {
+
+        if (canManageAdminDeposits()) {
+            renderAdminDepositRecords();
+        }
+
+    });
+
+});
+
+// REVIEW BUTTON EVENTS
+
+adminDepositElement(
+    "admin-deposit-approve"
+).addEventListener("click", () => {
+
+    submitAdminDepositReview("APPROVED");
+
+});
+
+adminDepositElement(
+    "admin-deposit-reject"
+).addEventListener("click", () => {
+
+    submitAdminDepositReview("REJECTED");
+
+});
+
+clearAdminDepositData();
+
+console.log(
+    "ULTRON V16 Admin Deposit Management Ready"
+);

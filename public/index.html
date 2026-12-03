@@ -7065,15 +7065,16 @@
      ULTRON - DEPOSIT MANAGEMENT
 ====================================== -->
 
+
 <div class="admin-content admin-page"
      id="admin-page-deposits" hidden>
 
     <div class="admin-welcome">
-
         <h1><span>Deposit Management</span></h1>
-
         <p>Monitor Digital Deposit Records</p>
-
+        <p class="portal-notice">
+            Simulation only — No real funds
+        </p>
     </div>
 
     <!-- DEPOSIT STATISTICS -->
@@ -7082,51 +7083,35 @@
 
         <div class="admin-stat-card"
              style="--admin-accent: #00d9ff;">
-
             <div class="admin-stat-icon">&#8595;</div>
-
-            <p>Total Approved Deposit</p>
-
-            <h2>$0.00</h2>
-
+            <p>Approved Amount (Loaded Records)</p>
+            <h2 id="admin-deposit-total">—</h2>
         </div>
 
         <div class="admin-stat-card"
              style="--admin-accent: #ff7900;">
-
             <div class="admin-stat-icon">&#9719;</div>
-
             <p>Pending Deposits</p>
-
-            <h2>0</h2>
-
+            <h2 id="admin-deposit-pending">—</h2>
         </div>
 
         <div class="admin-stat-card"
              style="--admin-accent: #00ff9d;">
-
             <div class="admin-stat-icon">&#10003;</div>
-
             <p>Approved Deposits</p>
-
-            <h2>0</h2>
-
+            <h2 id="admin-deposit-approved">—</h2>
         </div>
 
         <div class="admin-stat-card"
              style="--admin-accent: #ff5577;">
-
             <div class="admin-stat-icon">&#10005;</div>
-
             <p>Rejected Deposits</p>
-
-            <h2>0</h2>
-
+            <h2 id="admin-deposit-rejected">—</h2>
         </div>
 
     </div>
 
-    <!-- DEPOSIT SEARCH AND FILTER -->
+    <!-- DEPOSIT FILTERS -->
 
     <div class="portal-panel">
 
@@ -7136,9 +7121,7 @@
               id="admin-deposit-filter-form">
 
             <label for="admin-deposit-search">
-
                 Search Deposit
-
             </label>
 
             <input type="search"
@@ -7146,80 +7129,48 @@
                    placeholder="Member ID or Transaction Hash">
 
             <label for="admin-deposit-currency">
-
                 Currency
-
             </label>
 
             <select id="admin-deposit-currency">
-
-                <option value="all">
-                    All Currencies
-                </option>
-
-                <option value="usdt">
-                    USDT
-                </option>
-
+                <option value="all">All Currencies</option>
+                <option value="usdt">USDT</option>
+                <option value="utr">UTR</option>
             </select>
 
             <label for="admin-deposit-status">
-
                 Deposit Status
-
             </label>
 
             <select id="admin-deposit-status">
-
-                <option value="all">
-                    All Status
-                </option>
-
-                <option value="pending">
-                    Pending
-                </option>
-
-                <option value="approved">
-                    Approved
-                </option>
-
-                <option value="rejected">
-                    Rejected
-                </option>
-
+                <option value="all">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
             </select>
 
             <label for="admin-deposit-from-date">
-
                 From Date (IST)
-
             </label>
 
             <input type="date"
                    id="admin-deposit-from-date">
 
             <label for="admin-deposit-to-date">
-
                 To Date (IST)
-
             </label>
 
             <input type="date"
                    id="admin-deposit-to-date">
 
             <button type="submit"
-                    class="portal-submit"
-                    disabled>
-
+                    class="portal-submit">
                 Search Deposits
-
             </button>
 
             <button type="reset"
                     class="portal-submit">
-
                 Reset Filters
-
             </button>
 
         </form>
@@ -7232,75 +7183,56 @@
 
         <h2>Deposit Records</h2>
 
+        <p class="portal-notice"
+           id="admin-deposit-list-message"
+           role="status">
+            Latest 100 simulation records
+        </p>
+
         <div class="portal-table-wrapper">
 
             <table class="portal-table">
 
                 <thead>
-
                     <tr>
-
                         <th>Deposit ID</th>
-
                         <th>Member ID</th>
-
                         <th>Date (IST)</th>
-
                         <th>Currency</th>
-
                         <th>Network</th>
-
                         <th>Amount</th>
-
+                        <th>Converted USDT</th>
                         <th>Transaction Hash</th>
-
                         <th>Status</th>
-
                         <th>Action</th>
-
                     </tr>
-
                 </thead>
 
                 <tbody id="admin-deposit-table-body">
-
                     <tr>
-
-                        <td colspan="9">
-
+                        <td colspan="10">
                             No deposit records available.
-
                         </td>
-
                     </tr>
-
                 </tbody>
 
             </table>
 
         </div>
 
-        <p class="portal-notice">
-
-            DEMO MODE - No real deposit records
-            are connected.
-
-        </p>
-
     </div>
 
-    <!-- DEPOSIT REVIEW PREVIEW -->
+    <!-- DEPOSIT REVIEW -->
 
-    <div class="portal-panel">
+    <div class="portal-panel"
+         id="admin-deposit-review-panel">
 
         <h2>Deposit Review</h2>
 
         <div class="portal-form">
 
             <label for="admin-selected-deposit">
-
                 Selected Deposit ID
-
             </label>
 
             <input type="text"
@@ -7311,96 +7243,103 @@
             <div class="transfer-summary">
 
                 <div class="summary-row">
-
                     <span>Member ID</span>
-
-                    <strong>Not available</strong>
-
+                    <strong id="admin-review-member">—</strong>
                 </div>
 
                 <div class="summary-row">
+                    <span>Member Name</span>
+                    <strong id="admin-review-name">—</strong>
+                </div>
 
+                <div class="summary-row">
+                    <span>Member Status</span>
+                    <strong id="admin-review-member-status">—</strong>
+                </div>
+
+                <div class="summary-row">
                     <span>Currency</span>
-
-                    <strong>USDT</strong>
-
+                    <strong id="admin-review-currency">—</strong>
                 </div>
 
                 <div class="summary-row">
-
                     <span>Network</span>
-
-                    <strong>BNB Smart Chain (BEP20)</strong>
-
+                    <strong id="admin-review-network">—</strong>
                 </div>
 
                 <div class="summary-row">
-
                     <span>Deposit Amount</span>
-
-                    <strong>$0.00</strong>
-
+                    <strong id="admin-review-amount">—</strong>
                 </div>
 
                 <div class="summary-row">
+                    <span>Converted Amount</span>
+                    <strong id="admin-review-converted">—</strong>
+                </div>
 
-                    <span>Transaction Verification</span>
-
-                    <strong>Not connected</strong>
-
+                <div class="summary-row">
+                    <span>Deposit Status</span>
+                    <strong id="admin-review-status">—</strong>
                 </div>
 
             </div>
 
+            <label for="admin-review-wallet">
+                Wallet Address
+            </label>
+
+            <input type="text"
+                   id="admin-review-wallet"
+                   readonly>
+
+            <label for="admin-review-hash">
+                Transaction Hash
+            </label>
+
+            <input type="text"
+                   id="admin-review-hash"
+                   readonly>
+
             <label for="admin-deposit-remarks">
-
-                Review Remarks
-
+                Rejection Reason
             </label>
 
             <textarea id="admin-deposit-remarks"
                       rows="4"
-                      placeholder="Enter review remarks"
+                      maxlength="500"
+                      placeholder="Required for rejection"
                       disabled></textarea>
 
             <button type="button"
+                    id="admin-deposit-approve"
                     class="portal-submit"
+                    style="background: #00b86b; color: white;"
                     disabled>
-
-                View Transaction Preview
-
+                Approve Deposit
             </button>
 
             <button type="button"
+                    id="admin-deposit-reject"
                     class="portal-submit"
+                    style="background: #d93655; color: white;"
                     disabled>
-
-                Approve Deposit Preview
-
+                Reject Deposit
             </button>
 
-            <button type="button"
-                    class="portal-submit"
-                    disabled>
-
-                Reject Deposit Preview
-
-            </button>
+            <p id="admin-deposit-review-message"
+               class="portal-notice"
+               role="status"></p>
 
         </div>
 
         <p class="portal-notice">
-
-            DEMO MODE - Deposit verification,
-            approval, rejection and wallet credits
-            are disabled.
-
+            Approval credits simulated USDT only.
+            No blockchain verification or real funds.
         </p>
 
     </div>
 
 </div>
-
 
 <!-- =====================================
      ULTRON - MEMBER MANAGEMENT

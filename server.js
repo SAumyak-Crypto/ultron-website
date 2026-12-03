@@ -11,6 +11,7 @@ const rateLimit = require("express-rate-limit");
 const authRoutes = require("./routes/authRoutes");
 const walletRoutes = require("./routes/walletRoutes");
 const depositRoutes = require("./routes/depositRoutes");
+const adminDepositRoutes = require("./routes/adminDepositRoutes");
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.use("/api", apiLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/deposit", depositRoutes);
+app.use("/api/admin/deposits", adminDepositRoutes);
 
 // Health check
 app.get("/api/health", async (req, res) => {
