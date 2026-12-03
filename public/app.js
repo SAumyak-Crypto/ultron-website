@@ -886,6 +886,8 @@ renderMemberInformation();
 
     openDashboardPage("dashboard");
 
+    loadUltronWallets();
+
     closeDashboardSidebar();
 
     window.scrollTo(0, 0);
@@ -903,6 +905,7 @@ function closeMemberDashboard() {
 
     clearMemberInformation();
 
+    clearUltronWallets();
         clearTimeout(memberSessionTimer);
     memberSessionTimer = null;
 
@@ -1044,6 +1047,10 @@ function openDashboardPage(page) {
         behavior: "instant"
 
     });
+
+    if (page === "transactions") {
+    loadUltronTransactions();
+}
 
     console.log("ULTRON Page Opened:", page);
 
@@ -4393,3 +4400,389 @@ async function updateTestAccountStatus(memberId, newStatus) {
     }
 
 }
+
+// ==========================================
+// ULTRON V14 - MEMBER WALLET INTEGRATION
+// SIMULATION ONLY - NO REAL FUNDS
+// ==========================================
+
+let ultronWalletData = new Map();
+let ultronWalletRequest = 0;
+let ultronTransactionRequest = 0;
+
+const ultronIncomeTypes = [
+    "IGNITE",
+    "INFINITY",
+    "PULSE",
+    "SYNERGY",
+    "PRESTIGE"
+];
+
+// FORMAT USDT WITHOUT FLOATING POINT
+
+function formatUltronUSDT(value) {
+    const text = String(value);
+
+    if (!/^\d+(\.\d{1,8})?$/.test(text)) {
+        return "Unavailable";
+    }
+
+    const [whole, fraction = ""] = text.split(".");
+
+    const decimal = fraction
+        .padEnd(2, "0")
+        .replace(/0+$/, "")
+        .padEnd(2, "0");
+
+    const formatted = whole.replace(
+        /\B(?=(\d{3})+(?!\d))/g,
+        ","
+    );
+
+    return `${formatted}.${decimal} USDT`;
+}
+
+// UPDATE FINANCIAL ELEMENTS
+
+function setUltronWalletText(selector, value) {
+    memberDashboard.querySelectorAll(selector)
+        .forEach(element => {
+            element.textContent = value;
+            element.setAttribute(
+                "data-private-balance",
+                ""
+            );
+        });
+}
+
+// RENDER AVAILABLE TRANSFER BALANCE
+
+function renderUltronTransferBalance() {
+    const selected = document.getElementById(
+        "transfer-wallet"
+    )?.value.toUpperCase();
+
+    const wallet = ultronWalletData.get(selected);
+
+    const amount = wallet
+        ? formatUltronUSDT(wallet.available_balance)
+        : "—";
+
+    setUltronWalletText(
+        "#wallet-transfer-form .portal-notice:first-of-type",
+        `Available Balance: ${amount}`
+    );
+
+    updateBalanceVisibility();
+}
+
+// RENDER WALLET BALANCES
+
+function renderUltronWallets() {
+    const withdrawal =
+        ultronWalletData.get("WITHDRAWAL");
+
+    const deposit =
+        ultronWalletData.get("DEPOSIT");
+
+    setUltronWalletText(
+        "#dashboard-home .withdrawal-overview h2",
+        withdrawal
+            ? formatUltronUSDT(withdrawal.balance)
+            : "—"
+    );
+
+    setUltronWalletText(
+        "#page-transfer .withdrawal-overview h2",
+        withdrawal
+            ? formatUltronUSDT(withdrawal.balance)
+            : "—"
+    );
+
+    setUltronWalletText(
+        "#page-withdrawal .withdrawal-overview h2",
+        withdrawal
+            ? formatUltronUSDT(
+                withdrawal.available_balance
+            )
+            : "—"
+    );
+
+    setUltronWalletText(
+        "#page-deposit .withdrawal-overview h2",
+        deposit
+            ? formatUltronUSDT(deposit.balance)
+            : "—"
+    );
+
+    ultronIncomeTypes.forEach(type => {
+        const wallet = ultronWalletData.get(type);
+
+        const card = type.toLowerCase();
+
+        const amount = wallet
+            ? formatUltronUSDT(wallet.balance)
+            : "—";
+
+        setUltronWalletText(
+            `#dashboard-home .${card}-card h2`,
+            amount
+        );
+
+        setUltronWalletText(
+            `#page-income .${card}-card .income-detail-row h2`,
+            amount
+        );
+    });
+
+    // Lifetime income is not implemented yet.
+
+    setUltronWalletText(
+        "#dashboard-home .total-card h2",
+        "—"
+    );
+
+    renderUltronTransferBalance();
+
+    updateBalanceVisibility();
+}
+
+// WALLET STATUS
+
+function setUltronWalletStatus(message) {
+    const element = document.getElementById(
+        "ultron-wallet-status"
+    );
+
+    if (element) {
+        element.textContent = message;
+    }
+}
+
+// LOAD WALLET BALANCES
+
+async function loadUltronWallets() {
+    if (!memberAccessToken) return;
+
+    const token = memberAccessToken;
+    const requestId = ++ultronWalletRequest;
+
+    ultronWalletData.clear();
+    renderUltronWallets();
+
+    setUltronWalletStatus("Loading wallet balances...");
+
+    try {
+        const response = await fetch(
+            "/api/wallet/balances",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== ultronWalletRequest
+        ) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true ||
+            data.member_id !== authenticatedMember?.member_id ||
+            !Array.isArray(data.wallets)
+        ) {
+            throw new Error("Wallet loading failed");
+        }
+
+        ultronWalletData = new Map(
+            data.wallets.map(wallet => [
+                wallet.wallet_type,
+                wallet
+            ])
+        );
+
+        renderUltronWallets();
+
+        setUltronWalletStatus(
+            "Wallet balances updated"
+        );
+
+    } catch {
+        if (
+            token !== memberAccessToken ||
+            requestId !== ultronWalletRequest
+        ) return;
+
+        ultronWalletData.clear();
+        renderUltronWallets();
+
+        setUltronWalletStatus(
+            "Wallet service unavailable. Please login again."
+        );
+    }
+}
+
+// TRANSACTION TABLE MESSAGE
+
+function showUltronTransactionMessage(message) {
+    const body = document.getElementById(
+        "transaction-history-body"
+    );
+
+    if (!body) return;
+
+    body.replaceChildren();
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 8;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    body.appendChild(row);
+}
+
+// LOAD TRANSACTION HISTORY
+
+async function loadUltronTransactions() {
+    if (!memberAccessToken) return;
+
+    const token = memberAccessToken;
+    const requestId = ++ultronTransactionRequest;
+
+    showUltronTransactionMessage(
+        "Loading transactions..."
+    );
+
+    try {
+        const response = await fetch(
+            "/api/wallet/transactions",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== ultronTransactionRequest
+        ) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true ||
+            !Array.isArray(data.transactions)
+        ) {
+            throw new Error("Transaction loading failed");
+        }
+
+        const body = document.getElementById(
+            "transaction-history-body"
+        );
+
+        if (!body) return;
+
+        body.replaceChildren();
+
+        if (data.transactions.length === 0) {
+            showUltronTransactionMessage(
+                "No transactions available."
+            );
+            return;
+        }
+
+        data.transactions.forEach(transaction => {
+            const row = document.createElement("tr");
+
+            const date = new Date(
+                transaction.created_at
+            ).toLocaleString("en-IN", {
+                timeZone: "Asia/Kolkata"
+            });
+
+            const values = [
+                transaction.id,
+                date,
+                transaction.reference_type,
+                transaction.wallet_name,
+                transaction.transaction_type,
+                formatUltronUSDT(transaction.amount),
+                "Completed",
+                transaction.reference_id
+            ];
+
+            values.forEach((value, index) => {
+                const cell = document.createElement("td");
+
+                cell.textContent = String(value ?? "—");
+
+                if (index === 5) {
+                    cell.setAttribute(
+                        "data-private-balance",
+                        ""
+                    );
+                }
+
+                row.appendChild(cell);
+            });
+
+            body.appendChild(row);
+        });
+
+        updateBalanceVisibility();
+
+    } catch {
+        if (
+            token !== memberAccessToken ||
+            requestId !== ultronTransactionRequest
+        ) return;
+
+        showUltronTransactionMessage(
+            "Transaction service unavailable."
+        );
+    }
+}
+
+// CLEAR MEMBER WALLET INFORMATION
+
+function clearUltronWallets() {
+    ultronWalletRequest++;
+    ultronTransactionRequest++;
+
+    ultronWalletData.clear();
+
+    renderUltronWallets();
+
+    showUltronTransactionMessage(
+        "No transactions available."
+    );
+
+    setUltronWalletStatus("—");
+}
+
+// TRANSFER WALLET SELECTION
+
+document.getElementById(
+    "transfer-wallet"
+)?.addEventListener(
+    "change",
+    renderUltronTransferBalance
+);
+
+// INITIALIZE WALLET DISPLAY
+
+clearUltronWallets();
+
+console.log("ULTRON V14 Wallet Integration Ready");
