@@ -1052,6 +1052,9 @@ function openDashboardPage(page) {
     loadUltronTransactions();
 }
 
+if (page === "deposit") {
+    loadUltronDepositHistory();
+}
     console.log("ULTRON Page Opened:", page);
 
 }
@@ -3939,7 +3942,7 @@ function renderAdminMembers(records = adminMemberRecords) {
         const row = tableBody.insertRow();
         const cell = row.insertCell();
 
-        cell.colSpan = 6;
+        cell.colSpan = 7;
         cell.textContent = "No member records found.";
 
         return;
@@ -4786,3 +4789,414 @@ document.getElementById(
 clearUltronWallets();
 
 console.log("ULTRON V14 Wallet Integration Ready");
+
+// ==========================================
+// ULTRON V15 - DEPOSIT INTEGRATION
+// SIMULATION ONLY - NO REAL FUNDS
+// ==========================================
+
+const ultronDepositForm =
+    document.getElementById("deposit-form");
+
+const ultronDepositButton =
+    document.getElementById("deposit-submit-button");
+
+let ultronDepositHistoryRequest = 0;
+let ultronDepositSubmitRequest = 0;
+
+// DEPOSIT MESSAGE
+
+function setUltronDepositMessage(message) {
+    document.getElementById(
+        "deposit-message"
+    ).textContent = message;
+}
+
+// HISTORY MESSAGE
+
+function showUltronDepositHistoryMessage(message) {
+
+    const body = document.getElementById(
+        "deposit-history-body"
+    );
+
+    body.replaceChildren();
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 6;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    body.appendChild(row);
+}
+
+// LOAD DEPOSIT HISTORY
+
+async function loadUltronDepositHistory() {
+
+    if (!memberAccessToken) return;
+
+    const token = memberAccessToken;
+
+    const requestId =
+        ++ultronDepositHistoryRequest;
+
+    showUltronDepositHistoryMessage(
+        "Loading deposit history..."
+    );
+
+    try {
+
+        const response = await fetch(
+            "/api/deposit/history",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== ultronDepositHistoryRequest
+        ) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true ||
+            !Array.isArray(data.deposits)
+        ) {
+            throw new Error("History unavailable");
+        }
+
+        const body = document.getElementById(
+            "deposit-history-body"
+        );
+
+        body.replaceChildren();
+
+        if (data.deposits.length === 0) {
+
+            showUltronDepositHistoryMessage(
+                "No deposit records available."
+            );
+
+            return;
+        }
+
+        data.deposits.forEach(deposit => {
+
+            const row = document.createElement("tr");
+
+            const date = new Date(
+                deposit.created_at
+            ).toLocaleString("en-IN", {
+                timeZone: "Asia/Kolkata"
+            });
+
+            const values = [
+              date,
+              deposit.currency,
+            `${deposit.amount} ${deposit.currency}`,
+              formatUltronUSDT(deposit.converted_amount),
+             deposit.network,
+              deposit.transaction_hash,
+              deposit.status
+              ];
+
+            values.forEach((value, index) => {
+
+                const cell =
+                    document.createElement("td");
+
+                cell.textContent =
+                    String(value ?? "—");
+
+                if (index === 2 || index === 3) {
+                    cell.setAttribute(
+                        "data-private-balance",
+                        ""
+                    );
+                }
+
+                row.appendChild(cell);
+            });
+
+            body.appendChild(row);
+        });
+
+        updateBalanceVisibility();
+
+    } catch {
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== ultronDepositHistoryRequest
+        ) return;
+
+        showUltronDepositHistoryMessage(
+            "Deposit history unavailable."
+        );
+    }
+}
+
+// SUBMIT DEPOSIT
+
+ultronDepositForm.addEventListener(
+    "submit",
+    async event => {
+
+        event.preventDefault();
+
+        if (!memberAccessToken) return;
+
+        if (ultronDepositButton.disabled) return;
+
+        const amount = document.getElementById(
+            "deposit-amount"
+        ).value.trim();
+
+        const currency = document.getElementById(
+    "deposit-currency"
+).value;
+
+        const address = document.getElementById(
+            "deposit-wallet-address"
+        ).value.trim();
+
+        const hash = document.getElementById(
+            "deposit-transaction-hash"
+        ).value.trim();
+
+        const confirmed = document.getElementById(
+            "deposit-simulation-confirm"
+        ).checked;
+
+        if (!/^\d{1,16}(\.\d{1,8})?$/.test(amount)) {
+
+            setUltronDepositMessage(
+                "Enter a valid deposit amount."
+            );
+
+            return;
+        }
+
+        const [whole, fraction = ""] =
+            amount.split(".");
+
+        const units =
+            BigInt(whole) * 100000000n +
+            BigInt(fraction.padEnd(8, "0"));
+
+        if (units < 500000000n) {
+
+            setUltronDepositMessage(
+                `Minimum deposit is 5 ${currency}.`
+            );
+
+            return;
+        }
+
+        if (
+    !/^sim-wallet-[0-9a-f]{40}$/.test(address) ||
+    !/^sim-tx-[0-9a-f]{64}$/.test(hash)
+) {
+
+            setUltronDepositMessage(
+               "Enter valid simulation wallet and transaction references."
+            );
+
+            return;
+        }
+
+        if (!confirmed) {
+
+            setUltronDepositMessage(
+                "Simulation confirmation required."
+            );
+
+            return;
+        }
+
+        const token = memberAccessToken;
+
+        const requestId =
+            ++ultronDepositSubmitRequest;
+
+        ultronDepositButton.disabled = true;
+
+        ultronDepositButton.textContent =
+            "Submitting...";
+
+        setUltronDepositMessage(
+            "Submitting deposit..."
+        );
+
+        try {
+
+            const response = await fetch(
+                "/api/deposit/submit",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+
+                    body: JSON.stringify({
+                    amount,
+                    currency,
+                    wallet_address: address,
+                    transaction_hash: hash,
+                    is_simulation: true
+                  })
+                }
+            );
+
+            const data = await response.json();
+
+            if (
+                token !== memberAccessToken ||
+                requestId !== ultronDepositSubmitRequest
+            ) return;
+
+            if (
+                !response.ok ||
+                !data.success ||
+                data.is_simulation !== true
+            ) {
+
+                setUltronDepositMessage(
+                    data.message ||
+                    "Deposit submission failed."
+                );
+
+                return;
+            }
+
+            ultronDepositForm.reset();
+
+            setUltronDepositMessage(
+                "Deposit submitted successfully. " +
+                "Awaiting approval."
+            );
+
+            await loadUltronDepositHistory();
+
+        } catch {
+
+            if (
+                token !== memberAccessToken ||
+                requestId !== ultronDepositSubmitRequest
+            ) return;
+
+            setUltronDepositMessage(
+                "Connection error. Check deposit history " +
+                "before retrying."
+            );
+
+        } finally {
+
+            if (
+                token === memberAccessToken &&
+                requestId === ultronDepositSubmitRequest
+            ) {
+
+                ultronDepositButton.disabled = false;
+
+                ultronDepositButton.textContent =
+                    "Submit Deposit";
+            }
+        }
+    }
+);
+
+// CLEAR DEPOSIT DATA ON LOGOUT
+
+function clearUltronDepositData() {
+
+    ultronDepositHistoryRequest++;
+    ultronDepositSubmitRequest++;
+
+    ultronDepositForm.reset();
+
+    ultronDepositButton.disabled = false;
+
+    ultronDepositButton.textContent =
+        "Submit Deposit";
+
+    setUltronDepositMessage("");
+
+    showUltronDepositHistoryMessage(
+        "No deposit records available."
+    );
+}
+
+console.log("ULTRON V15 Deposit Integration Ready");
+
+// ==========================================
+// ULTRON MULTI-CURRENCY DEPOSIT
+// FIXED 1:1 SIMULATION CONVERSION
+// ==========================================
+
+function updateUltronDepositConversion() {
+
+    const currency = document.getElementById(
+        "deposit-currency"
+    ).value;
+
+    const amountInput = document.getElementById(
+        "deposit-amount"
+    );
+
+    document.getElementById(
+        "deposit-amount-label"
+    ).textContent =
+        `Deposit Amount (${currency})`;
+
+    amountInput.placeholder =
+        `Minimum 5 ${currency}`;
+
+    document.getElementById(
+        "deposit-conversion-rate"
+    ).textContent =
+        `Conversion Rate: 1 ${currency} = 1 USDT`;
+}
+
+document.getElementById(
+    "deposit-currency"
+).addEventListener(
+    "change",
+    updateUltronDepositConversion
+);
+
+document.getElementById(
+    "deposit-amount"
+).addEventListener(
+    "input",
+    updateUltronDepositConversion
+);
+
+ultronDepositForm.addEventListener(
+    "reset",
+    () => {
+        queueMicrotask(
+            updateUltronDepositConversion
+        );
+    }
+);
+
+updateUltronDepositConversion();
+
+console.log(
+    "ULTRON Multi-Currency Deposit Ready"
+);
+
+clearUltronDepositData();

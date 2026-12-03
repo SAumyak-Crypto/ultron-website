@@ -10,6 +10,7 @@ const cookieParser = require("cookie-parser");
 const rateLimit = require("express-rate-limit");
 const authRoutes = require("./routes/authRoutes");
 const walletRoutes = require("./routes/walletRoutes");
+const depositRoutes = require("./routes/depositRoutes");
 
 const app = express();
 
@@ -42,6 +43,7 @@ const apiLimiter = rateLimit({
 app.use("/api", apiLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/wallet", walletRoutes);
+app.use("/api/deposit", depositRoutes);
 
 // Health check
 app.get("/api/health", async (req, res) => {

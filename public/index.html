@@ -1023,7 +1023,7 @@
 
     <div class="withdrawal-overview">
         <p>Deposit Wallet Balance</p>
-        <h2>$0.00</h2>
+        <h2>—</h2>
         <small>Simulation only — No real funds</small>
     </div>
 
@@ -1031,47 +1031,84 @@
 
         <h2>Deposit Information</h2>
 
-        <form class="portal-form" id="deposit-preview-form">
+        <form class="portal-form" id="deposit-form">
+
+            <p class="portal-notice">
+                Simulation only — No real funds.
+                Do not send cryptocurrency or enter
+                actual payment details.
+            </p>
 
             <label>Cryptocurrency</label>
 
-            <select disabled>
-                <option>USDT - Tether</option>
-            </select>
+            <select id="deposit-currency" required>
+    <option value="USDT">USDT - Tether</option>
+    <option value="UTR">UTR - ULTRON</option>
+</select>
 
             <label>Blockchain Network</label>
 
             <input type="text"
-                   value="BNB Smart Chain (BEP20)"
+                   value="BNB Smart Chain (BEP20) — Simulation"
                    readonly>
 
-            <label>Deposit Address</label>
+            <label for="deposit-amount"
+       id="deposit-amount-label">
+    Deposit Amount (USDT)
+</label>
 
             <input type="text"
-                   value="Not configured - Demo only"
-                   readonly>
+                   id="deposit-amount"
+                   inputmode="decimal"
+                   placeholder="Minimum 5 USDT"
+                   maxlength="25"
+                   required>
 
-            <label>Deposit Amount (USDT)</label>
+<div class="portal-notice">
 
-            <input type="number"
-                   placeholder="0.00"
-                   disabled>
+    <p id="deposit-conversion-rate">
+        Conversion Rate: 1 USDT = 1 UTR
+    </p>
 
-            <label>Transaction Hash</label>
+</div>
 
-            <input type="text"
-                   placeholder="Transaction Hash Preview"
-                   disabled>
+            <label for="deposit-wallet-address">
+    Wallet Address
+</label>
 
-            <button type="button"
-                    class="portal-submit"
-                    disabled>
-                Deposit Preview Only
+<input type="text"
+       id="deposit-wallet-address"
+       placeholder="Enter simulation wallet reference"
+       maxlength="51"
+       required>
+
+<label for="deposit-transaction-hash">
+    Transaction Hash
+</label>
+
+<input type="text"
+       id="deposit-transaction-hash"
+       placeholder="Enter simulation transaction reference"
+       maxlength="71"
+       required>
+
+            <label>
+                <input type="checkbox"
+                       id="deposit-simulation-confirm"
+                       required>
+                I understand that no real funds
+                are involved.
+            </label>
+
+            <button type="submit"
+                    id="deposit-submit-button"
+                    class="portal-submit">
+                Submit Deposit
             </button>
 
-            <p class="portal-notice">
-                DEMO MODE - Real deposits are disabled.
-            </p>
+            <p id="deposit-message"
+               class="portal-notice"
+               role="status"></p>
 
         </form>
 
@@ -1080,6 +1117,10 @@
     <div class="portal-panel">
 
         <h2>Deposit History</h2>
+
+        <p class="portal-notice">
+            Simulation records only
+        </p>
 
         <div class="portal-table-wrapper">
 
@@ -1090,14 +1131,16 @@
                         <th>Date (IST)</th>
                         <th>Currency</th>
                         <th>Amount</th>
+                        <th>Converted USDT</th>
                         <th>Network</th>
+                        <th>Transaction Hash</th>
                         <th>Status</th>
                     </tr>
                 </thead>
 
-                <tbody>
+                <tbody id="deposit-history-body">
                     <tr>
-                        <td colspan="5">
+                        <td colspan="6">
                             No deposit records available.
                         </td>
                     </tr>
@@ -1110,6 +1153,7 @@
     </div>
 
 </div>
+
 
 <!-- ULTRON MY NETWORK PAGE -->
 
