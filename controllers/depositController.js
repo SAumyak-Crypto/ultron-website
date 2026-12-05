@@ -24,27 +24,23 @@ if (!["USDT", "UTR"].includes(currency)) {
 }
 
         if (
-            typeof amount !== "string" ||
-            !/^\d{1,16}(\.\d{1,8})?$/.test(amount)
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid deposit amount"
-            });
-        }
+    typeof amount !== "string" ||
+    !/^\d{1,16}$/.test(amount)
+) {
+    return res.status(400).json({
+        success: false,
+        message: "Deposit amount must be a whole number"
+    });
+}
 
-        const [whole, fraction = ""] = amount.split(".");
+const units = BigInt(amount);
 
-        const units =
-            BigInt(whole) * 100000000n +
-            BigInt(fraction.padEnd(8, "0"));
-
-        if (units < 500000000n) {
-            return res.status(400).json({
-                success: false,
-                message: `Minimum deposit is 5 ${currency}`
-            });
-        }
+if (units < 5n) {
+    return res.status(400).json({
+        success: false,
+        message: `Minimum deposit is 5 ${currency}`
+    });
+}
 
         const address =
             typeof wallet_address === "string"

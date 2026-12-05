@@ -12,6 +12,8 @@ const authRoutes = require("./routes/authRoutes");
 const walletRoutes = require("./routes/walletRoutes");
 const depositRoutes = require("./routes/depositRoutes");
 const adminDepositRoutes = require("./routes/adminDepositRoutes");
+const networkRoutes = require("./routes/networkRoutes");
+const adminNetworkRoutes = require("./routes/adminNetworkRoutes");
 
 const app = express();
 
@@ -46,6 +48,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/deposit", depositRoutes);
 app.use("/api/admin/deposits", adminDepositRoutes);
+app.use("/api/network", networkRoutes);
+app.use("/api/admin/network", adminNetworkRoutes);
 
 // Health check
 app.get("/api/health", async (req, res) => {

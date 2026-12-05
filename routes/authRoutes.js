@@ -197,18 +197,21 @@ router.get(
 
             const { data, error } = await supabaseAdmin
                 .from("profile")
-                .select(`
-                    member_id,
-                    full_name,
-                    country,
-                    status,
-                    created_at
-                `)
-                .is("referral_id", null)
-                .order("created_at", {
-                    ascending: false
-                })
-                .limit(100);
+.select(`
+    member_id,
+    full_name,
+    referral_id,
+    country,
+    status,
+    created_at
+`)
+.order("created_at", {
+    ascending: false
+})
+.order("member_id", {
+    ascending: true
+})
+.limit(100);
 
             if (error) {
 
@@ -272,8 +275,7 @@ router.get(
                     .select("member_id", {
                         count: "exact",
                         head: true
-                    })
-                    .is("referral_id", null),
+                    }),
 
                 supabaseAdmin
                     .from("profile")
@@ -281,7 +283,6 @@ router.get(
                         count: "exact",
                         head: true
                     })
-                    .is("referral_id", null)
                     .eq("status", "ACTIVE"),
 
                 supabaseAdmin
@@ -290,7 +291,6 @@ router.get(
                         count: "exact",
                         head: true
                     })
-                    .is("referral_id", null)
                     .eq("status", "BLOCKED"),
 
                 supabaseAdmin
@@ -299,7 +299,6 @@ router.get(
                         count: "exact",
                         head: true
                     })
-                    .is("referral_id", null)
                     .gte("created_at", start.toISOString())
                     .lt("created_at", end.toISOString())
 
@@ -376,18 +375,18 @@ router.get(
         try {
 
             const { data, error } = await supabaseAdmin
-                .from("profile")
-                .select(`
+                   .from("profile")
+                   .select(`
                     member_id,
                     full_name,
+                    referral_id,
                     country,
                     status,
-                    created_at,
-                    updated_at
-                `)
-                .eq("member_id", memberId)
-                .is("referral_id", null)
-                .maybeSingle();
+                     created_at,
+                     updated_at
+                    `)
+                     .eq("member_id", memberId)
+                      .maybeSingle();
 
             if (error) {
                 throw new Error("Member lookup failed");

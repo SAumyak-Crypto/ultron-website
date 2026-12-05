@@ -356,7 +356,7 @@ async function registerMember(req, res) {
     }
 
     const result =
-        standaloneRegistrationSchema.safeParse(req.body);
+        registrationSchema.safeParse(req.body);
 
     if (!result.success) {
         return res.status(400).json({
@@ -365,27 +365,27 @@ async function registerMember(req, res) {
         });
     }
 
-    const {
-        full_name,
-        mobile,
-        email,
-        country,
-        password
-    } = result.data;
+   const {
+    referral_id,
+    full_name,
+    mobile,
+    email,
+    country,
+    password
+      } = result.data;
 
     let authUserId = null;
 
-    try {
+try {
 
-        const duplicate =
-            await checkDuplicateMember(email, mobile);
+    const referrer = await findMemberById(referral_id);
 
-        if (duplicate.emailExists || duplicate.mobileExists) {
-            return res.status(409).json({
-                success: false,
-                message: "Registration details unavailable"
-            });
-        }
+    if (!referrer || referrer.status !== "ACTIVE") {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid or inactive Referral ID"
+        });
+    }
 
         const { data: memberId, error: idError } =
             await supabaseAdmin.rpc("generate_member_id");
@@ -420,7 +420,7 @@ async function registerMember(req, res) {
                     mobile,
                     email,
                     country,
-                    referral_id: null,
+                    referral_id: referral_id,
                     status: "ACTIVE"
                 });
 

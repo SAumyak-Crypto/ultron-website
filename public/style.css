@@ -5868,3 +5868,238 @@ html {
     outline: 2px solid currentColor;
     outline-offset: 3px;
 }
+
+/* ULTRON V17 - Premium Referral Card */
+
+.portal-panel:has(#my-referral-link) {
+    background: linear-gradient(
+        135deg,
+        #101e30,
+        #101329
+    );
+    border: 1px solid rgba(0, 229, 255, 0.25);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 8px 35px rgba(0, 229, 255, 0.08);
+}
+
+.portal-panel:has(#my-referral-link) h2 {
+    color: #43f5e8;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+.portal-form:has(#my-referral-link) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+label[for="my-referral-id"],
+label[for="my-referral-link"] {
+    display: block;
+    color: #a4b8ce;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+#my-referral-id,
+#my-referral-link {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    background: #091321;
+    border: 1px solid #28586d;
+    border-radius: 12px;
+    padding: 16px;
+    color: #43f5e8;
+    outline: none;
+    margin-bottom: 8px;
+}
+
+#my-referral-id {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    text-align: center;
+}
+
+#my-referral-link {
+    font-size: 14px;
+    color: #d5e8ff;
+}
+
+#copy-referral-link {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(
+        110deg,
+        #00c6ff,
+        #5265ff,
+        #a855f7
+    );
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+#copy-referral-link:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(0, 198, 255, 0.35);
+}
+
+#copy-referral-link:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#referral-link-message {
+    color: #43f5e8;
+    text-align: center;
+    font-size: 13px;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .portal-panel:has(#my-referral-link) {
+        padding: 18px;
+    }
+
+    #my-referral-id {
+        font-size: 22px;
+    }
+
+    #my-referral-link {
+        font-size: 12px;
+        padding: 12px;
+    }
+}
+
+/* =====================================
+   ULTRON V17 - PREMIUM NETWORK TREE
+===================================== */
+
+#page-network .network-tree {
+    padding: 30px 15px;
+}
+
+#page-network .tree-root {
+    background: linear-gradient(145deg, #14283e, #101729);
+    border: 1px solid #00c6ff;
+    border-radius: 18px;
+    padding: 25px;
+    min-width: 200px;
+    max-width: 100%;
+    box-sizing: border-box;
+    box-shadow: 0 0 25px rgba(0, 198, 255, 0.15);
+}
+
+#page-network .tree-avatar {
+    background: linear-gradient(135deg, #00c6ff, #6366f1);
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(0, 198, 255, 0.3);
+}
+
+#page-network .tree-root h3 {
+    color: #ffffff;
+    margin: 12px 0 6px;
+}
+
+#page-network .tree-root p {
+    color: #43f5e8;
+    font-weight: 700;
+}
+
+#page-network .tree-connector {
+    background: linear-gradient(#00c6ff, #34d399);
+    width: 2px;
+    height: 40px;
+}
+
+#network-tree-members {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    width: 100%;
+    box-sizing: border-box;
+    border: none;
+    background: transparent;
+}
+
+.network-member-card {
+    flex: 0 1 210px;
+    min-width: 0;
+    box-sizing: border-box;
+    background: linear-gradient(145deg, #102e30, #101b2c);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    transition: 0.3s ease;
+}
+
+.network-member-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(52, 211, 153, 0.15);
+}
+
+.network-member-card h3 {
+    color: #ffffff;
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.network-member-card p {
+    color: #43f5e8;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.network-member-active,
+.network-member-blocked {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.network-member-active {
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.12);
+}
+
+.network-member-blocked {
+    color: #ff647c;
+    background: rgba(255, 100, 124, 0.12);
+}
+
+#network-status-message {
+    color: #43f5e8;
+    font-size: 13px;
+    text-align: center;
+    margin: 15px 0;
+}
+
+@media (max-width: 600px) {
+
+    .network-member-card {
+        flex: 1 1 100%;
+    }
+
+    #page-network .network-tree {
+        padding: 20px 5px;
+    }
+}

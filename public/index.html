@@ -150,13 +150,19 @@
     <div class="auth-header">
         <h2>ULTRON</h2>
         <h3>Create Account</h3>
-        <p>Local Test Registration</p>
+        <p>Create your ULTRON account</p>
     </div>
 
     <form id="register-form">
 
-       <label for="referral-id" hidden>Referral ID</label>
-<input id="referral-id" type="hidden">
+<label for="referral-id">Referral ID</label>
+
+<input id="referral-id"
+       type="text"
+       placeholder="Enter Referral ID"
+       maxlength="8"
+       pattern="UL[0-9]{6}"
+       required>
 
         <label for="full-name">Full Name</label>
         <input id="full-name" type="text"
@@ -1057,12 +1063,14 @@
     Deposit Amount (USDT)
 </label>
 
-            <input type="text"
-                   id="deposit-amount"
-                   inputmode="decimal"
-                   placeholder="Minimum 5 USDT"
-                   maxlength="25"
-                   required>
+           <input type="text"
+           id="deposit-amount"
+           inputmode="numeric"
+           pattern="[0-9]+"
+           title="Enter a whole number only"
+           placeholder="Minimum 5 - Whole numbers only"
+          maxlength="25"
+          required>
 
 <div class="portal-notice">
 
@@ -1167,186 +1175,230 @@
 
     <!-- NETWORK SUMMARY -->
 
+<div class="income-grid">
+
+    <div class="income-card pulse-card">
+        <div class="income-icon">◎</div>
+        <p>Direct Members</p>
+        <h2 id="network-direct-members">—</h2>
+    </div>
+
+    <div class="income-card infinity-card">
+        <div class="income-icon">∞</div>
+        <p>Total Network (5 Levels)</p>
+        <h2 id="network-total-members">—</h2>
+    </div>
+
+    <div class="income-card synergy-card">
+        <div class="income-icon">✓</div>
+        <p>Active Members</p>
+        <h2 id="network-active-members">—</h2>
+    </div>
+
+    <div class="income-card ignite-card">
+        <div class="income-icon">○</div>
+        <p>Blocked Members</p>
+        <h2 id="network-blocked-members">—</h2>
+    </div>
+
+</div>
+
+<p id="network-status-message" role="status"></p>
+
+<!-- TEAM BUSINESS OVERVIEW -->
+
+<div class="portal-panel">
+
+    <h2>Team Business Overview</h2>
+
+    <p class="portal-notice">
+        Simulation Only - Approved Deposits, 5 Levels
+    </p>
+
     <div class="income-grid">
 
         <div class="income-card pulse-card">
-            <div class="income-icon">◎</div>
-            <p>Direct Members</p>
-            <h2>0</h2>
+
+            <div class="income-icon">&#9673;</div>
+
+            <p>Direct Business</p>
+
+            <h2 id="network-direct-business">
+                &mdash; USDT
+            </h2>
+
         </div>
 
         <div class="income-card infinity-card">
-            <div class="income-icon">∞</div>
-            <p>Total Network</p>
-            <h2>0</h2>
+
+            <div class="income-icon">&#8734;</div>
+
+            <p>Total Team Business</p>
+
+            <h2 id="network-total-business">
+                &mdash; USDT
+            </h2>
+
         </div>
 
         <div class="income-card synergy-card">
-            <div class="income-icon">✓</div>
-            <p>Active Members</p>
-            <h2>0</h2>
-        </div>
 
-        <div class="income-card ignite-card">
-            <div class="income-icon">○</div>
-            <p>Inactive Members</p>
-            <h2>0</h2>
-        </div>
+            <div class="income-icon">&#9670;</div>
 
-    </div>
+            <p>Lifetime Team Business</p>
 
-    <!-- REFERRAL INFORMATION -->
-
-    <div class="portal-panel">
-
-        <h2>My Referral Link</h2>
-
-        <div class="portal-form">
-
-            <label>Referral ID</label>
-
-            <input type="text"
-                   value="UL123456"
-                   readonly>
-
-            <label>Referral Link</label>
-
-            <input type="text"
-                   value="Demo referral - Not configured"
-                   readonly>
-
-            <button type="button"
-                    class="portal-submit"
-                    disabled>
-                Copy Referral Link
-            </button>
-
-            <p class="portal-notice">
-                DEMO MODE - Referral registration is not connected.
-            </p>
+            <h2 id="network-lifetime-business">
+                &mdash; USDT
+            </h2>
 
         </div>
 
     </div>
+
+</div>
+
+<!-- REFERRAL INFORMATION -->
+
+<div class="portal-panel">
+
+    <h2>My Referral Link</h2>
+
+    <div class="portal-form">
+
+        <label for="my-referral-id">
+            Your Referral ID
+        </label>
+
+        <input type="text"
+               id="my-referral-id"
+               value=""
+               readonly>
+
+        <label for="my-referral-link">
+            Your Personal Referral Link
+        </label>
+
+        <input type="text"
+               id="my-referral-link"
+               value=""
+               readonly>
+
+        <button type="button"
+                id="copy-referral-link"
+                class="portal-submit"
+                disabled>
+            Copy Referral Link
+        </button>
+
+        <p id="referral-link-message"
+           role="status"></p>
+
+    </div>
+
+</div>
 
     <!-- LEVEL-WISE NETWORK -->
 
-    <div class="portal-panel">
+<div class="portal-panel">
 
-        <h2>Level-wise Network</h2>
+    <h2>Level-wise Network</h2>
 
-        <div class="portal-table-wrapper">
+    <div class="portal-table-wrapper">
 
-            <table class="portal-table">
+        <table class="portal-table">
 
-                <thead>
-                    <tr>
-                        <th>Level</th>
+            <thead>
+                <tr>
+                    <th>Level</th>
                         <th>Total Members</th>
                         <th>Active</th>
-                        <th>Inactive</th>
-                    </tr>
-                </thead>
+                        <th>Blocked</th>
+                        <th>Simulated Business (USDT)</th>
+                </tr>
+            </thead>
 
-                <tbody>
-                    <tr>
-                        <td>Level 1</td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
+            <tbody id="network-level-table-body">
 
-                    <tr>
-                        <td>Level 2</td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
+                <tr>
+                    <td colspan="5"></td>
+                        Loading network data...
+                    </td>
+                </tr>
 
-                    <tr>
-                        <td>Level 3</td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
+            </tbody>
 
-                    <tr>
-                        <td>Level 4</td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
-
-                    <tr>
-                        <td>Level 5</td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
-                </tbody>
-
-            </table>
-
-        </div>
+        </table>
 
     </div>
+
+</div>
 
     <!-- NETWORK TREE -->
 
-    <div class="portal-panel">
+<div class="portal-panel">
 
-        <h2>Network Tree</h2>
+    <h2>Network Tree</h2>
 
-        <div class="network-tree">
+    <div class="network-tree">
 
-            <div class="tree-root">
-                <div class="tree-avatar">U</div>
-                <h3>Demo Member</h3>
-                <p>UL123456</p>
-            </div>
+        <div class="tree-root">
 
-            <div class="tree-connector"></div>
+            <div class="tree-avatar"
+                 id="network-root-avatar">U</div>
 
-            <div class="tree-empty">
-                No direct members available.
-            </div>
+            <h3 id="network-root-name">—</h3>
+
+            <p id="network-root-id">—</p>
+
+        </div>
+
+        <div class="tree-connector"></div>
+
+        <div id="network-tree-members"
+             class="tree-empty">
+
+            Loading network...
 
         </div>
 
     </div>
 
-    <!-- DIRECT MEMBER LIST -->
+</div>
 
-    <div class="portal-panel">
+<!-- DIRECT MEMBER LIST -->
 
-        <h2>Direct Member List</h2>
+<div class="portal-panel">
 
-        <div class="portal-table-wrapper">
+    <h2>Direct Member List</h2>
 
-            <table class="portal-table">
+    <div class="portal-table-wrapper">
 
-                <thead>
-                    <tr>
-                        <th>Member ID</th>
-                        <th>Name</th>
-                        <th>Joining Date</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
+        <table class="portal-table">
 
-                <tbody>
-                    <tr>
-                        <td colspan="4">
-                            No members available.
-                        </td>
-                    </tr>
-                </tbody>
+            <thead>
+                <tr>
+                    <th>Member ID</th>
+                    <th>Name</th>
+                    <th>Joining Date (IST)</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
 
-            </table>
+            <tbody id="network-direct-table-body">
 
-        </div>
+                <tr>
+                    <td colspan="4">
+                        Loading members...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
 
     </div>
+
+</div>
 
 </div>
 
@@ -6337,27 +6389,94 @@
 
     <!-- NETWORK STATISTICS -->
 
-    <div class="admin-stats-grid">
+<div class="admin-stats-grid">
+
+    <div class="admin-stat-card"
+         style="--admin-accent: #00d9ff;">
+
+        <div class="admin-stat-icon">&#9673;</div>
+
+        <p>Total Network (5 Levels)</p>
+
+        <h2 id="admin-network-total">—</h2>
+
+    </div>
+
+    <div class="admin-stat-card"
+         style="--admin-accent: #00ff9d;">
+
+        <div class="admin-stat-icon">&#10003;</div>
+
+        <p>Active Members</p>
+
+        <h2 id="admin-network-active">—</h2>
+
+    </div>
+
+    <div class="admin-stat-card"
+         style="--admin-accent: #a855f7;">
+
+        <div class="admin-stat-icon">&#9670;</div>
+
+        <p>Direct Members</p>
+
+        <h2 id="admin-network-direct">—</h2>
+
+    </div>
+
+    <div class="admin-stat-card"
+         style="--admin-accent: #ff4567;">
+
+        <div class="admin-stat-icon">&#10006;</div>
+
+        <p>Blocked Members</p>
+
+        <h2 id="admin-network-blocked">—</h2>
+
+    </div>
+
+</div>
+
+<p id="admin-network-status-message"
+   class="portal-notice"
+   role="status"
+   aria-live="polite"></p>
+
+   <!-- ADMIN TEAM BUSINESS OVERVIEW -->
+
+<div class="portal-panel">
+
+    <h2>Team Business Overview</h2>
+
+    <p class="portal-notice">
+        Simulation Only - Approved Deposits, 5 Levels
+    </p>
+
+    <div class="income-grid">
 
         <div class="admin-stat-card"
              style="--admin-accent: #00d9ff;">
 
             <div class="admin-stat-icon">&#9673;</div>
 
-            <p>Total Network</p>
+            <p>Direct Business</p>
 
-            <h2>0</h2>
+            <h2 id="admin-network-direct-business">
+                &mdash; USDT
+            </h2>
 
         </div>
 
         <div class="admin-stat-card"
              style="--admin-accent: #00ff9d;">
 
-            <div class="admin-stat-icon">&#10003;</div>
+            <div class="admin-stat-icon">&#8734;</div>
 
-            <p>Active Members</p>
+            <p>Total Team Business</p>
 
-            <h2>0</h2>
+            <h2 id="admin-network-total-business">
+                &mdash; USDT
+            </h2>
 
         </div>
 
@@ -6366,24 +6485,17 @@
 
             <div class="admin-stat-icon">&#9670;</div>
 
-            <p>Direct Connections</p>
+            <p>Lifetime Team Business</p>
 
-            <h2>0</h2>
-
-        </div>
-
-        <div class="admin-stat-card"
-             style="--admin-accent: #ffd700;">
-
-            <div class="admin-stat-icon">&#9733;</div>
-
-            <p>Network Levels</p>
-
-            <h2>5</h2>
+            <h2 id="admin-network-lifetime-business">
+                &mdash; USDT
+            </h2>
 
         </div>
 
     </div>
+
+</div>
 
     <!-- NETWORK CONFIGURATION -->
 
@@ -6393,13 +6505,13 @@
 
         <div class="transfer-summary">
 
-            <div class="summary-row">
+           <div class="summary-row">
 
-                <span>Network Type</span>
+    <span>Data Source</span>
 
-                <strong>Unilevel</strong>
+    <strong>Member Database</strong>
 
-            </div>
+</div>
 
             <div class="summary-row">
 
@@ -6444,9 +6556,13 @@
 
             </label>
 
-            <input type="search"
-                   id="admin-network-member"
-                   placeholder="Enter Member ID">
+<input type="search"
+       id="admin-network-member"
+       placeholder="Enter Member ID"
+       maxlength="8"
+       pattern="[Uu][Ll][0-9]{6}"
+       autocomplete="off"
+       required>
 
             <label for="admin-network-level">
 
@@ -6470,13 +6586,13 @@
 
             </select>
 
-            <button type="submit"
-                    class="portal-submit"
-                    disabled>
+           <button type="submit"
+           id="admin-network-search-button"
+           class="portal-submit">
 
-                Search Network
+             Search Network
 
-            </button>
+          </button>
 
             <button type="reset"
                     class="portal-submit">
@@ -6499,30 +6615,37 @@
 
             <div class="tree-root">
 
-                <div class="tree-avatar">U</div>
+    <div class="tree-avatar"
+         id="admin-network-root-avatar">U</div>
 
-                <h3>Member Not Selected</h3>
+    <h3 id="admin-network-root-name">
+        Member Not Selected
+    </h3>
 
-                <p>No Member ID</p>
+    <p id="admin-network-root-id">
+        No Member ID
+    </p>
 
-            </div>
+    <p id="admin-network-root-sponsor">
+        Sponsor ID: —
+    </p>
+
+    <p id="admin-network-root-status">
+        Status: —
+    </p>
+
+</div>
 
             <div class="tree-connector"></div>
 
-            <div class="tree-empty">
+            <div class="tree-empty"
+     id="admin-network-tree-members">
 
-                No network records available.
+    Search a Member ID to view network.
 
-            </div>
+     </div>
 
         </div>
-
-        <p class="portal-notice">
-
-            DEMO MODE - Network visualization
-            is not connected to member records.
-
-        </p>
 
     </div>
 
@@ -6548,48 +6671,21 @@
 
                         <th>Blocked Members</th>
 
+                        <th>Simulated Business (USDT)</th>
+
                     </tr>
 
                 </thead>
 
-                <tbody>
+               <tbody id="admin-network-level-table-body">
 
-                    <tr>
-                        <td>Level 1</td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
+    <tr>
+       <td colspan="5"></td>
+            Search a Member ID to view statistics.
+        </td>
+    </tr>
 
-                    <tr>
-                        <td>Level 2</td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
-
-                    <tr>
-                        <td>Level 3</td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
-
-                    <tr>
-                        <td>Level 4</td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
-
-                    <tr>
-                        <td>Level 5</td>
-                        <td>0</td>
-                        <td>0</td>
-                        <td>0</td>
-                    </tr>
-
-                </tbody>
+</tbody>
 
             </table>
 
@@ -6619,8 +6715,6 @@
 
                         <th>Network Level</th>
 
-                        <th>Direct Members</th>
-
                         <th>Joining Date (IST)</th>
 
                         <th>Status</th>
@@ -6633,9 +6727,9 @@
 
                     <tr>
 
-                        <td colspan="7">
+                        <td colspan="6"></td>
 
-                            No network members available.
+                              Search a Member ID to view network members.
 
                         </td>
 
@@ -6646,13 +6740,6 @@
             </table>
 
         </div>
-
-        <p class="portal-notice">
-
-            DEMO MODE - All network statistics
-            are static sample values.
-
-        </p>
 
     </div>
 

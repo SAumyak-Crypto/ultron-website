@@ -409,7 +409,11 @@ registerForm.addEventListener("submit", async event => {
             },
             body: JSON.stringify({
 
-                full_name: document
+                  referral_id: document
+                      .getElementById("referral-id")
+                 .value.trim().toUpperCase(),
+
+                 full_name: document
                     .getElementById("full-name").value.trim(),
 
                 mobile: document
@@ -876,6 +880,8 @@ function openMemberDashboard() {
 
 renderMemberInformation();
 
+renderUltronReferralLink(authenticatedMember.member_id);
+
     landingElements.forEach(element => {
 
         element.style.display = "none";
@@ -903,9 +909,14 @@ function closeMemberDashboard() {
         memberAccessToken = null;
     authenticatedMember = null;
 
-    clearMemberInformation();
+clearMemberInformation();
 
-    clearUltronWallets();
+renderUltronReferralLink("");
+
+clearUltronNetwork();
+
+clearUltronWallets();
+
         clearTimeout(memberSessionTimer);
     memberSessionTimer = null;
 
@@ -1055,7 +1066,12 @@ function openDashboardPage(page) {
 if (page === "deposit") {
     loadUltronDepositHistory();
 }
-    console.log("ULTRON Page Opened:", page);
+
+if (page === "network") {
+    loadUltronNetwork();
+}
+
+console.log("ULTRON Page Opened:", page);
 
 }
 
@@ -1502,6 +1518,7 @@ function closeAdminDashboard() {
     clearAdminAuditLogs();
     clearAdminMembers();
     clearAdminDepositData();
+    clearAdminNetworkData();
 
 adminDashboard.hidden = true;
 
@@ -1534,7 +1551,8 @@ function openAdminPage(page) {
     const restrictedPages = [
     "security",
     "members",
-    "deposits"
+    "deposits",
+    "network"
      ];
 
     if (
@@ -4986,30 +5004,25 @@ ultronDepositForm.addEventListener(
             "deposit-simulation-confirm"
         ).checked;
 
-        if (!/^\d{1,16}(\.\d{1,8})?$/.test(amount)) {
+        if (!/^\d{1,16}$/.test(amount)) {
 
-            setUltronDepositMessage(
-                "Enter a valid deposit amount."
-            );
+        setUltronDepositMessage(
+           "Deposit amount must be a whole number."
+       );
 
-            return;
-        }
+       return;
+       }
 
-        const [whole, fraction = ""] =
-            amount.split(".");
+      const units = BigInt(amount);
 
-        const units =
-            BigInt(whole) * 100000000n +
-            BigInt(fraction.padEnd(8, "0"));
+     if (units < 5n) {
 
-        if (units < 500000000n) {
+      setUltronDepositMessage(
+        `Minimum deposit is 5 ${currency}.`
+      );
 
-            setUltronDepositMessage(
-                `Minimum deposit is 5 ${currency}.`
-            );
-
-            return;
-        }
+      return;
+    }
 
         if (
     !/^sim-wallet-[0-9a-f]{40}$/.test(address) ||
@@ -5170,7 +5183,7 @@ function updateUltronDepositConversion() {
         `Deposit Amount (${currency})`;
 
     amountInput.placeholder =
-        `Minimum 5 ${currency}`;
+         `Minimum 5 ${currency} - Whole numbers only`;
 
     document.getElementById(
         "deposit-conversion-rate"
@@ -5941,3 +5954,1037 @@ clearAdminDepositData();
 console.log(
     "ULTRON V16 Admin Deposit Management Ready"
 );
+
+// ULTRON V17 - Referral ID Auto Fill
+
+function initializeUltronReferral() {
+
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const referralId = (params.get("ref") || "")
+        .trim()
+        .toUpperCase();
+
+    const referralInput =
+        document.getElementById("referral-id");
+
+    if (!referralInput) return;
+
+    if (/^UL[0-9]{6}$/.test(referralId)) {
+
+        referralInput.value = referralId;
+
+    }
+}
+
+initializeUltronReferral();
+
+// ULTRON V17 - Automatic Referral ID
+
+function initializeUltronReferral() {
+
+    const params = new URLSearchParams(
+        window.location.search
+    );
+
+    const referralId = (params.get("ref") || "")
+        .trim()
+        .toUpperCase();
+
+    const referralInput =
+        document.getElementById("referral-id");
+
+    if (!referralInput) return;
+
+    if (/^UL[0-9]{6}$/.test(referralId)) {
+        referralInput.value = referralId;
+    }
+}
+
+initializeUltronReferral();
+
+// ULTRON V17 - Member Referral Link
+
+function renderUltronReferralLink(memberId) {
+
+    const idInput =
+        document.getElementById("my-referral-id");
+
+    const linkInput =
+        document.getElementById("my-referral-link");
+
+    const copyButton =
+        document.getElementById("copy-referral-link");
+
+    const message =
+        document.getElementById("referral-link-message");
+
+    if (!idInput || !linkInput || !copyButton) return;
+
+    const validId = /^UL[0-9]{6}$/.test(memberId || "");
+
+    idInput.value = validId ? memberId : "";
+
+    linkInput.value = validId
+        ? `${window.location.origin}/?ref=${encodeURIComponent(memberId)}`
+        : "";
+
+    copyButton.disabled = !validId;
+
+    if (message) {
+        message.textContent = "";
+    }
+}
+
+document.getElementById("copy-referral-link")
+    ?.addEventListener("click", async function () {
+
+        const linkInput =
+            document.getElementById("my-referral-link");
+
+        const message =
+            document.getElementById("referral-link-message");
+
+        if (!linkInput || !linkInput.value) return;
+
+        try {
+
+            await navigator.clipboard.writeText(
+                linkInput.value
+            );
+
+            if (message) {
+                message.textContent =
+                    "Referral link copied successfully.";
+            }
+
+        } catch {
+
+            linkInput.select();
+
+            if (message) {
+                message.textContent =
+                    "Please copy the selected link manually.";
+            }
+        }
+    });
+
+renderUltronReferralLink("");
+
+console.log("ULTRON V17 Referral Link Ready");
+
+// =====================================
+// ULTRON V17 - REFERRAL NETWORK
+// =====================================
+
+let ultronNetworkRequest = 0;
+
+function setNetworkText(id, value) {
+
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+function showNetworkTableMessage(id, message) {
+
+    const body = document.getElementById(id);
+
+    if (!body) return;
+
+    body.replaceChildren();
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = id === "network-level-table-body" ? 5 : 4;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    body.appendChild(row);
+}
+
+function appendNetworkRow(body, values) {
+
+    const row = document.createElement("tr");
+
+    values.forEach(value => {
+
+        const cell = document.createElement("td");
+
+        cell.textContent = String(value ?? "—");
+
+        row.appendChild(cell);
+
+    });
+
+    body.appendChild(row);
+}
+
+function clearUltronNetwork() {
+
+    ultronNetworkRequest++;
+
+    setNetworkText("network-direct-members", "—");
+    setNetworkText("network-total-members", "—");
+    setNetworkText("network-active-members", "—");
+   setNetworkText("network-blocked-members", "—");
+
+setNetworkText("network-direct-business", "— USDT");
+
+setNetworkText("network-total-business", "— USDT");
+
+setNetworkText("network-lifetime-business", "— USDT");
+setNetworkText("network-root-name", "—");
+
+    setNetworkText("network-root-id", "—");
+    setNetworkText("network-root-avatar", "U");
+
+    setNetworkText("network-status-message", "");
+
+    setNetworkText(
+        "network-tree-members",
+        "Network not loaded."
+    );
+
+    showNetworkTableMessage(
+        "network-level-table-body",
+        "Network not loaded."
+    );
+
+    showNetworkTableMessage(
+        "network-direct-table-body",
+        "Network not loaded."
+    );
+}
+
+async function loadUltronNetwork() {
+
+    clearUltronNetwork();
+
+    if (!memberAccessToken || !authenticatedMember) {
+        return;
+    }
+
+    const requestId = ultronNetworkRequest;
+    const token = memberAccessToken;
+    const member = authenticatedMember;
+
+    setNetworkText(
+        "network-status-message",
+        "Loading network..."
+    );
+
+    try {
+
+        const response = await fetch("/api/network", {
+            method: "GET",
+            cache: "no-store",
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (
+            requestId !== ultronNetworkRequest ||
+            token !== memberAccessToken
+        ) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.member_id !== member.member_id ||
+            !Array.isArray(data.levels) ||
+            !Array.isArray(data.members)
+        ) {
+            throw new Error("Network unavailable");
+        }
+
+        setNetworkText(
+            "network-direct-members",
+            data.direct_members
+        );
+
+        setNetworkText(
+            "network-total-members",
+            data.total_members
+        );
+
+        setNetworkText(
+            "network-active-members",
+            data.active_members
+        );
+
+       setNetworkText(
+    "network-blocked-members",
+    data.blocked_members
+);
+
+// TEAM BUSINESS SUMMARY
+
+setNetworkText(
+    "network-direct-business",
+    formatUltronUSDT(data.direct_business)
+);
+
+setNetworkText(
+    "network-total-business",
+    formatUltronUSDT(data.total_team_business)
+);
+
+setNetworkText(
+    "network-lifetime-business",
+    formatUltronUSDT(data.lifetime_team_business)
+);
+
+        setNetworkText(
+            "network-root-name",
+            member.full_name
+        );
+
+        setNetworkText(
+            "network-root-id",
+            member.member_id
+        );
+
+        setNetworkText(
+            "network-root-avatar",
+            member.full_name.trim().charAt(0).toUpperCase()
+        );
+
+        // Level-wise Statistics
+
+        const levelBody = document.getElementById(
+            "network-level-table-body"
+        );
+
+        levelBody.replaceChildren();
+
+        data.levels.forEach(level => {
+
+       appendNetworkRow(levelBody, [
+        `Level ${level.level}`,
+        level.total_members,
+        level.active_members,
+        level.blocked_members,
+        formatUltronUSDT(level.simulated_business)
+       ]);
+
+   });
+
+        // Direct Members
+
+        const directMembers = data.members.filter(
+            item => item.network_level === 1
+        );
+
+        const directBody = document.getElementById(
+            "network-direct-table-body"
+        );
+
+        directBody.replaceChildren();
+
+        if (!directMembers.length) {
+
+            showNetworkTableMessage(
+                "network-direct-table-body",
+                "No direct members available."
+            );
+
+        } else {
+
+            directMembers.forEach(item => {
+
+                const date = new Date(item.created_at);
+
+                const joiningDate = Number.isNaN(date.getTime())
+                    ? "—"
+                    : date.toLocaleDateString("en-GB", {
+                        timeZone: "Asia/Kolkata",
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric"
+                    });
+
+                appendNetworkRow(directBody, [
+                    item.member_id,
+                    item.full_name,
+                    joiningDate,
+                    item.status
+                ]);
+
+            });
+        }
+
+        // Direct Network Tree
+
+        const tree = document.getElementById(
+            "network-tree-members"
+        );
+
+        tree.replaceChildren();
+
+        if (!directMembers.length) {
+
+            tree.textContent =
+                "No direct members available.";
+
+        } else {
+
+            directMembers.forEach(item => {
+
+                const card = document.createElement("div");
+
+                card.className = "network-member-card";
+
+                const name = document.createElement("h3");
+                name.textContent = item.full_name;
+
+                const id = document.createElement("p");
+                id.textContent = item.member_id;
+
+                const status = document.createElement("span");
+
+                status.textContent = item.status;
+
+                status.className = item.status === "ACTIVE"
+                    ? "network-member-active"
+                    : "network-member-blocked";
+
+                card.append(name, id, status);
+
+                tree.appendChild(card);
+
+            });
+        }
+
+        setNetworkText(
+            "network-status-message",
+            "Network updated successfully."
+        );
+
+    } catch (error) {
+
+        if (
+            requestId !== ultronNetworkRequest ||
+            token !== memberAccessToken
+        ) return;
+
+        clearUltronNetwork();
+
+        setNetworkText(
+            "network-status-message",
+            "Unable to load network data."
+        );
+    }
+}
+
+clearUltronNetwork();
+
+console.log("ULTRON V17 Network System Ready");
+
+// =====================================
+// ULTRON V17 - ADMIN NETWORK MANAGEMENT
+// =====================================
+
+let adminNetworkRequest = 0;
+
+let adminNetworkData = null;
+
+function setAdminNetworkText(id, value) {
+
+    const element = document.getElementById(id);
+
+    if (element) {
+
+        element.textContent = value;
+
+    }
+}
+
+function setAdminNetworkTableMessage(
+    id,
+    columns,
+    message
+) {
+
+    const body = document.getElementById(id);
+
+    if (!body) return;
+
+    const row = document.createElement("tr");
+
+    const cell = document.createElement("td");
+
+    cell.colSpan = columns;
+
+    cell.textContent = message;
+
+    row.appendChild(cell);
+
+    body.replaceChildren(row);
+}
+
+function clearAdminNetworkData() {
+
+    adminNetworkRequest++;
+
+    adminNetworkData = null;
+
+    setAdminNetworkText("admin-network-total", "—");
+
+    setAdminNetworkText("admin-network-active", "—");
+
+    setAdminNetworkText("admin-network-direct", "—");
+
+    setAdminNetworkText("admin-network-blocked", "—");
+
+    setAdminNetworkText("admin-network-direct-business", "— USDT");
+
+    setAdminNetworkText("admin-network-total-business", "— USDT");
+
+    setAdminNetworkText("admin-network-lifetime-business", "— USDT");
+
+    setAdminNetworkText("admin-network-root-avatar", "U");
+
+    setAdminNetworkText(
+        "admin-network-root-name",
+        "Member Not Selected"
+    );
+
+    setAdminNetworkText(
+        "admin-network-root-id",
+        "No Member ID"
+    );
+
+    setAdminNetworkText(
+        "admin-network-root-sponsor",
+        "Sponsor ID: —"
+    );
+
+    setAdminNetworkText(
+        "admin-network-root-status",
+        "Status: —"
+    );
+
+    const tree = document.getElementById(
+        "admin-network-tree-members"
+    );
+
+    if (tree) {
+
+        tree.className = "tree-empty";
+
+        tree.textContent =
+            "Search a Member ID to view network.";
+
+    }
+
+    setAdminNetworkTableMessage(
+        "admin-network-level-table-body",
+        5,
+        "Search a Member ID to view statistics."
+     );
+
+    setAdminNetworkTableMessage(
+        "admin-network-table-body",
+        6,
+        "Search a Member ID to view network members."
+    );
+
+    setAdminNetworkText(
+        "admin-network-status-message",
+        ""
+    );
+
+    const memberInput = document.getElementById(
+    "admin-network-member"
+);
+
+         const levelInput = document.getElementById(
+        "admin-network-level"
+       );
+
+        if (memberInput) {
+
+        memberInput.value = "";
+
+        }
+
+if (levelInput) {
+
+    levelInput.value = "all";
+
+}
+
+    const button = document.getElementById(
+        "admin-network-search-button"
+    );
+
+    if (button) {
+
+        button.disabled = false;
+
+    }
+}
+
+async function loadAdminMemberNetwork(memberId) {
+
+    memberId = String(memberId || "")
+        .trim()
+        .toUpperCase();
+
+    if (
+        !adminAccessToken ||
+        !authenticatedAdmin ||
+        authenticatedAdmin.role !== "SUPER_ADMIN"
+    ) {
+        return;
+    }
+
+    if (!/^UL[0-9]{6}$/.test(memberId)) {
+
+        setAdminNetworkText(
+            "admin-network-status-message",
+            "Please enter a valid Member ID."
+        );
+
+        return;
+    }
+
+    const selectedLevel = document.getElementById(
+        "admin-network-level"
+    ).value;
+
+    clearAdminNetworkData();
+
+    const requestId = adminNetworkRequest;
+
+    const requestToken = adminAccessToken;
+
+    const memberInput = document.getElementById(
+        "admin-network-member"
+    );
+
+    const levelInput = document.getElementById(
+        "admin-network-level"
+    );
+
+    const button = document.getElementById(
+        "admin-network-search-button"
+    );
+
+    memberInput.value = memberId;
+
+    levelInput.value = selectedLevel;
+
+    button.disabled = true;
+
+    setAdminNetworkText(
+        "admin-network-status-message",
+        "Loading member network..."
+    );
+
+    try {
+
+        const response = await fetch(
+            `/api/admin/network/${encodeURIComponent(memberId)}`,
+            {
+                method: "GET",
+
+                cache: "no-store",
+
+                headers: {
+                    Authorization: `Bearer ${requestToken}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            requestId !== adminNetworkRequest ||
+            requestToken !== adminAccessToken
+        ) {
+            return;
+        }
+
+        if (response.status === 404) {
+
+            throw new Error("Member not found.");
+
+        }
+
+        if (
+            response.status === 401 ||
+            response.status === 403
+        ) {
+
+            throw new Error("Admin access denied.");
+
+        }
+
+        if (
+            !response.ok ||
+            !data.success ||
+            !data.member ||
+            data.member.member_id !== memberId ||
+            !data.statistics ||
+            !Array.isArray(data.levels) ||
+            !Array.isArray(data.members)
+        ) {
+
+            throw new Error(
+                "Unable to load member network."
+            );
+
+        }
+
+        adminNetworkData = data;
+
+        renderAdminMemberNetwork();
+
+        setAdminNetworkText(
+            "admin-network-status-message",
+            "Network loaded successfully."
+        );
+
+    } catch (error) {
+
+        if (
+            requestId !== adminNetworkRequest ||
+            requestToken !== adminAccessToken
+        ) {
+            return;
+        }
+
+        clearAdminNetworkData();
+
+        memberInput.value = memberId;
+
+        levelInput.value = selectedLevel;
+
+        setAdminNetworkText(
+            "admin-network-status-message",
+            error.message
+        );
+
+    } finally {
+
+        if (
+            requestId === adminNetworkRequest &&
+            requestToken === adminAccessToken
+        ) {
+
+            button.disabled = false;
+
+        }
+    }
+}
+
+function appendAdminNetworkRow(body, values) {
+
+    const row = document.createElement("tr");
+
+    values.forEach(value => {
+
+        const cell = document.createElement("td");
+
+        cell.textContent = String(value ?? "—");
+
+        row.appendChild(cell);
+
+    });
+
+    body.appendChild(row);
+}
+
+
+function renderAdminMemberNetwork() {
+
+    if (!adminNetworkData) return;
+
+    const {
+        member,
+        statistics,
+        levels,
+        members
+    } = adminNetworkData;
+
+    // NETWORK STATISTICS
+
+    setAdminNetworkText(
+        "admin-network-total",
+        statistics.total_members
+    );
+
+    setAdminNetworkText(
+        "admin-network-active",
+        statistics.active_members
+    );
+
+    setAdminNetworkText(
+        "admin-network-direct",
+        statistics.direct_members
+    );
+
+    setAdminNetworkText(
+        "admin-network-blocked",
+        statistics.blocked_members
+    );
+
+    // ADMIN TEAM BUSINESS SUMMARY
+
+setAdminNetworkText(
+    "admin-network-direct-business",
+    formatUltronUSDT(adminNetworkData.direct_business)
+);
+
+setAdminNetworkText(
+    "admin-network-total-business",
+    formatUltronUSDT(adminNetworkData.total_team_business)
+);
+
+setAdminNetworkText(
+    "admin-network-lifetime-business",
+    formatUltronUSDT(adminNetworkData.lifetime_team_business)
+);
+
+    // SELECTED MEMBER
+
+    setAdminNetworkText(
+        "admin-network-root-avatar",
+        (member.full_name || "U")
+            .charAt(0)
+            .toUpperCase()
+    );
+
+    setAdminNetworkText(
+        "admin-network-root-name",
+        member.full_name
+    );
+
+    setAdminNetworkText(
+        "admin-network-root-id",
+        member.member_id
+    );
+
+    setAdminNetworkText(
+        "admin-network-root-sponsor",
+        "Sponsor ID: " +
+        (member.referral_id || "Root Member")
+    );
+
+    setAdminNetworkText(
+        "admin-network-root-status",
+        "Status: " + member.status
+    );
+
+    // LEVEL-WISE STATISTICS
+
+    const levelBody = document.getElementById(
+        "admin-network-level-table-body"
+    );
+
+    levelBody.replaceChildren();
+
+    levels.forEach(level => {
+
+        appendAdminNetworkRow(levelBody, [
+
+            "Level " + level.level,
+
+            level.total_members,
+
+            level.active_members,
+
+            level.blocked_members,
+
+            formatUltronUSDT(level.simulated_business)
+
+        ]);
+
+    });
+
+    // NETWORK LEVEL FILTER
+
+    const selectedLevel = document.getElementById(
+        "admin-network-level"
+    ).value;
+
+    const filteredMembers = members.filter(item =>
+
+        selectedLevel === "all" ||
+
+        String(item.network_level) === selectedLevel
+
+    );
+
+    // NETWORK MEMBER DIRECTORY
+
+    const memberBody = document.getElementById(
+        "admin-network-table-body"
+    );
+
+    memberBody.replaceChildren();
+
+    if (filteredMembers.length === 0) {
+
+        setAdminNetworkTableMessage(
+
+            "admin-network-table-body",
+
+            6,
+
+            "No network members found."
+
+        );
+
+    } else {
+
+        filteredMembers.forEach(item => {
+
+            const joiningDate = new Date(
+                item.created_at
+            ).toLocaleDateString("en-GB", {
+
+                timeZone: "Asia/Kolkata"
+
+            });
+
+            appendAdminNetworkRow(memberBody, [
+
+                item.member_id,
+
+                item.full_name,
+
+                item.referral_id || "—",
+
+                "Level " + item.network_level,
+
+                joiningDate,
+
+                item.status
+
+            ]);
+
+        });
+
+    }
+
+    // NETWORK TREE - DIRECT MEMBERS
+
+    const tree = document.getElementById(
+        "admin-network-tree-members"
+    );
+
+    tree.replaceChildren();
+
+    const directMembers = members.filter(
+        item => item.network_level === 1
+    );
+
+    if (directMembers.length === 0) {
+
+        tree.className = "tree-empty";
+
+        tree.textContent =
+            "No direct members available.";
+
+        return;
+    }
+
+    tree.className = "network-tree-members";
+
+    directMembers.forEach(item => {
+
+        const card = document.createElement("div");
+
+        card.className = "network-member-card";
+
+        const name = document.createElement("h3");
+
+        name.textContent = item.full_name;
+
+        const id = document.createElement("p");
+
+        id.textContent = item.member_id;
+
+        const status = document.createElement("span");
+
+        status.className = item.status === "ACTIVE"
+
+            ? "network-status active"
+
+            : "network-status blocked";
+
+        status.textContent = item.status;
+
+        card.append(name, id, status);
+
+        tree.appendChild(card);
+
+    });
+}
+
+// ADMIN NETWORK SEARCH EVENT
+
+document.getElementById(
+    "admin-network-search-form"
+)?.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    const memberId = document.getElementById(
+        "admin-network-member"
+    ).value.trim().toUpperCase();
+
+    loadAdminMemberNetwork(memberId);
+
+});
+
+
+// ADMIN NETWORK LEVEL FILTER
+
+document.getElementById(
+    "admin-network-level"
+)?.addEventListener("change", function () {
+
+    if (
+        !adminAccessToken ||
+        !authenticatedAdmin ||
+        authenticatedAdmin.role !== "SUPER_ADMIN"
+    ) {
+        return;
+    }
+
+    if (adminNetworkData) {
+
+        renderAdminMemberNetwork();
+
+    }
+
+});
+
+
+// ADMIN NETWORK RESET EVENT
+
+document.getElementById(
+    "admin-network-search-form"
+)?.addEventListener("reset", function (event) {
+
+    if (!event.isTrusted) return;
+
+    event.preventDefault();
+
+    clearAdminNetworkData();
+
+});
+
+console.log("ULTRON V17 Admin Network Ready");
