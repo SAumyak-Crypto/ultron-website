@@ -7,8 +7,24 @@ const path = require("path");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 const rateLimit = require("express-rate-limit");
-
 const authRoutes = require("./routes/authRoutes");
+
+const {
+    changePassword
+} = require("./controllers/changePasswordController");
+
+const {
+    requireMember
+} = require("./middleware/authMiddleware");
+
+const {
+    resetPassword
+} = require("./controllers/resetPasswordController");
+
+const {
+    verifyEmailHook,
+    sendEmailHook
+} = require("./controllers/sendEmailHookController");
 const walletRoutes = require("./routes/walletRoutes");
 const depositRoutes = require("./routes/depositRoutes");
 const adminDepositRoutes = require("./routes/adminDepositRoutes");
@@ -61,7 +77,21 @@ app.use(
 );
 
 // Request parsers
-app.use(express.json({ limit: "100kb" }));
+app.use(express.json({
+    limit: "100kb",
+
+    verify: (req, res, buf) => {
+
+        if (
+            req.method === "POST" &&
+            req.path === "/api/auth/send-email-hook"
+        ) {
+            req.rawBody = Buffer.from(buf);
+        }
+
+    }
+}));
+
 app.use(cookieParser());
 
 // API rate limiting
@@ -74,6 +104,41 @@ const apiLimiter = rateLimit({
 
 // API Routes
 app.use("/api", apiLimiter);
+
+const changePasswordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false
+});
+
+app.post(
+    "/api/auth/change-password",
+    changePasswordLimiter,
+    requireMember,
+    changePassword
+);
+
+const resetPasswordLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false
+});
+
+app.post(
+    "/api/auth/reset-password",
+    resetPasswordLimiter,
+    resetPassword
+);
+
+// SUPABASE SECURE EMAIL HOOK
+
+app.post(
+    "/api/auth/send-email-hook",
+    verifyEmailHook,
+    sendEmailHook
+);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/wallet", walletRoutes);

@@ -563,15 +563,156 @@ alert(
 
 
 
-// FORGOT PASSWORD PREVIEW
+// FORGOT PASSWORD SYSTEM
+
+const recoveryModal =
+    document.getElementById("forgot-password-modal");
+
+const recoveryForm =
+    document.getElementById("forgot-password-form");
+
+const recoveryMessage =
+    document.getElementById("recovery-message");
+
+const recoverySubmit =
+    document.getElementById("send-reset-link");
+
+let recoveryRequestId = 0;
 
 document.getElementById("forgot-password")
     .addEventListener("click", () => {
-        alert(
-            "Password recovery will be available " +
-            "after backend integration."
-        );
+
+        recoveryRequestId++;
+
+        recoveryForm.reset();
+
+        recoveryMessage.hidden = true;
+        recoveryMessage.textContent = "";
+
+        recoverySubmit.disabled = false;
+        recoverySubmit.textContent = "SEND RESET LINK";
+
+        document.getElementById(
+            "recovery-member-id"
+        ).value = document.getElementById(
+            "login-member-id"
+        ).value.trim().toUpperCase();
+
+        loginModal.close();
+        recoveryModal.showModal();
+
     });
+
+document.getElementById("close-forgot-password")
+    .addEventListener("click", () => {
+
+        recoveryModal.close();
+
+    });
+
+document.getElementById("back-to-login")
+    .addEventListener("click", () => {
+
+        recoveryModal.close();
+        loginModal.showModal();
+
+    });
+
+recoveryModal.addEventListener("close", () => {
+
+    recoveryRequestId++;
+
+    recoveryForm.reset();
+
+    recoveryMessage.hidden = true;
+    recoveryMessage.textContent = "";
+
+    recoverySubmit.disabled = false;
+    recoverySubmit.textContent = "SEND RESET LINK";
+
+});
+
+recoveryForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (recoverySubmit.disabled) return;
+
+    const memberId = document.getElementById(
+        "recovery-member-id"
+    ).value.trim().toUpperCase();
+
+    const email = document.getElementById(
+        "recovery-email"
+    ).value.trim().toLowerCase();
+
+    recoveryMessage.hidden = false;
+
+    if (!/^UL[0-9]{6}$/.test(memberId)) {
+
+        recoveryMessage.textContent =
+            "Please enter a valid Member ID.";
+
+        return;
+
+    }
+
+    const requestId = ++recoveryRequestId;
+
+    recoverySubmit.disabled = true;
+    recoverySubmit.textContent = "PLEASE WAIT...";
+
+    recoveryMessage.textContent = "";
+
+    try {
+
+        const response = await fetch(
+            "/api/auth/forgot-password",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    member_id: memberId,
+                    email: email
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            requestId !== recoveryRequestId ||
+            !recoveryModal.open
+        ) return;
+
+        recoveryMessage.textContent =
+            data.message ||
+            "Unable to process your request.";
+
+    } catch (error) {
+
+        if (
+            requestId !== recoveryRequestId ||
+            !recoveryModal.open
+        ) return;
+
+        recoveryMessage.textContent =
+            "Unable to connect to the server.";
+
+    } finally {
+
+        if (requestId === recoveryRequestId) {
+
+            recoverySubmit.disabled = false;
+            recoverySubmit.textContent = "SEND RESET LINK";
+
+        }
+
+    }
+
+});
 
 console.log("ULTRON V2 Authentication Preview Ready");
 
@@ -929,6 +1070,8 @@ clearUltronIncomeCap();
 
 clearIncomeAnalytics();
 
+clearRecoveryVerification();
+
         clearTimeout(memberSessionTimer);
     memberSessionTimer = null;
 
@@ -1036,6 +1179,10 @@ function openDashboardPage(page) {
     // SHOW SELECTED PAGE
 
     targetPage.hidden = false;
+
+    if (targetPage.contains(recoveryStatusElement)) {
+    loadRecoveryStatus();
+ }
 
     // UPDATE ACTIVE MENU
 
@@ -9532,3 +9679,335 @@ async function loadUltronIncomeCap() {
 
     }
 }
+
+// RECOVERY EMAIL VERIFICATION
+
+const recoveryStatusElement =
+    document.getElementById("recovery-email-status");
+
+const recoveryPanel =
+    document.getElementById("recovery-verification-panel");
+
+const recoveryOTPInput =
+    document.getElementById("recovery-otp");
+
+const recoveryOTPMessage =
+    document.getElementById("recovery-otp-message");
+
+const sendRecoveryButton =
+    document.getElementById("send-recovery-otp");
+
+const verifyRecoveryButton =
+    document.getElementById("verify-recovery-otp");
+
+let recoveryStatusRequest = 0;
+
+function clearRecoveryVerification() {
+
+    recoveryStatusRequest++;
+
+    recoveryStatusElement.textContent = "Checking...";
+    recoveryPanel.hidden = true;
+
+    recoveryOTPInput.value = "";
+    recoveryOTPMessage.textContent = "";
+    recoveryOTPMessage.hidden = true;
+
+    sendRecoveryButton.disabled = false;
+    verifyRecoveryButton.disabled = false;
+
+}
+
+async function loadRecoveryStatus() {
+
+    clearRecoveryVerification();
+
+    if (!memberAccessToken) return;
+
+    const token = memberAccessToken;
+    const requestId = recoveryStatusRequest;
+
+    try {
+
+        const response = await fetch(
+            "/api/auth/recovery/status",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== recoveryStatusRequest
+        ) return;
+
+        if (!response.ok || !data.success) {
+            throw new Error("Status unavailable");
+        }
+
+        recoveryStatusElement.textContent =
+            data.verified === true
+                ? "Verified"
+                : "Not Verified";
+
+        recoveryPanel.hidden =
+            data.verified === true;
+
+    } catch {
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== recoveryStatusRequest
+        ) return;
+
+        recoveryStatusElement.textContent =
+            "Unavailable";
+
+    }
+
+}
+
+async function submitRecoveryAction(action, body) {
+
+    if (
+        !memberAccessToken ||
+        sendRecoveryButton.disabled ||
+        verifyRecoveryButton.disabled
+    ) return;
+
+    const token = memberAccessToken;
+    const requestId = recoveryStatusRequest;
+
+    sendRecoveryButton.disabled = true;
+    verifyRecoveryButton.disabled = true;
+
+    recoveryOTPMessage.hidden = false;
+    recoveryOTPMessage.textContent = "Please wait...";
+
+    try {
+
+        const response = await fetch(
+            `/api/auth/recovery/${action}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(body)
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== recoveryStatusRequest
+        ) return;
+
+        recoveryOTPMessage.textContent =
+            data.message || "Request failed.";
+
+        if (
+            response.ok &&
+            data.success &&
+            data.verified === true
+        ) {
+
+            recoveryOTPInput.value = "";
+
+            await loadRecoveryStatus();
+
+        }
+
+    } catch {
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== recoveryStatusRequest
+        ) return;
+
+        recoveryOTPMessage.textContent =
+            "Unable to connect to the server.";
+
+    } finally {
+
+        if (
+            token === memberAccessToken &&
+            requestId === recoveryStatusRequest
+        ) {
+
+            sendRecoveryButton.disabled = false;
+            verifyRecoveryButton.disabled = false;
+
+        }
+
+    }
+
+}
+
+sendRecoveryButton.addEventListener("click", () => {
+
+    submitRecoveryAction("send-otp", {});
+
+});
+
+verifyRecoveryButton.addEventListener("click", () => {
+
+    const code = recoveryOTPInput.value.trim();
+
+    if (!/^[0-9]{6}$/.test(code)) {
+
+        recoveryOTPMessage.hidden = false;
+
+        recoveryOTPMessage.textContent =
+            "Enter a valid 6-digit verification code.";
+
+        return;
+
+    }
+
+    submitRecoveryAction("verify-otp", { code });
+
+});
+
+// ========================================
+// ULTRON CHANGE PASSWORD
+// ========================================
+
+const changePasswordForm =
+    document.getElementById("change-password-form");
+
+const changePasswordButton =
+    document.getElementById("change-password-button");
+
+const changePasswordMessage =
+    document.getElementById("change-password-message");
+
+let changePasswordSubmitting = false;
+
+changePasswordButton.disabled = false;
+
+changePasswordForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (changePasswordSubmitting || !memberAccessToken) {
+        return;
+    }
+
+    const token = memberAccessToken;
+
+    const currentPassword =
+        document.getElementById("current-password").value;
+
+    const newPassword =
+        document.getElementById("new-password").value;
+
+    const confirmPassword =
+        document.getElementById("confirm-new-password").value;
+
+    if (
+        newPassword.length < 8 ||
+        new TextEncoder().encode(newPassword).length > 72
+    ) {
+        changePasswordMessage.textContent =
+            "Password must be at least 8 characters and no more than 72 bytes.";
+
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+
+        changePasswordMessage.textContent =
+            "New passwords do not match.";
+
+        return;
+    }
+
+    if (currentPassword === newPassword) {
+
+        changePasswordMessage.textContent =
+            "New password must be different.";
+
+        return;
+    }
+
+    changePasswordSubmitting = true;
+
+    changePasswordButton.disabled = true;
+
+    changePasswordButton.textContent = "PLEASE WAIT...";
+
+    changePasswordMessage.textContent =
+        "Updating password...";
+
+    try {
+
+        const response = await fetch(
+            "/api/auth/change-password",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+
+                cache: "no-store",
+
+                body: JSON.stringify({
+                    current_password: currentPassword,
+                    new_password: newPassword,
+                    confirm_password: confirmPassword
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (memberAccessToken !== token) {
+            return;
+        }
+
+        changePasswordMessage.textContent =
+            result.message || "Password update failed.";
+
+        if (response.ok && result.success) {
+
+            changePasswordForm.reset();
+
+            alert(result.message);
+
+            closeMemberDashboard();
+
+            window.location.replace("/");
+
+        }
+
+    } catch {
+
+        if (memberAccessToken === token) {
+
+            changePasswordMessage.textContent =
+                "Unable to confirm password update.";
+
+        }
+
+    } finally {
+
+        changePasswordSubmitting = false;
+
+        changePasswordButton.disabled = false;
+
+        changePasswordButton.textContent =
+            "UPDATE PASSWORD";
+
+    }
+
+});

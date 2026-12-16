@@ -622,6 +622,91 @@ async function recordAdminActivity(adminUserId, action, details = {}) {
 
 }
 
+// PASSWORD RESET REQUEST
+
+const passwordResetSchema = z.object({
+
+    member_id: z.string()
+        .trim()
+        .toUpperCase()
+        .regex(/^UL[0-9]{6}$/),
+
+    email: z.string()
+        .trim()
+        .email()
+        .max(254)
+        .toLowerCase()
+
+}).strict();
+
+async function requestPasswordReset(req, res) {
+
+    const parsed = passwordResetSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid Member ID or Email"
+        });
+    }
+
+    const response = {
+        success: true,
+        message: "If your account is eligible, a password reset link will be sent to your registered email."
+    };
+
+    try {
+
+        const { member_id, email } = parsed.data;
+
+        const member = await findMemberById(member_id);
+
+        if (
+            member &&
+            member.status === "ACTIVE" &&
+            member.email.toLowerCase() === email
+        ) {
+
+            const { data, error } =
+                await supabaseAdmin.auth.admin.getUserById(
+                    member.id
+                );
+
+            if (
+                !error &&
+                data.user &&
+                data.user.email?.toLowerCase() === email &&
+                data.user.app_metadata?.recovery_email_verified === true &&
+                data.user.app_metadata?.recovery_verified_address === email
+            ) {
+
+                const authClient = createAuthClient();
+
+                const { error: resetError } =
+                    await authClient.auth.resetPasswordForEmail(
+                        email,
+                        {
+                            redirectTo:
+                                "https://ultrons.in/reset-password.html"
+                        }
+                    );
+
+                if (resetError) {
+                    console.error("Password reset delivery failed");
+                }
+
+            }
+
+        }
+
+    } catch (error) {
+        console.error("Password reset request failed");
+    }
+
+    return res.status(200).json(response);
+
+}
+
 module.exports = {
     getMemberProfile,
     registrationSchema,
@@ -637,4 +722,5 @@ module.exports = {
     validateRegistration,
     checkRegistration,
     checkDuplicateMember,
+    requestPasswordReset,
 };

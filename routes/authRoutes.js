@@ -8,7 +8,9 @@ const {
     recordAdminActivity,
     logoutMember,
     registerMember,
-    checkRegistration
+    checkRegistration,
+    requestPasswordReset
+
 } = require("../controllers/authController");
 
 const { supabaseAdmin } = require("../config/supabase");
@@ -18,6 +20,11 @@ const {
     requireAdmin,
     requireSuperAdmin
 } = require("../middleware/authMiddleware");
+
+const {
+    sendRecoveryOTP,
+    verifyRecoveryOTP
+} = require("../controllers/recoveryController");
 
 const router = express.Router();
 
@@ -44,7 +51,85 @@ const registrationLimiter = rateLimit({
     }
 });
 
+const passwordResetLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 3,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many password reset requests. Try again after 15 minutes."
+    }
+});
+
+const recoverySendLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 3,
+    keyGenerator: req => req.member.id,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many verification requests. Try again later."
+    }
+});
+
+const recoveryVerifyLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    keyGenerator: req => req.member.id,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many verification attempts. Try again later."
+    }
+});
+
+router.post(
+    "/recovery/send-otp",
+    requireMember,
+    recoverySendLimiter,
+    sendRecoveryOTP
+);
+
+router.post(
+    "/recovery/verify-otp",
+    requireMember,
+    recoveryVerifyLimiter,
+    verifyRecoveryOTP
+);
+
+router.get(
+    "/recovery/status",
+    requireMember,
+    (req, res) => {
+
+        res.set("Cache-Control", "no-store");
+
+        const email =
+            req.member.email.trim().toLowerCase();
+
+        const verified =
+            req.user.email?.toLowerCase() === email &&
+            req.user.app_metadata?.recovery_email_verified === true &&
+            req.user.app_metadata?.recovery_verified_address === email;
+
+        return res.status(200).json({
+            success: true,
+            verified: verified
+        });
+
+    }
+);
+
 router.post("/login", loginLimiter, loginMember);
+
+router.post(
+    "/forgot-password",
+    passwordResetLimiter,
+    requestPasswordReset
+);
 
 router.post(
     "/register/validate",

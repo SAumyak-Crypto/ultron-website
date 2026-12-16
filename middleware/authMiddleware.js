@@ -56,6 +56,37 @@ async function requireMember(req, res, next) {
             });
         }
 
+        // ACTIVE SESSION CHECK
+
+const {
+    data: sessionActive,
+    error: activeSessionError
+} = await supabaseAdmin.rpc(
+    "is_auth_session_active",
+    {
+        p_user_id: data.user.id,
+        p_session_id: sessionId
+    }
+);
+
+if (activeSessionError) {
+
+    return res.status(503).json({
+        success: false,
+        message: "Session verification unavailable"
+    });
+
+}
+
+if (sessionActive !== true) {
+
+    return res.status(401).json({
+        success: false,
+        message: "Session expired. Please login again."
+    });
+
+}
+
         // SESSION REVOCATION CHECK
         const { data: revokedSession, error: sessionError } =
             await supabaseAdmin

@@ -370,6 +370,67 @@
 </dialog>
 
 
+<!-- FORGOT PASSWORD MODAL -->
+
+<dialog id="forgot-password-modal" class="auth-modal">
+
+    <button type="button"
+            id="close-forgot-password"
+            class="close-modal"
+            aria-label="Close">&times;</button>
+
+    <div class="auth-header">
+        <h2>ULTRON</h2>
+        <h3>Forgot Password?</h3>
+        <p>Recover access to your account</p>
+    </div>
+
+    <form id="forgot-password-form">
+
+        <label for="recovery-member-id">
+            Member ID
+        </label>
+
+        <input type="text"
+               id="recovery-member-id"
+               placeholder="Enter Member ID"
+               maxlength="8"
+               required>
+
+        <label for="recovery-email">
+            Registered Email
+        </label>
+
+        <input type="email"
+               id="recovery-email"
+               placeholder="Enter registered email"
+               maxlength="254"
+               required>
+
+        <p id="recovery-message"
+           role="status"
+           aria-live="polite"
+           hidden></p>
+
+        <button type="submit"
+                class="auth-submit"
+                id="send-reset-link">
+            SEND RESET LINK
+        </button>
+
+        <p class="auth-switch">
+            Remember your password?
+
+            <button type="button"
+                    id="back-to-login">
+                Back to Login
+            </button>
+        </p>
+
+    </form>
+
+</dialog>
+
 <!-- ULTRON V3 MEMBER DASHBOARD -->
 
 <section id="member-dashboard" class="member-dashboard" hidden>
@@ -2724,51 +2785,62 @@
         <h2>Change Password</h2>
 
         <form class="portal-form"
-              id="change-password-form">
+      id="change-password-form">
 
-            <label for="current-password">
-                Current Password
-            </label>
+    <label for="current-password">
+        Current Password
+    </label>
 
-            <input type="password"
-                   id="current-password"
-                   placeholder="Enter Current Password"
-                   disabled>
+    <input type="password"
+           id="current-password"
+           placeholder="Enter Current Password"
+           autocomplete="current-password"
+           required>
 
-            <label for="new-password">
-                New Password
-            </label>
+    <label for="new-password">
+        New Password
+    </label>
 
-            <input type="password"
-                   id="new-password"
-                   placeholder="Enter New Password"
-                   disabled>
+    <input type="password"
+           id="new-password"
+           placeholder="Enter New Password"
+           autocomplete="new-password"
+           minlength="8"
+           maxlength="72"
+           required>
 
-            <label for="confirm-new-password">
-                Confirm New Password
-            </label>
+    <label for="confirm-new-password">
+        Confirm New Password
+    </label>
 
-            <input type="password"
-                   id="confirm-new-password"
-                   placeholder="Confirm New Password"
-                   disabled>
+    <input type="password"
+           id="confirm-new-password"
+           placeholder="Confirm New Password"
+           autocomplete="new-password"
+           minlength="8"
+           maxlength="72"
+           required>
 
-            <button type="button"
-                    class="portal-submit"
-                    disabled>
+    <button type="submit"
+            class="portal-submit"
+            id="change-password-button"
+            disabled>
 
-                Password Update Preview
+        UPDATE PASSWORD
 
-            </button>
+    </button>
 
-            <p class="portal-notice">
+    <p class="portal-notice"
+       id="change-password-message"
+       role="status"
+       aria-live="polite">
 
-                VIRTUAL MODE - Real password updates
-                are not enabled.
+        After changing your password,
+        please login again.
 
-            </p>
+    </p>
 
-        </form>
+</form>
 
     </div>
 
@@ -2778,12 +2850,53 @@
 
         <h2>Account Security</h2>
 
+        <div id="recovery-verification-panel"
+     class="portal-form" hidden>
+
+    <p class="portal-notice">
+        Verify your registered email to enable
+        password recovery.
+    </p>
+
+    <button type="button"
+            class="portal-submit"
+            id="send-recovery-otp">
+        SEND VERIFICATION CODE
+    </button>
+
+    <label for="recovery-otp">
+        Verification Code
+    </label>
+
+    <input type="text"
+           id="recovery-otp"
+           placeholder="Enter 6-digit code"
+           inputmode="numeric"
+           autocomplete="one-time-code"
+           maxlength="6">
+
+    <button type="button"
+            class="portal-submit"
+            id="verify-recovery-otp">
+        VERIFY EMAIL
+    </button>
+
+    <p id="recovery-otp-message"
+       role="status"
+       aria-live="polite"
+       hidden></p>
+
+</div>
+
         <div class="transfer-summary">
 
             <div class="summary-row">
 
                 <span>Email Verification</span>
-                <strong>Not configured</strong>
+
+                <strong id="recovery-email-status">
+                Checking...
+                </strong>
 
             </div>
 
