@@ -67,19 +67,29 @@ router.post(
     loginLimiter,
     (req, res, next) => {
 
-        if (
-            process.env.NODE_ENV === "production" ||
-            process.env.ENABLE_TEST_ADMIN !== "true" ||
-            req.socket.remoteAddress !== "127.0.0.1"
-        ) {
-            return res.status(403).json({
-                success: false,
-                message: "Admin access disabled"
-            });
-        }
+       const isProduction =
+    process.env.NODE_ENV === "production";
 
-        return loginAdmin(req, res, next);
-    }
+const isLocalRequest =
+    ["127.0.0.1", "::1", "::ffff:127.0.0.1"]
+        .includes(req.ip);
+
+const adminAccessEnabled = isProduction
+    ? process.env.ENABLE_PRODUCTION_ADMIN === "true" &&
+      isLocalRequest
+    : process.env.ENABLE_TEST_ADMIN === "true" &&
+      isLocalRequest;
+
+if (!adminAccessEnabled) {
+    return res.status(403).json({
+        success: false,
+        message: "Admin access disabled"
+    });
+}
+
+        next();
+    },
+    loginAdmin
 );
 
 router.get("/admin/me", requireAdmin, (req, res) => {
@@ -454,88 +464,14 @@ function validateTestAccountStatus(req, res, next) {
 
 }
 
-// LOCAL TEST ACCOUNT MANAGEMENT GUARD
-
-function requireLocalTestAccountManagement(req, res, next) {
-
-    if (
-        process.env.NODE_ENV === "production" ||
-        process.env.ENABLE_TEST_ADMIN !== "true" ||
-        req.socket.remoteAddress !== "127.0.0.1"
-    ) {
-
-        return res.status(403).json({
-
-            success: false,
-
-            message: "Test account management disabled"
-
-        });
-
-    }
-
-    next();
-
-}
-
-// STANDALONE TEST ACCOUNT LOOKUP
-
-async function findStandaloneTestAccount(memberId) {
-
-    const { data, error } = await supabaseAdmin
-        .from("profile")
-        .select("id, member_id, full_name, status")
-        .eq("member_id", memberId)
-        .is("referral_id", null)
-        .maybeSingle();
-
-    if (error) {
-
-        throw new Error("Test account lookup failed");
-
-    }
-
-    return data;
-
-}
-
-// TEST ACCOUNT ALLOWLIST
-
-function requireAllowedTestAccount(req, res, next) {
-
-    const allowedMembers = (
-        process.env.TEST_MEMBER_IDS || ""
-    )
-        .split(",")
-        .map(id => id.trim().toUpperCase())
-        .filter(id => /^UL[0-9]{6}$/.test(id));
-
-    if (!allowedMembers.includes(req.targetMemberId)) {
-
-        return res.status(403).json({
-
-            success: false,
-
-            message: "Account management not permitted"
-
-        });
-
-    }
-
-    next();
-
-}
-
-// LOCAL TEST ACCOUNT STATUS UPDATE API
+// MEMBER STATUS UPDATE API
 
 router.patch(
     "/admin/members/:memberId/status",
 
-    requireLocalTestAccountManagement,
     requireAdmin,
     requireSuperAdmin,
     validateTestAccountStatus,
-    requireAllowedTestAccount,
 
     async (req, res) => {
 
@@ -543,21 +479,8 @@ router.patch(
 
         try {
 
-            const member = await findStandaloneTestAccount(
-                req.targetMemberId
-            );
-
-            if (!member) {
-
-                return res.status(404).json({
-                    success: false,
-                    message: "Test account not found"
-                });
-
-            }
-
             const { data, error } = await supabaseAdmin.rpc(
-                "update_test_account_status",
+                "update_member_status",
                 {
                     p_admin_id: req.admin.id,
                     p_member_id: req.targetMemberId,
@@ -567,8 +490,21 @@ router.patch(
 
             if (error || !data?.success) {
 
-                throw new Error("Account status update failed");
+                if (error?.message === "Member not found") {
+                    return res.status(404).json({
+                        success: false,
+                        message: "Member not found"
+                    });
+                }
 
+                if (error?.message === "Permission denied") {
+                    return res.status(403).json({
+                        success: false,
+                        message: "Permission denied"
+                    });
+                }
+
+                throw new Error("Account status update failed");
             }
 
             return res.status(200).json({
@@ -577,15 +513,22 @@ router.patch(
 
                 changed: data.changed,
 
+                member_id: data.member_id,
+
                 status: data.status,
 
                 message: data.changed
-                    ? "Test account status updated"
+                    ? "Member status updated successfully"
                     : "Account status unchanged"
 
             });
 
         } catch (error) {
+
+            console.error(
+                "ULTRON Member Status Error:",
+                error.message
+            );
 
             return res.status(503).json({
 

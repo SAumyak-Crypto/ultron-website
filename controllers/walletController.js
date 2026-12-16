@@ -239,7 +239,314 @@ async function getWalletTransactions(req, res) {
     }
 }
 
+// ==========================================
+// ULTRON - INCOME WALLET TRANSFER
+// SIMULATION ONLY - NO REAL FUNDS
+// ==========================================
+
+async function transferWalletIncome(req, res) {
+
+    try {
+
+        const userId = req.member.id;
+
+        const {
+            source_wallet,
+            amount,
+            idempotency_key
+        } = req.body || {};
+
+        const allowedWallets = [
+            "IGNITE",
+            "INFINITY",
+            "PULSE",
+            "SYNERGY",
+            "PRESTIGE"
+        ];
+
+        // Validate source wallet
+
+        if (!allowedWallets.includes(source_wallet)) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid source wallet"
+            });
+
+        }
+
+        // Validate transfer amount
+
+        if (
+            typeof amount !== "string" ||
+            !/^\d{1,16}(\.\d{1,8})?$/.test(amount)
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid transfer amount"
+            });
+
+        }
+
+        const amountUnits = toUnits(amount);
+
+        if (amountUnits < 500000000n) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Minimum transfer is 5 USDT"
+            });
+
+        }
+
+        // Validate idempotency key
+
+        if (
+            typeof idempotency_key !== "string" ||
+            !/^[a-zA-Z0-9:_-]{16,80}$/.test(
+                idempotency_key
+            )
+        ) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid request key"
+            });
+
+        }
+
+        // Execute secure database transfer
+
+        const { data, error } = await supabaseAdmin.rpc(
+            "transfer_simulated_income",
+            {
+                p_user_id: userId,
+                p_source_wallet: source_wallet,
+                p_amount: fromUnits(amountUnits),
+                p_idempotency_key:
+                    `${userId}:${idempotency_key}`
+            }
+        );
+
+        // Handle database errors
+
+        if (error) {
+
+            const knownErrors = {
+                "Insufficient balance": 400,
+                "Invalid source wallet": 400,
+                "Invalid transfer amount": 400,
+                "Invalid request key": 400,
+                "Member is not active": 403,
+                "Request key conflict": 409
+            };
+
+            if (
+                Object.prototype.hasOwnProperty.call(
+                    knownErrors,
+                    error.message
+                )
+            ) {
+
+                return res
+                    .status(knownErrors[error.message])
+                    .json({
+                        success: false,
+                        message: error.message
+                    });
+
+            }
+
+            throw error;
+
+        }
+
+        // Verify simulation response
+
+        if (
+            !data ||
+            data.success !== true ||
+            data.is_simulation !== true
+        ) {
+
+            throw new Error(
+                "Invalid transfer response"
+            );
+
+        }
+
+        return res.json({
+            ...data,
+            success: true,
+            is_simulation: true,
+            currency: "USDT",
+            notice: "Simulation only - No real funds"
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Wallet transfer failed",
+            error.code || "TRANSFER_ERROR"
+        );
+
+        return res.status(503).json({
+            success: false,
+            message: "Wallet transfer service unavailable"
+        });
+
+    }
+
+}
+
+// ==========================================
+// ULTRON - MEMBER INCOME CAPPING
+// SIMULATION ONLY - NO REAL FUNDS
+// ==========================================
+
+async function getIncomeCap(req, res) {
+
+    try {
+
+        const userId = req.member.id;
+
+        const { data, error } = await supabaseAdmin
+            .rpc("get_simulated_income_cap", {
+                p_user_id: userId
+            })
+            .single();
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data) {
+            throw new Error("Income cap data unavailable");
+        }
+
+        return res.json({
+
+            success: true,
+
+            member_id: req.member.member_id,
+
+            currency: "USDT",
+
+            is_simulation: true,
+
+            cap_rate: 250,
+
+            total_deposit: data.total_deposit,
+
+            maximum_income: data.maximum_income,
+
+            lifetime_income: data.lifetime_income,
+
+            remaining_income: data.remaining_income
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Income cap retrieval failed",
+            error.code || "INCOME_CAP_ERROR"
+        );
+
+        return res.status(503).json({
+
+            success: false,
+
+            message: "Income cap service unavailable"
+
+        });
+
+    }
+
+}
+
+// ==========================================
+// MEMBER INCOME ANALYTICS
+// SIMULATION ONLY - NO REAL FUNDS
+// ==========================================
+
+async function getIncomeAnalytics(req, res) {
+
+    try {
+
+        const period = req.query.period || "7";
+
+        if (!["7", "30", "365"].includes(period)) {
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid analytics period"
+            });
+
+        }
+
+        const { data, error } = await supabaseAdmin.rpc(
+            "get_simulated_income_analytics",
+            {
+                p_user_id: req.member.id,
+                p_period: Number(period)
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        const expectedPoints =
+            period === "365" ? 12 : Number(period);
+
+        if (
+            !data ||
+            data.success !== true ||
+            data.is_simulation !== true ||
+            data.currency !== "USDT" ||
+            data.period !== Number(period) ||
+            !Array.isArray(data.points) ||
+            data.points.length !== expectedPoints
+        ) {
+
+            throw new Error(
+                "Invalid income analytics response"
+            );
+
+        }
+
+        return res.json({
+            ...data,
+            member_id: req.member.member_id,
+            notice: "Simulation only - No real funds"
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Income analytics retrieval failed",
+            error.code || "ANALYTICS_ERROR"
+        );
+
+        return res.status(503).json({
+            success: false,
+            message: "Income analytics unavailable"
+        });
+
+    }
+
+}
+
+// ==========================================
+// CONTROLLER EXPORTS
+// ==========================================
+
 module.exports = {
     getWalletBalances,
-    getWalletTransactions
+    getWalletTransactions,
+    transferWalletIncome,
+    getIncomeCap,
+    getIncomeAnalytics
 };

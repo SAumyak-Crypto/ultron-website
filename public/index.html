@@ -51,10 +51,10 @@
                     </button>
                 </div>
 
-                <div class="demo-label">DEMO PLATFORM</div>
+                <div class="demo-label">POWER BEYOND LIMITS</div>
             </div>
 
-            
+
 <div class="hero-visual infinity-visual">
 
     <div class="aurora aurora-blue"></div>
@@ -92,8 +92,8 @@
     <div class="floating-card float-three">
         <span class="status-dot"></span>
         <div>
-            <strong>DEMO MODE</strong>
-            <small>Platform Preview</small>
+            <strong>VIRTUAL MODE</strong>
+            <small>Virtual Platform</small>
         </div>
     </div>
 
@@ -140,7 +140,7 @@
         <p>&copy; 2026 ULTRON. All Rights Reserved.</p>
     </footer>
 
-    
+
 <!-- AUTHENTICATION INTERFACE -->
 
 <dialog id="register-modal" class="auth-modal">
@@ -211,7 +211,7 @@
             placeholder="Confirm Password" required>
 
         <button type="submit" class="auth-submit">
-    Create Test Account
+    Create Account
 </button>
 
         <p class="auth-switch">
@@ -222,7 +222,7 @@
         </p>
 
         <p class="demo-label">
-            DEMO ONLY — USE SAMPLE DETAILS
+            Use test credentials only
         </p>
 
     </form>
@@ -233,16 +233,19 @@
 <dialog id="registration-success-modal"
         class="auth-modal">
 
-    <div class="auth-header">
+          <div class="auth-header">
 
-        <h2>ULTRON</h2>
+          <h2>ULTRON</h2>
 
-        <h3>Registration Successful!</h3>
+          <h3>WELCOME TO ULTRON</h3>
 
-        <p>Welcome to ULTRON</p>
+          <p style="color: #22c55e; font-weight: 600;">
+           ✓ Registration Successful!
+          </p>
 
-    </div>
+         <p>Your account has been created successfully.</p>
 
+         </div>
     <div class="portal-form">
 
         <label for="success-full-name">
@@ -324,7 +327,7 @@
     <div class="auth-header">
         <h2>ULTRON</h2>
         <h3>Welcome Back</h3>
-        <p>Member Login Preview</p>
+        <p>Member Login</p>
     </div>
 
     <form id="login-form">
@@ -349,7 +352,7 @@
         </button>
 
         <button type="submit" class="auth-submit">
-            Preview Login
+            LOGIN
         </button>
 
         <p class="auth-switch">
@@ -360,7 +363,7 @@
         </p>
 
         <p class="demo-label">
-            DEMO ONLY — USE SAMPLE DETAILS
+            Use test credentials only
         </p>
 
     </form>
@@ -429,7 +432,7 @@
 
     <div class="dashboard-main">
 
-        
+
 <!-- ULTRON V6 - PREMIUM DASHBOARD HEADER -->
 
 <header class="dashboard-topbar">
@@ -507,10 +510,10 @@
 
 
         <div class="dashboard-demo">
-            DEMO MODE
+            VIRTUAL MODE
         </div>
 
-        
+
 <!-- ULTRON V6 - NOTIFICATION CENTER -->
 
 <div class="notification-container">
@@ -585,7 +588,7 @@
         </div>
 
         <div class="notification-footer">
-            DEMO NOTIFICATIONS
+            Sample Notifications
         </div>
 
     </div>
@@ -630,9 +633,67 @@
 
             </div>
 
+<!-- ULTRON INCOME CAPPING -->
+
+<section class="ultron-cap-card" id="ultron-cap-card">
+
+    <div class="ultron-cap-header">
+        <div>
+            <h2>Income Capping</h2>
+            <p>Lifetime Income Limit</p>
+        </div>
+
+        <span class="ultron-cap-badge">250%</span>
+    </div>
+
+    <div class="ultron-cap-grid">
+
+        <div class="ultron-cap-item">
+            <p>Total Approved Deposit</p>
+            <h3 id="cap-total-deposit">—</h3>
+        </div>
+
+        <div class="ultron-cap-item">
+            <p>Maximum Income</p>
+            <h3 id="cap-maximum-income">—</h3>
+        </div>
+
+        <div class="ultron-cap-item">
+            <p>Lifetime Income Earned</p>
+            <h3 id="cap-lifetime-income">—</h3>
+        </div>
+
+        <div class="ultron-cap-item">
+            <p>Remaining Income Limit</p>
+            <h3 id="cap-remaining-income">—</h3>
+        </div>
+
+    </div>
+
+    <div class="ultron-cap-progress-header">
+        <span>Capping Progress</span>
+        <strong id="cap-progress-percent">—</strong>
+    </div>
+
+    <progress
+        class="ultron-cap-progress"
+        id="cap-progress-bar"
+        value="0"
+        max="100"
+        aria-label="Income capping progress">
+    </progress>
+
+    <p id="cap-status" role="status">
+        Loading income capping...
+    </p>
+
+    <small>Simulation only — No real funds</small>
+
+</section>
+
             <!-- WITHDRAWAL WALLET -->
 
-            
+
 <!-- ULTRON V6 - PREMIUM RANK BANNER -->
 
 <div id="dashboard-rank-banner"
@@ -684,7 +745,7 @@
 
             <div class="income-grid">
 
-               
+
 <!-- ULTRON V6 - QUICK ACTION BUTTONS -->
 
 <div class="quick-action-section">
@@ -815,7 +876,7 @@
 
             <!-- NETWORK OVERVIEW -->
 
-            
+
 <!-- ULTRON V6 - INCOME ANALYTICS -->
 
 <div class="analytics-panel">
@@ -865,12 +926,14 @@
 
             <p>Total Recorded Income</p>
 
-            <h2 id="analytics-total">$0.00</h2>
+            <h2 id="analytics-total" data-private-balance>
+    0.00 USDT
+    </h2>
 
         </div>
 
         <span class="analytics-demo">
-            DEMO DATA
+            VIRTUAL INCOME
         </span>
 
     </div>
@@ -880,7 +943,7 @@
         <svg id="income-analytics-chart"
              viewBox="0 0 760 280"
              role="img"
-             aria-label="Demo income analytics chart">
+             aria-label="Member virtual income analytics chart"
         </svg>
 
     </div>
@@ -903,8 +966,7 @@
 
     <p class="portal-notice">
 
-        Demo analytics only. No real financial
-        records are connected.
+       Based on your recorded virtual income.
 
     </p>
 
@@ -937,7 +999,7 @@
 
             <!-- RECENT ACTIVITY -->
 
-            
+
 <!-- ULTRON V6 - NETWORK ANALYTICS -->
 
 <div class="network-analytics-panel">
@@ -949,7 +1011,7 @@
             <p>Explore your network distribution</p>
         </div>
 
-        <span class="analytics-demo">DEMO DATA</span>
+        <span class="analytics-demo">SAMPLE DATA</span>
 
     </div>
 
@@ -1004,7 +1066,7 @@
     </button>
 
     <p class="portal-notice">
-        Demo analytics only. No live member records
+        Sample analytics only. No live member records
         are connected.
     </p>
 
@@ -1080,14 +1142,19 @@
 
 </div>
 
-            <label for="deposit-wallet-address">
+           <label for="deposit-wallet-address">
     Wallet Address
 </label>
 
 <input type="text"
        id="deposit-wallet-address"
-       placeholder="Enter simulation wallet reference"
-       maxlength="51"
+       placeholder="0x... (Test Wallet Address)"
+       pattern="0x[0-9a-fA-F]{40}"
+       minlength="42"
+       maxlength="42"
+       autocomplete="off"
+       spellcheck="false"
+       title="Enter a valid test wallet address"
        required>
 
 <label for="deposit-transaction-hash">
@@ -1096,8 +1163,13 @@
 
 <input type="text"
        id="deposit-transaction-hash"
-       placeholder="Enter simulation transaction reference"
-       maxlength="71"
+       placeholder="0x... (Test Transaction Hash)"
+       pattern="0x[0-9a-fA-F]{64}"
+       minlength="66"
+       maxlength="66"
+       autocomplete="off"
+       spellcheck="false"
+       title="Enter a valid test transaction hash"
        required>
 
             <label>
@@ -1313,7 +1385,7 @@
                         <th>Total Members</th>
                         <th>Active</th>
                         <th>Blocked</th>
-                        <th>Simulated Business (USDT)</th>
+                        <th>Virtual Business (USDT)</th>
                 </tr>
             </thead>
 
@@ -1417,7 +1489,7 @@
     <div class="withdrawal-overview">
         <p>Total Lifetime Income</p>
         <h2>$0.00</h2>
-        <small>All Income Categories - Demo</small>
+        <small>All Income Categories</small>
     </div>
 
     <!-- INCOME DETAILS CARDS -->
@@ -1599,7 +1671,7 @@
         </div>
 
         <p class="portal-notice">
-            DEMO MODE - No real income or payouts
+            VIRTUAL MODE - No real income or payouts
             are generated.
         </p>
 
@@ -1634,7 +1706,7 @@
                  style="width: 0%"></div>
         </div>
 
-        <p>Demo Progress: 0%</p>
+        <p>Rank Progress: 0%</p>
 
     </div>
 
@@ -1782,7 +1854,7 @@
         </div>
 
         <p class="portal-notice">
-            DEMO MODE - Rank qualification and
+            VIRTUAL MODE - Rank qualification and
             financial rewards are not enabled.
         </p>
 
@@ -1817,107 +1889,135 @@
         <h2>Internal Wallet Transfer</h2>
 
         <form class="portal-form"
-              id="wallet-transfer-form">
+      id="wallet-transfer-form">
 
-            <label for="transfer-wallet">
-                Transfer From
-            </label>
+    <label for="transfer-wallet">
+        Transfer From
+    </label>
 
-            <select id="transfer-wallet">
+    <select id="transfer-wallet" required>
 
-                <option value="">
-                    Select Income Wallet
-                </option>
+        <option value="">
+            Select Income Wallet
+        </option>
 
-                <option value="ignite">
-                    Ignite Income Wallet
-                </option>
+        <option value="ignite">
+            Ignite Income Wallet
+        </option>
 
-                <option value="infinity">
-                    Infinity Income Wallet
-                </option>
+        <option value="infinity">
+            Infinity Income Wallet
+        </option>
 
-                <option value="pulse">
-                    Pulse Income Wallet
-                </option>
+        <option value="pulse">
+            Pulse Income Wallet
+        </option>
 
-                <option value="synergy">
-                    Synergy Income Wallet
-                </option>
+        <option value="synergy">
+            Synergy Income Wallet
+        </option>
 
-                <option value="prestige">
-                    Prestige Income Wallet
-                </option>
+        <option value="prestige">
+            Prestige Income Wallet
+        </option>
 
-            </select>
+    </select>
 
-            <p class="portal-notice">
-                Available Balance: $0.00
-            </p>
+    <p class="portal-notice"
+       id="transfer-available-balance">
+        Available Balance: 0.00 USDT
+    </p>
 
-            <div class="transfer-arrow">↓</div>
+    <div class="transfer-arrow">↓</div>
 
-            <label for="transfer-destination">
-                Transfer To
-            </label>
+    <label for="transfer-destination">
+        Transfer To
+    </label>
 
-            <input type="text"
-                   id="transfer-destination"
-                   value="Withdrawal Wallet"
-                   readonly>
+    <input type="text"
+           id="transfer-destination"
+           value="Withdrawal Wallet"
+           readonly>
 
-            <label for="transfer-amount">
-                Transfer Amount ($)
-            </label>
+    <label for="transfer-amount">
+        Transfer Amount (USDT)
+    </label>
 
-            <input type="number"
-                   id="transfer-amount"
-                   placeholder="0.00"
-                   disabled>
+    <input type="text"
+           id="transfer-amount"
+           inputmode="decimal"
+           autocomplete="off"
+           maxlength="25"
+           placeholder="Minimum 5 USDT"
+           required
+           disabled>
 
-            <!-- TRANSFER SUMMARY -->
+    <!-- TRANSFER SUMMARY -->
 
-            <div class="transfer-summary">
+    <div class="transfer-summary">
 
-                <div class="summary-row">
+        <div class="summary-row">
 
-                    <span>Transfer Amount</span>
-                    <strong>$0.00</strong>
+            <span>Transfer Amount</span>
 
-                </div>
+            <strong id="transfer-summary-amount"
+                    data-private-balance>
+                0.00 USDT
+            </strong>
 
-                <div class="summary-row">
+        </div>
 
-                    <span>Transfer Fee</span>
-                    <strong>$0.00</strong>
+        <div class="summary-row">
 
-                </div>
+            <span>Transfer Fee (10%)</span>
 
-                <div class="summary-row net-transfer">
+            <strong id="transfer-summary-fee"
+                    data-private-balance>
+                0.00 USDT
+            </strong>
 
-                    <span>Net Transfer</span>
-                    <strong>$0.00</strong>
+        </div>
 
-                </div>
+        <div class="summary-row net-transfer">
 
-            </div>
+            <span>Net Transfer</span>
 
-            <button type="button"
-                    class="portal-submit"
-                    disabled>
+            <strong id="transfer-summary-net"
+                    data-private-balance>
+                0.00 USDT
+            </strong>
 
-                Transfer Preview Only
+        </div>
 
-            </button>
+    </div>
 
-            <p class="portal-notice">
+    <button type="submit"
+            class="portal-submit"
+            id="transfer-submit"
+            disabled>
 
-                DEMO MODE - Real wallet transfers
-                are disabled.
+        Confirm Transfer
 
-            </p>
+    </button>
 
-        </form>
+    <p class="portal-notice"
+       id="transfer-status"
+       role="status"
+       aria-live="polite">
+
+        Select an income wallet to continue.
+
+    </p>
+
+    <p class="portal-notice">
+
+        Minimum Transfer: 5 USDT<br>
+        Transfer Fee: 10%<br>
+        Simulation Only - No Real Funds
+
+    </p>
+
+</form>
 
     </div>
 
@@ -1978,7 +2078,11 @@
     <div class="withdrawal-overview">
 
         <p>Available Withdrawal Balance</p>
-        <h2>$0.00</h2>
+
+        <h2 id="withdrawal-available-balance">
+            --
+        </h2>
+
         <small>Simulation only — No real funds</small>
 
     </div>
@@ -1987,11 +2091,36 @@
 
     <div class="income-grid">
 
+        <div class="income-card infinity-card">
+
+            <div class="income-icon">◈</div>
+            <p>Total Withdrawal Balance</p>
+
+            <h2 id="withdrawal-total-balance">
+                --
+            </h2>
+
+        </div>
+
         <div class="income-card ignite-card">
 
             <div class="income-icon">◷</div>
             <p>Pending Withdrawal</p>
-            <h2>$0.00</h2>
+
+            <h2 id="withdrawal-pending-balance">
+                --
+            </h2>
+
+        </div>
+
+        <div class="income-card pulse-card">
+
+            <div class="income-icon">🔒</div>
+            <p>Locked Balance</p>
+
+            <h2 id="withdrawal-locked-balance">
+                --
+            </h2>
 
         </div>
 
@@ -1999,7 +2128,10 @@
 
             <div class="income-icon">✓</div>
             <p>Total Withdrawn</p>
-            <h2>$0.00</h2>
+
+            <h2 id="withdrawal-total-withdrawn">
+                --
+            </h2>
 
         </div>
 
@@ -2007,97 +2139,193 @@
 
     <!-- WITHDRAWAL FORM -->
 
-    <div class="portal-panel">
+<div class="portal-panel">
 
-        <h2>Withdrawal Request</h2>
+    <h2>Withdrawal Request</h2>
 
-        <form class="portal-form"
-              id="withdrawal-preview-form">
+    <form class="portal-form"
+          id="withdrawal-request-form">
 
-            <label for="withdrawal-currency">
-                Cryptocurrency
-            </label>
+        <!-- CRYPTOCURRENCY -->
 
-            <select id="withdrawal-currency" disabled>
+        <label for="withdrawal-currency">
+            Cryptocurrency
+        </label>
 
-                <option value="usdt">
-                    USDT - Tether
-                </option>
+        <select id="withdrawal-currency"
+                required
+                disabled>
 
-            </select>
+            <option value="USDT">
+                USDT - Tether
+            </option>
 
-            <label for="withdrawal-network">
-                Blockchain Network
-            </label>
+            <option value="UTR">
+                UTR - Ultron
+            </option>
 
-            <input type="text"
-                   id="withdrawal-network"
-                   value="BNB Smart Chain (BEP20)"
-                   readonly>
+        </select>
 
-            <label for="withdrawal-address">
-                Receiving Wallet Address
-            </label>
 
-            <input type="text"
-                   id="withdrawal-address"
-                   placeholder="Wallet Address Preview"
-                   disabled>
+        <!-- BLOCKCHAIN NETWORK -->
 
-            <label for="withdrawal-amount">
-                Withdrawal Amount ($)
-            </label>
+        <label for="withdrawal-network">
+            Blockchain Network
+        </label>
 
-            <input type="number"
-                   id="withdrawal-amount"
-                   placeholder="0.00"
-                   disabled>
+        <input type="text"
+               id="withdrawal-network"
+               value="BNB Smart Chain (BEP20)"
+               readonly>
 
-            <!-- WITHDRAWAL AMOUNT SUMMARY -->
 
-            <div class="transfer-summary">
+        <!-- WALLET ADDRESS -->
 
-                <div class="summary-row">
+        <label for="withdrawal-address">
+            Receiving Wallet Address
+        </label>
 
-                    <span>Withdrawal Amount</span>
-                    <strong>$0.00</strong>
+        <input type="text"
+               id="withdrawal-address"
+               placeholder="Enter BEP20 Wallet Address"
+               minlength="42"
+               maxlength="42"
+               pattern="0x[0-9a-fA-F]{40}"
+               autocomplete="off"
+               spellcheck="false"
+               required
+               disabled>
 
-                </div>
 
-                <div class="summary-row">
+        <!-- WITHDRAWAL AMOUNT -->
 
-                    <span>Withdrawal Fee</span>
-                    <strong>$0.00</strong>
+        <label for="withdrawal-amount"
+               id="withdrawal-amount-label">
 
-                </div>
+            Withdrawal Amount (USDT)
 
-                <div class="summary-row net-transfer">
+        </label>
 
-                    <span>Net Receivable</span>
-                    <strong>$0.00</strong>
+        <input type="number"
+               id="withdrawal-amount"
+               placeholder="Minimum 5 USDT"
+               min="5"
+               step="0.00000001"
+               required
+               disabled>
 
-                </div>
+        <small id="withdrawal-minimum-notice">
+
+            Minimum Withdrawal: 5 USDT
+
+        </small>
+
+
+        <!-- WITHDRAWAL SUMMARY -->
+
+        <div class="transfer-summary">
+
+            <div class="summary-row">
+
+                <span>Withdrawal Amount</span>
+
+                <strong id="withdrawal-summary-amount">
+                    0.00 USDT
+                </strong>
 
             </div>
 
-            <button type="button"
-                    class="portal-submit"
-                    disabled>
 
-                Withdrawal Preview Only
+            <div class="summary-row">
 
-            </button>
+                <span>Conversion Rate</span>
 
-            <p class="portal-notice">
+                <strong id="withdrawal-conversion-rate">
+                    1:1
+                </strong>
 
-                DEMO MODE - Real withdrawals
-                are disabled.
+            </div>
 
-            </p>
 
-        </form>
+            <div class="summary-row">
 
-    </div>
+                <span>Wallet Deduction</span>
+
+                <strong id="withdrawal-wallet-deduction">
+                    0.00 USDT
+                </strong>
+
+            </div>
+
+
+            <div class="summary-row">
+
+                <span>Withdrawal Fee (0%)</span>
+
+                <strong id="withdrawal-summary-fee">
+                    0.00 USDT
+                </strong>
+
+            </div>
+
+
+            <div class="summary-row">
+
+                <span>Remaining Available Balance</span>
+
+                <strong id="withdrawal-remaining-balance">
+                    --
+                </strong>
+
+            </div>
+
+
+            <div class="summary-row net-transfer">
+
+                <span>Net Receivable</span>
+
+                <strong id="withdrawal-summary-net">
+                    0.00 USDT
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- SUBMIT BUTTON -->
+
+        <button type="submit"
+                class="portal-submit"
+                id="withdrawal-submit-btn"
+                disabled>
+
+            Submit Withdrawal Request
+
+        </button>
+
+
+        <!-- RESPONSE MESSAGE -->
+
+        <p class="portal-notice"
+           id="withdrawal-message"
+           role="status"
+           aria-live="polite"
+           hidden>
+        </p>
+
+        <!-- SIMULATION NOTICE -->
+
+        <p class="portal-notice">
+
+            Withdrawal requests require Admin approval.
+            Requests are processed after administrator review.
+
+        </p>
+
+    </form>
+
+</div>
 
     <!-- WITHDRAWAL HISTORY -->
 
@@ -2118,17 +2346,19 @@
                         <th>Amount</th>
                         <th>Fee</th>
                         <th>Net Amount</th>
+                        <th>Wallet Address</th>
                         <th>Status</th>
                         <th>Transaction Hash</th>
+                        <th>Admin Remark</th>
                     </tr>
 
                 </thead>
 
-                <tbody>
+                <tbody id="withdrawal-history-body">
 
                     <tr>
-                        <td colspan="8">
-                            No withdrawal records available.
+                        <td colspan="10">
+                            Loading withdrawal history...
                         </td>
                     </tr>
 
@@ -2346,7 +2576,7 @@
 
         <p class="portal-notice">
 
-            DEMO MODE - No real financial
+            VIRTUAL MODE - No real financial
             transactions are recorded.
 
         </p>
@@ -2480,7 +2710,7 @@
 
             <input type="text"
                    id="profile-account-status"
-                   value="DEMO ACCOUNT"
+                   value="MEMBER ACCOUNT"
                    readonly>
 
         </div>
@@ -2533,7 +2763,7 @@
 
             <p class="portal-notice">
 
-                DEMO MODE - Real password updates
+                VIRTUAL MODE - Real password updates
                 are not enabled.
 
             </p>
@@ -2574,7 +2804,7 @@
             <div class="summary-row">
 
                 <span>Account Security</span>
-                <strong>Demo Mode</strong>
+                <strong>Virtual Mode</strong>
 
             </div>
 
@@ -2722,7 +2952,7 @@
 
             <p class="portal-notice">
 
-                DEMO MODE - Support service
+                VIRTUAL MODE - Support service
                 is not connected.
 
             </p>
@@ -2870,18 +3100,17 @@
         <button type="submit"
                 class="auth-submit admin-auth-submit">
 
-            ACCESS DEMO PANEL
+            ACCESS ADMIN PANEL
 
         </button>
 
         <div class="admin-security-notice">
 
-            <span>DEMO MODE</span>
+            <span>VIRTUAL MODE</span>
 
             <p>
 
-                No real administrator authentication.
-                Use sample credentials only.
+                Authorized administrator access only.
 
             </p>
 
@@ -3028,7 +3257,7 @@
 
             <div class="admin-demo-label">
 
-                DEMO MODE
+                VIRTUAL MODE
 
             </div>
 
@@ -3058,7 +3287,7 @@
             <!-- ADMIN STATISTICS -->
 
             <div class="admin-stats-grid">
-    
+
 <!-- ULTRON V6 - ADMIN QUICK MANAGEMENT -->
 
 <div class="admin-quick-section">
@@ -3070,7 +3299,7 @@
             <p>Administration Control Center</p>
         </div>
 
-        <span class="analytics-demo">DEMO MODE</span>
+        <span class="analytics-demo">VIRTUAL MODE</span>
 
     </div>
 
@@ -3145,7 +3374,7 @@
     </div>
 
 </div>
-            
+
 
                 <div class="admin-stat-card"
                      style="--admin-accent: #00d9ff;">
@@ -3313,7 +3542,7 @@
 
                         <div>
 
-                            <h3>Demo Mode</h3>
+                            <h3>Virtual Mode</h3>
 
                             <p>Enabled</p>
 
@@ -3377,16 +3606,14 @@
 
             <p class="portal-notice">
 
-                DEMO MODE - All statistics are
-                sample values. No real financial
-                operations are enabled.
+                VIRTUAL MODE - Statistics may include virtual records and sample values.
 
             </p>
 
         </div>
 
         <!-- ADMIN MANAGEMENT PAGES GO HERE -->
- 
+
 <!-- =====================================
      ULTRON - SECURITY & AUDIT LOGS
 ====================================== -->
@@ -4143,7 +4370,7 @@
 
         <p class="portal-notice">
 
-            DEMO MODE - No real support
+            VIRTUAL MODE - No real support
             tickets are connected.
 
         </p>
@@ -4260,7 +4487,7 @@
         <p class="portal-notice">
 
             Ticket replies and status updates
-            are disabled in Demo Mode.
+            are disabled in Virtual Mode.
 
         </p>
 
@@ -4337,7 +4564,7 @@
 
         <p class="portal-notice">
 
-            DEMO MODE - No real messages,
+            VIRTUAL MODE - No real messages,
             notifications or support records
             are stored.
 
@@ -4554,9 +4781,7 @@
 
         <p class="portal-notice">
 
-            Registration rules are displayed
-            for preview only. No real accounts
-            are created or stored.
+            Member registration is enabled for the virtual platform.
 
         </p>
 
@@ -4638,7 +4863,7 @@
         <p class="portal-notice">
 
             System controls cannot be changed
-            in Demo Mode.
+            in Virtual Mode.
 
         </p>
 
@@ -4764,9 +4989,7 @@
 
         <p class="portal-notice">
 
-            ULTRON is currently a frontend
-            demonstration. Real financial
-            operations are not enabled.
+           ULTRON operates as a virtual platform.
 
         </p>
 
@@ -4997,7 +5220,7 @@
 
         <p class="portal-notice">
 
-            DEMO MODE - No receiving wallet
+            VIRTUAL MODE - No receiving wallet
             or payment gateway is configured.
 
         </p>
@@ -5187,7 +5410,7 @@
 
         <h2>$0.00</h2>
 
-        <small>Demo Values</small>
+        <small>Sample Values</small>
 
     </div>
 
@@ -5493,7 +5716,7 @@
 
         <p class="portal-notice">
 
-            DEMO MODE - No real transaction
+            VIRTUAL MODE - No real transaction
             records are connected.
 
         </p>
@@ -5559,7 +5782,7 @@
         <p class="portal-notice">
 
             Report downloads are disabled
-            in Demo Mode.
+            in Virtual Mode.
 
         </p>
 
@@ -6055,7 +6278,7 @@
 
         <p class="portal-notice">
 
-            DEMO MODE - Rank records are not
+            VIRTUAL MODE - Rank records are not
             connected to real member data.
             No financial rewards are processed.
 
@@ -6295,7 +6518,7 @@
 
         <p class="portal-notice">
 
-            DEMO MODE - No real income records
+            VIRTUAL MODE - No real income records
             are connected.
 
         </p>
@@ -6671,7 +6894,7 @@
 
                         <th>Blocked Members</th>
 
-                        <th>Simulated Business (USDT)</th>
+                        <th>Virtual Business (USDT)</th>
 
                     </tr>
 
@@ -6758,7 +6981,12 @@
 
         <p>Monitor and Review Withdrawal Requests</p>
 
+        <p class="portal-notice">
+            Simulation only — No real funds
+        </p>
+
     </div>
+
 
     <!-- WITHDRAWAL STATISTICS -->
 
@@ -6771,9 +6999,10 @@
 
             <p>Total Withdrawn</p>
 
-            <h2>$0.00</h2>
+            <h2 id="admin-withdrawal-total">--</h2>
 
         </div>
+
 
         <div class="admin-stat-card"
              style="--admin-accent: #ff7900;">
@@ -6782,9 +7011,22 @@
 
             <p>Pending Amount</p>
 
-            <h2>$0.00</h2>
+            <h2 id="admin-withdrawal-pending-amount">--</h2>
 
         </div>
+
+
+        <div class="admin-stat-card"
+             style="--admin-accent: #a855f7;">
+
+            <div class="admin-stat-icon">&#9776;</div>
+
+            <p>Total Requests</p>
+
+            <h2 id="admin-withdrawal-total-requests">--</h2>
+
+        </div>
+
 
         <div class="admin-stat-card"
              style="--admin-accent: #ffd700;">
@@ -6793,31 +7035,22 @@
 
             <p>Pending Requests</p>
 
-            <h2>0</h2>
+            <h2 id="admin-withdrawal-pending">--</h2>
 
         </div>
 
-        <div class="admin-stat-card"
-             style="--admin-accent: #a855f7;">
-
-            <div class="admin-stat-icon">&#10003;</div>
-
-            <p>Approved Requests</p>
-
-            <h2>0</h2>
-
-        </div>
 
         <div class="admin-stat-card"
              style="--admin-accent: #00ff9d;">
 
             <div class="admin-stat-icon">&#10003;</div>
 
-            <p>Completed Requests</p>
+            <p>Approved Requests</p>
 
-            <h2>0</h2>
+            <h2 id="admin-withdrawal-approved">--</h2>
 
         </div>
+
 
         <div class="admin-stat-card"
              style="--admin-accent: #ff5577;">
@@ -6826,11 +7059,12 @@
 
             <p>Rejected Requests</p>
 
-            <h2>0</h2>
+            <h2 id="admin-withdrawal-rejected">--</h2>
 
         </div>
 
     </div>
+
 
     <!-- WITHDRAWAL FILTERS -->
 
@@ -6842,91 +7076,61 @@
               id="admin-withdrawal-filter-form">
 
             <label for="admin-withdrawal-search">
-
                 Search Withdrawal
-
             </label>
 
             <input type="search"
                    id="admin-withdrawal-search"
-                   placeholder="Member ID or Request ID">
+                   maxlength="128"
+                   placeholder="Member ID, Request ID, Address or Hash">
+
 
             <label for="admin-withdrawal-currency">
-
                 Currency
-
             </label>
 
             <select id="admin-withdrawal-currency">
 
-                <option value="all">
-                    All Currencies
-                </option>
+                <option value="all">All Currencies</option>
 
-                <option value="usdt">
-                    USDT
-                </option>
+                <option value="usdt">USDT</option>
+
+                <option value="utr">UTR</option>
 
             </select>
 
+
             <label for="admin-withdrawal-status">
-
                 Withdrawal Status
-
             </label>
 
             <select id="admin-withdrawal-status">
 
-                <option value="all">
-                    All Status
-                </option>
+                <option value="all">All Status</option>
 
-                <option value="pending">
-                    Pending
-                </option>
+                <option value="pending">Pending</option>
 
-                <option value="approved">
-                    Approved
-                </option>
+                <option value="approved">Approved</option>
 
-                <option value="completed">
-                    Completed
-                </option>
-
-                <option value="rejected">
-                    Rejected
-                </option>
+                <option value="rejected">Rejected</option>
 
             </select>
 
-            <label for="admin-withdrawal-from-date">
-
-                From Date (IST)
-
-            </label>
-
-            <input type="date"
-                   id="admin-withdrawal-from-date">
-
-            <label for="admin-withdrawal-to-date">
-
-                To Date (IST)
-
-            </label>
-
-            <input type="date"
-                   id="admin-withdrawal-to-date">
 
             <button type="submit"
                     class="portal-submit"
+                    id="admin-withdrawal-search-btn"
                     disabled>
 
                 Search Withdrawals
 
             </button>
 
+
             <button type="reset"
-                    class="portal-submit">
+                    class="portal-submit"
+                    id="admin-withdrawal-reset-btn"
+                    disabled>
 
                 Reset Filters
 
@@ -6935,6 +7139,7 @@
         </form>
 
     </div>
+
 
     <!-- WITHDRAWAL RECORDS -->
 
@@ -6964,6 +7169,8 @@
 
                         <th>Amount</th>
 
+                        <th>Wallet Deduction</th>
+
                         <th>Fee</th>
 
                         <th>Net Amount</th>
@@ -6972,19 +7179,22 @@
 
                         <th>Transaction Hash</th>
 
+                        <th>Admin Remark</th>
+
                         <th>Action</th>
 
                     </tr>
 
                 </thead>
 
+
                 <tbody id="admin-withdrawal-table-body">
 
                     <tr>
 
-                        <td colspan="12">
+                        <td colspan="14">
 
-                            No withdrawal records available.
+                            Withdrawal data not loaded.
 
                         </td>
 
@@ -6996,18 +7206,52 @@
 
         </div>
 
-        <p class="portal-notice">
 
-            DEMO MODE - No real withdrawal records
-            are connected.
+        <!-- PAGINATION -->
 
+        <div class="portal-form">
+
+            <p id="admin-withdrawal-pagination-info">
+
+                --
+
+            </p>
+
+            <button type="button"
+                    class="portal-submit"
+                    id="admin-withdrawal-prev-btn"
+                    disabled>
+
+                Previous Page
+
+            </button>
+
+            <button type="button"
+                    class="portal-submit"
+                    id="admin-withdrawal-next-btn"
+                    disabled>
+
+                Next Page
+
+            </button>
+
+        </div>
+
+
+        <p class="portal-notice"
+           id="admin-withdrawal-list-message"
+           role="status"
+           aria-live="polite"
+           hidden>
         </p>
 
     </div>
 
+
     <!-- WITHDRAWAL REVIEW -->
 
-    <div class="portal-panel">
+    <div class="portal-panel"
+         id="admin-withdrawal-review-panel">
 
         <h2>Withdrawal Review</h2>
 
@@ -7024,57 +7268,111 @@
                    value="No withdrawal selected"
                    readonly>
 
+
             <div class="transfer-summary">
 
                 <div class="summary-row">
 
                     <span>Member ID</span>
 
-                    <strong>Not available</strong>
+                    <strong id="admin-withdrawal-review-member">
+                        --
+                    </strong>
 
                 </div>
+
 
                 <div class="summary-row">
 
                     <span>Currency</span>
 
-                    <strong>USDT</strong>
+                    <strong id="admin-withdrawal-review-currency">
+                        --
+                    </strong>
 
                 </div>
+
 
                 <div class="summary-row">
 
                     <span>Network</span>
 
-                    <strong>BEP20</strong>
+                    <strong id="admin-withdrawal-review-network">
+                        --
+                    </strong>
 
                 </div>
+
+
+                <div class="summary-row">
+
+                    <span>Status</span>
+
+                    <strong id="admin-withdrawal-review-status">
+                        --
+                    </strong>
+
+                </div>
+
 
                 <div class="summary-row">
 
                     <span>Withdrawal Amount</span>
 
-                    <strong>$0.00</strong>
+                    <strong id="admin-withdrawal-review-amount">
+                        --
+                    </strong>
 
                 </div>
+
+
+                <div class="summary-row">
+
+                    <span>Conversion Rate</span>
+
+                    <strong id="admin-withdrawal-review-rate">
+                        --
+                    </strong>
+
+                </div>
+
+
+                <div class="summary-row">
+
+                    <span>Wallet Deduction</span>
+
+                    <strong id="admin-withdrawal-review-deduction">
+                        --
+                    </strong>
+
+                </div>
+
 
                 <div class="summary-row">
 
                     <span>Withdrawal Fee</span>
 
-                    <strong>$0.00</strong>
+                    <strong id="admin-withdrawal-review-fee">
+                        --
+                    </strong>
 
                 </div>
+
 
                 <div class="summary-row net-transfer">
 
                     <span>Net Payable</span>
 
-                    <strong>$0.00</strong>
+                    <strong id="admin-withdrawal-review-net">
+                        --
+                    </strong>
 
                 </div>
 
             </div>
+
+
+            <!-- DESTINATION WALLET -->
 
             <label for="admin-withdrawal-wallet">
 
@@ -7087,16 +7385,23 @@
                    value="Not available"
                    readonly>
 
+
+           <!-- MANUAL TRANSACTION HASH -->
+
             <label for="admin-withdrawal-hash">
-
-                Transaction Hash
-
+            Transaction Hash
             </label>
 
             <input type="text"
-                   id="admin-withdrawal-hash"
-                   placeholder="Not connected"
-                   disabled>
+          id="admin-withdrawal-hash"
+          placeholder="Enter payment transaction hash"
+          maxlength="66"
+          autocomplete="off"
+          spellcheck="false"
+          readonly>
+
+
+            <!-- ADMIN REMARK -->
 
             <label for="admin-withdrawal-remarks">
 
@@ -7106,48 +7411,70 @@
 
             <textarea id="admin-withdrawal-remarks"
                       rows="4"
+                      maxlength="1000"
                       placeholder="Enter review remarks"
                       disabled></textarea>
 
-            <button type="button"
-                    class="portal-submit"
-                    disabled>
 
-                Approve Withdrawal Preview
-
-            </button>
+            <!-- APPROVE BUTTON -->
 
             <button type="button"
                     class="portal-submit"
+                    id="admin-withdrawal-approve-btn"
+                    style="background: #00ff9d; color: #071510;"
                     disabled>
 
-                Mark Completed Preview
+                Approve Withdrawal
 
             </button>
+
+
+            <!-- REJECT BUTTON -->
 
             <button type="button"
                     class="portal-submit"
+                    id="admin-withdrawal-reject-btn"
+                    style="background: #ff5577; color: #ffffff;"
                     disabled>
 
-                Reject Withdrawal Preview
+                Reject Withdrawal
 
             </button>
+
+
+            <!-- CLEAR SELECTION -->
+
+            <button type="button"
+                    class="portal-submit"
+                    id="admin-withdrawal-clear-btn"
+                    disabled>
+
+                Clear Selection
+
+            </button>
+
+
+            <!-- RESPONSE MESSAGE -->
+
+            <p class="portal-notice"
+               id="admin-withdrawal-review-message"
+               role="status"
+               aria-live="polite"
+               hidden>
+            </p>
 
         </div>
 
         <p class="portal-notice">
 
-            DEMO MODE - Withdrawal approval,
-            rejection, wallet debits and crypto
-            transfers are disabled.
+            Approval deducts the simulated wallet balance.
+            Rejection releases the locked balance.
 
         </p>
 
     </div>
 
 </div>
-        
-
 <!-- =====================================
      ULTRON - DEPOSIT MANAGEMENT
 ====================================== -->
@@ -7674,7 +8001,7 @@
                     class="portal-submit"
                     disabled>
 
-                Unblock Member
+                Unblock MemberMember management is restricted to authorized administrators.
 
             </button>
 
@@ -7682,8 +8009,7 @@
 
         <p class="portal-notice">
 
-            Member management actions are disabled
-            in Demo Mode.
+            Member management is restricted to authorized administrators.
 
         </p>
 

@@ -52,19 +52,25 @@ if (units < 5n) {
                 ? transaction_hash.trim().toLowerCase()
                 : "";
 
-        if (!/^sim-wallet-[0-9a-f]{40}$/.test(address)) {
+            if (!/^0x[0-9a-f]{40}$/.test(address)) {
             return res.status(400).json({
-                success: false,
-                message: "Invalid wallet address"
-            });
-        }
+            success: false,
+            message: "Invalid test wallet address"
+             });
+            }
 
-        if (!/^sim-tx-[0-9a-f]{64}$/.test(hash)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid transaction hash"
-            });
-        }
+        if (!/^0x[0-9a-f]{64}$/.test(hash)) {
+        return res.status(400).json({
+        success: false,
+        message: "Invalid test transaction hash"
+           });
+             }
+
+                const simulationAddress =
+                  "sim-wallet-" + address.slice(2);
+
+                    const simulationHash =
+                   "sim-tx-" + hash.slice(2);
 
         if (req.body.is_simulation !== true) {
             return res.status(400).json({
@@ -80,8 +86,8 @@ if (units < 5n) {
                 amount,
                 currency: currency,
                 network: "BEP20",
-                wallet_address: address,
-                transaction_hash: hash,
+                wallet_address: simulationAddress,
+                transaction_hash: simulationHash,
                 status: "PENDING",
                 is_simulation: true
             })

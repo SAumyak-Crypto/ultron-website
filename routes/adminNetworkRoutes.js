@@ -25,20 +25,25 @@ router.use((req, res, next) => {
 
 router.use((req, res, next) => {
 
-    if (
-        process.env.NODE_ENV === "production" ||
-        process.env.ENABLE_TEST_ADMIN !== "true" ||
-        req.socket.remoteAddress !== "127.0.0.1"
-    ) {
+   const isProduction =
+    process.env.NODE_ENV === "production";
 
-        return res.status(403).json({
+const isLocalRequest =
+    ["127.0.0.1", "::1", "::ffff:127.0.0.1"]
+        .includes(req.ip);
 
-            success: false,
+const adminAccessEnabled = isProduction
+    ? process.env.ENABLE_PRODUCTION_ADMIN === "true" &&
+      isLocalRequest
+    : process.env.ENABLE_TEST_ADMIN === "true" &&
+      isLocalRequest;
 
-            message: "Admin network access disabled"
-
-        });
-    }
+if (!adminAccessEnabled) {
+    return res.status(403).json({
+        success: false,
+        message: "Admin network access disabled"
+    });
+}
 
     next();
 

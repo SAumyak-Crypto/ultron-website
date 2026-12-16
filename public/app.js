@@ -1,6 +1,12 @@
 
 // ULTRON - Frontend V1
 
+// ULTRON - Wallet Transfer State
+
+let ultronTransferBusy = false;
+
+let ultronTransferPending = null;
+
 // MOBILE MENU
 
 const menuToggle = document.getElementById("menu-toggle");
@@ -268,9 +274,9 @@ function showRegistrationSuccess(member, password) {
     successMemberId.value = member.member_id;
 
     successPassword.value = password;
-    successPassword.type = "password";
+    successPassword.type = "text";
 
-    toggleSuccessPassword.textContent = "Show";
+    toggleSuccessPassword.textContent = "Hide";
 
     document.getElementById("success-account-status").value =
         member.status;
@@ -542,6 +548,8 @@ alert(
         loginModal.close();
 
         openMemberDashboard();
+
+        renderIncomeAnalytics("7");
 
     } catch (error) {
         alert("Unable to connect to the server.");
@@ -898,7 +906,7 @@ renderUltronReferralLink(authenticatedMember.member_id);
 
     window.scrollTo(0, 0);
 
-    console.log("ULTRON Demo Dashboard Opened");
+    console.log("ULTRON Dashboard Opened");
 
 }
 
@@ -916,6 +924,10 @@ renderUltronReferralLink("");
 clearUltronNetwork();
 
 clearUltronWallets();
+
+clearUltronIncomeCap();
+
+clearIncomeAnalytics();
 
         clearTimeout(memberSessionTimer);
     memberSessionTimer = null;
@@ -993,6 +1005,11 @@ const portalPageTitles = {
 
 function openDashboardPage(page) {
 
+       if (page === "dashboard") {
+    loadUltronIncomeCap();
+    renderIncomeAnalytics();
+    }
+
     const targetPage = page === "dashboard"
         ? dashboardHome
         : document.getElementById("page-" + page);
@@ -1063,12 +1080,16 @@ function openDashboardPage(page) {
     loadUltronTransactions();
 }
 
-if (page === "deposit") {
+    if (page === "deposit") {
     loadUltronDepositHistory();
-}
+   }
 
 if (page === "network") {
     loadUltronNetwork();
+}
+
+if (page === "withdrawal") {
+    loadUltronWithdrawal();
 }
 
 console.log("ULTRON Page Opened:", page);
@@ -1519,6 +1540,7 @@ function closeAdminDashboard() {
     clearAdminMembers();
     clearAdminDepositData();
     clearAdminNetworkData();
+    clearAdminWithdrawalData();
 
 adminDashboard.hidden = true;
 
@@ -1596,6 +1618,10 @@ function openAdminPage(page) {
         });
 
     targetPage.hidden = false;
+
+    if (page === "withdrawals") {
+    loadAdminWithdrawals();
+}
 
     adminLinks.forEach(link => {
 
@@ -1925,8 +1951,8 @@ animatedIncomeCards.forEach(card => {
 console.log("ULTRON V6 Animated Income Cards Ready");
 
 // =====================================
-// ULTRON V6 - ANALYTICS CONTROLLER
-// =====================================
+// ULTRON - MEMBER INCOME ANALYTICS
+// SIMULATION ONLY - NO REAL FUNDS
 
 const incomeAnalyticsChart = document.getElementById(
     "income-analytics-chart"
@@ -1936,47 +1962,207 @@ const analyticsTooltip = document.getElementById(
     "analytics-tooltip"
 );
 
+const analyticsTotal = document.getElementById(
+    "analytics-total"
+);
+
 const analyticsFilters = document.querySelectorAll(
     ".analytics-filter"
 );
 
-const analyticsPeriods = {
+let incomeAnalyticsRequest = 0;
+let selectedAnalyticsPeriod = "7";
 
-    "7": [
-        "Day 1", "Day 2", "Day 3",
-        "Day 4", "Day 5", "Day 6", "Day 7"
-    ],
+function clearIncomeAnalytics() {
 
-    "30": [
-        "Day 1", "Day 5", "Day 10",
-        "Day 15", "Day 20", "Day 25", "Day 30"
-    ],
+    incomeAnalyticsRequest++;
 
-    "365": [
-        "Month 1", "Month 3", "Month 5",
-        "Month 7", "Month 9", "Month 11", "Month 12"
-    ]
+    incomeAnalyticsChart.replaceChildren();
 
-};
+    analyticsTotal.textContent = "0.00 USDT";
 
-function renderIncomeAnalytics(period) {
+    analyticsTooltip.textContent =
+        "No recorded income";
 
-    const labels = analyticsPeriods[period]
-        || analyticsPeriods["7"];
+    selectedAnalyticsPeriod = "7";
+
+    analyticsFilters.forEach(button => {
+
+        const active = button.dataset.period === "7";
+
+        button.classList.toggle("active", active);
+
+        button.setAttribute(
+            "aria-pressed",
+            String(active)
+        );
+
+    });
+
+}
+
+async function renderIncomeAnalytics(
+    period = selectedAnalyticsPeriod
+) {
+
+    if (!["7", "30", "365"].includes(period)) {
+        return;
+    }
+
+    if (!memberAccessToken || !authenticatedMember) {
+        clearIncomeAnalytics();
+        return;
+    }
+
+    selectedAnalyticsPeriod = period;
+
+    const requestId = ++incomeAnalyticsRequest;
+
+    const requestToken = memberAccessToken;
+
+    const memberId = authenticatedMember.member_id;
+
+    incomeAnalyticsChart.replaceChildren();
+
+    analyticsTotal.textContent = "Loading...";
+
+    analyticsTooltip.textContent =
+        "Loading income records...";
+
+    try {
+
+        const response = await fetch(
+            `/api/wallet/income-analytics?period=${period}`,
+            {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${requestToken}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            requestId !== incomeAnalyticsRequest ||
+            requestToken !== memberAccessToken ||
+            authenticatedMember?.member_id !== memberId
+        ) {
+            return;
+        }
+
+        if (
+            !response.ok ||
+            data.success !== true ||
+            data.is_simulation !== true ||
+            data.member_id !== memberId ||
+            data.currency !== "USDT" ||
+            data.period !== Number(period) ||
+            !Array.isArray(data.points) ||
+            data.points.length !== (
+                period === "365" ? 12 : Number(period)
+            )
+        ) {
+            throw new Error("Invalid analytics response");
+        }
+
+        const validAmount = value =>
+            /^\d+(\.\d{1,8})?$/.test(String(value)) &&
+            Number.isFinite(Number(value));
+
+        if (
+            !validAmount(data.total_income) ||
+            !data.points.every(point =>
+                /^\d{4}-\d{2}-\d{2}$/.test(point.date) &&
+                validAmount(point.amount)
+            )
+        ) {
+            throw new Error("Invalid income records");
+        }
+
+        drawIncomeAnalytics(data, period);
+
+    } catch (error) {
+
+        if (
+            requestId !== incomeAnalyticsRequest ||
+            requestToken !== memberAccessToken
+        ) {
+            return;
+        }
+
+        incomeAnalyticsChart.replaceChildren();
+
+        analyticsTotal.textContent = "Unavailable";
+
+        analyticsTooltip.textContent =
+            "Unable to load income records.";
+
+    }
+
+}
+
+function drawIncomeAnalytics(data, period) {
+
+    const points = data.points;
+
+    const values = points.map(
+        point => Number(point.amount)
+    );
+
+    const maxValue = Math.max(...values, 0);
+
+    const chartMax = maxValue > 0 ? maxValue : 1;
 
     const startX = 65;
     const endX = 715;
+    const topY = 35;
     const bottomY = 225;
 
-    const spacing = (
-        endX - startX
-    ) / (labels.length - 1);
+    const spacing =
+        (endX - startX) / (points.length - 1);
+
+    const formatAxis = value =>
+        new Intl.NumberFormat("en-US", {
+            notation: "compact",
+            maximumFractionDigits: 2
+        }).format(value);
+
+    const labels = points.map(point => {
+
+        const date = new Date(
+            point.date + "T00:00:00Z"
+        );
+
+        return date.toLocaleDateString(
+            "en-GB",
+            period === "365"
+                ? {
+                    month: "short",
+                    year: "2-digit",
+                    timeZone: "UTC"
+                }
+                : {
+                    day: "numeric",
+                    month: "short",
+                    timeZone: "UTC"
+                }
+        );
+
+    });
 
     let chartHTML = "";
 
-    // GRID LINES
+    // GRID AND VALUE LABELS
 
-    [35, 82.5, 130, 177.5, 225].forEach(y => {
+    for (let i = 0; i <= 4; i++) {
+
+        const y =
+            topY + (bottomY - topY) * i / 4;
+
+        const value =
+            chartMax * (1 - i / 4);
 
         chartHTML += `
             <line
@@ -1988,27 +2174,34 @@ function renderIncomeAnalytics(period) {
             />
         `;
 
-    });
+        if (maxValue > 0 || i === 4) {
 
-    // ZERO VALUE LABEL
+            chartHTML += `
+                <text
+                    x="8"
+                    y="${y + 4}"
+                    class="analytics-axis-label"
+                >${formatAxis(value)}</text>
+            `;
 
-    chartHTML += `
-        <text
-            x="12"
-            y="${bottomY + 4}"
-            class="analytics-axis-label"
-        >$0.00</text>
-    `;
+        }
 
-    // ZERO INCOME LINE
+    }
 
-    const linePoints = labels.map((label, index) => {
+    // INCOME GRAPH
 
-        const x = startX + index * spacing;
+    const coordinates = values.map(
+        (value, index) => ({
+            x: startX + index * spacing,
+            y: bottomY -
+                (value / chartMax) *
+                (bottomY - topY)
+        })
+    );
 
-        return `${x},${bottomY}`;
-
-    }).join(" ");
+    const linePoints = coordinates.map(
+        point => `${point.x},${point.y}`
+    ).join(" ");
 
     chartHTML += `
         <polyline
@@ -2017,86 +2210,114 @@ function renderIncomeAnalytics(period) {
         />
     `;
 
-    // CHART POINTS AND LABELS
+    // CHART POINTS AND DATE LABELS
 
-    labels.forEach((label, index) => {
+    coordinates.forEach((point, index) => {
 
-        const x = startX + index * spacing;
+        const amount = formatUltronUSDT(
+            points[index].amount
+        );
+
+        const label = labels[index];
 
         chartHTML += `
             <circle
-                cx="${x}"
-                cy="${bottomY}"
-                r="5"
+                cx="${point.x}"
+                cy="${point.y}"
+                r="${period === "30" ? 3 : 5}"
                 class="analytics-chart-point"
-                data-label="${label}"
+                data-index="${index}"
                 tabindex="0"
-                aria-label="${label}: $0.00"
+                aria-label="${label}: ${amount}"
             >
-                <title>${label}: $0.00</title>
+                <title>${label}: ${amount}</title>
             </circle>
-
-            <text
-                x="${x}"
-                y="255"
-                text-anchor="middle"
-                class="analytics-axis-label"
-            >${label}</text>
         `;
+
+        const showLabel =
+            period === "7" ||
+            (
+                period === "30" &&
+                (
+                    index % 5 === 0 ||
+                    index === points.length - 1
+                )
+            ) ||
+            (
+                period === "365" &&
+                (
+                    index % 2 === 0 ||
+                    index === points.length - 1
+                )
+            );
+
+        if (showLabel) {
+
+            chartHTML += `
+                <text
+                    x="${point.x}"
+                    y="255"
+                    text-anchor="middle"
+                    class="analytics-axis-label"
+                >${label}</text>
+            `;
+
+        }
 
     });
 
     incomeAnalyticsChart.innerHTML = chartHTML;
 
-    analyticsTooltip.textContent =
-        "No recorded income";
+    analyticsTotal.textContent =
+        formatUltronUSDT(data.total_income);
 
-    // INTERACTIVE CHART POINTS
+    const defaultMessage = maxValue > 0
+        ? "Select a point to view income"
+        : "No recorded income";
 
-    const chartPoints =
-        incomeAnalyticsChart.querySelectorAll(
-            ".analytics-chart-point"
-        );
+    analyticsTooltip.textContent = defaultMessage;
 
-    chartPoints.forEach(point => {
+    incomeAnalyticsChart.querySelectorAll(
+        ".analytics-chart-point"
+    ).forEach(point => {
+
+        const index = Number(point.dataset.index);
 
         const showPoint = () => {
 
             analyticsTooltip.textContent =
-                point.dataset.label + " — $0.00";
+                labels[index] + " - " +
+                formatUltronUSDT(
+                    points[index].amount
+                );
 
         };
 
         const resetPoint = () => {
 
             analyticsTooltip.textContent =
-                "No recorded income";
+                defaultMessage;
 
         };
 
         point.addEventListener(
-            "pointerenter",
-            showPoint
+            "pointerenter", showPoint
         );
 
         point.addEventListener(
-            "pointerleave",
-            resetPoint
+            "pointerleave", resetPoint
         );
 
         point.addEventListener(
-            "focus",
-            showPoint
+            "focus", showPoint
         );
 
         point.addEventListener(
-            "blur",
-            resetPoint
+            "blur", resetPoint
         );
 
         point.addEventListener(
-            "click",
-            showPoint
+            "click", showPoint
         );
 
     });
@@ -2111,21 +2332,18 @@ analyticsFilters.forEach(button => {
 
         analyticsFilters.forEach(filter => {
 
-            filter.classList.remove("active");
+            const active = filter === button;
+
+            filter.classList.toggle(
+                "active", active
+            );
 
             filter.setAttribute(
                 "aria-pressed",
-                "false"
+                String(active)
             );
 
         });
-
-        button.classList.add("active");
-
-        button.setAttribute(
-            "aria-pressed",
-            "true"
-        );
 
         renderIncomeAnalytics(
             button.dataset.period
@@ -2135,11 +2353,7 @@ analyticsFilters.forEach(button => {
 
 });
 
-// INITIAL CHART
-
-renderIncomeAnalytics("7");
-
-console.log("ULTRON V6 Income Analytics Ready");
+clearIncomeAnalytics();
 
 // =====================================
 // ULTRON V6 - RANK BANNER CONTROLLER
@@ -2243,7 +2457,7 @@ function renderDemoRankBanner(rankName) {
 
     document.getElementById(
         "rank-banner-number"
-    ).textContent = "DEMO RANK " +
+    ).textContent = "Preview Rank " +
         String(rank.number).padStart(2, "0");
 
     dashboardRankBanner.hidden = false;
@@ -2454,8 +2668,8 @@ let ultronDemoNotifications = [
     {
         id: 1,
         title: "Welcome to ULTRON",
-        message: "Explore your interactive demo dashboard.",
-        time: "Demo notification",
+        message: "Explore your ULTRON dashboard.",
+        time: "Sample notification",
         icon: "✦",
         color: "#00d9ff",
         read: false
@@ -2465,7 +2679,7 @@ let ultronDemoNotifications = [
         id: 2,
         title: "Dashboard Updated",
         message: "New analytics and dashboard features are available.",
-        time: "Demo notification",
+        time: "Sample notification",
         icon: "◆",
         color: "#a855f7",
         read: false
@@ -2475,7 +2689,7 @@ let ultronDemoNotifications = [
         id: 3,
         title: "Security Reminder",
         message: "Never share your password or wallet recovery phrase.",
-        time: "Demo notification",
+        time: "Sample notification",
         icon: "⚿",
         color: "#00ff9d",
         read: false
@@ -2752,7 +2966,10 @@ function identifyPrivateBalances() {
 
         const value = element.textContent.trim();
 
-        if (/^\$\s*[\d,.]+$/.test(value)) {
+        if (
+    /^\$\s*[\d,.]+$/.test(value) ||
+    /^[\d,.]+\s*USDT$/.test(value)
+   ) {
 
             element.setAttribute(
                 "data-private-balance",
@@ -3628,7 +3845,10 @@ function renderAdminAuditLogs(logs = adminAuditLogs) {
 
         let actionText = log.action;
 
-        if (log.action === "TEST_ACCOUNT_STATUS_CHANGED") {
+        if (
+    log.action === "TEST_ACCOUNT_STATUS_CHANGED" ||
+    log.action === "MEMBER_STATUS_CHANGED"
+   ) {
 
             const memberId = log.details?.member_id || "—";
 
@@ -4022,7 +4242,13 @@ function renderAdminMembers(records = adminMemberRecords) {
 
         // TEST ACCOUNT STATUS BUTTON
 
-        if (member.member_id === "UL100001") {
+       if (
+            adminAccessToken &&
+            authenticatedAdmin?.role === "SUPER_ADMIN" &&
+            authenticatedAdmin?.status === "ACTIVE" &&
+            /^UL[0-9]{6}$/.test(member.member_id) &&
+            ["ACTIVE", "BLOCKED"].includes(member.status)
+           ) {
 
             const statusButton = document.createElement("button");
 
@@ -4350,23 +4576,21 @@ async function viewAdminMemberDetails(memberId) {
 
 }
 
-// LOCAL TEST ACCOUNT STATUS UPDATE
+// MEMBER STATUS UPDATE
 
 async function updateTestAccountStatus(memberId, newStatus) {
 
     if (
         !adminAccessToken ||
-        authenticatedAdmin?.role !== "SUPER_ADMIN"
+        authenticatedAdmin?.role !== "SUPER_ADMIN" ||
+        authenticatedAdmin?.status !== "ACTIVE"
     ) {
         return;
     }
 
-    if (memberId !== "UL100001") {
-
-        alert("Account management not permitted.");
-
+    if (!/^UL[0-9]{6}$/.test(memberId)) {
+        alert("Invalid Member ID.");
         return;
-
     }
 
     if (!["ACTIVE", "BLOCKED"].includes(newStatus)) {
@@ -4380,7 +4604,7 @@ async function updateTestAccountStatus(memberId, newStatus) {
         : "Unblock";
 
     const confirmed = confirm(
-        `${action} test account ${memberId}?`
+        `${action} member ${memberId}?`
     );
 
     if (!confirmed) return;
@@ -4409,14 +4633,14 @@ async function updateTestAccountStatus(memberId, newStatus) {
         }
 
         if (!response.ok || !data.success) {
-
-            throw new Error("Account status update failed");
-
+            alert(data.message || "Account status update failed.");
+            return;
         }
 
         alert(data.message);
 
         await loadAdminMembers();
+        await loadAdminMemberStatistics();
 
     } catch (error) {
 
@@ -4424,7 +4648,7 @@ async function updateTestAccountStatus(memberId, newStatus) {
             return;
         }
 
-        alert("Unable to update test account status.");
+        alert("Unable to update member status.");
 
     }
 
@@ -4502,7 +4726,9 @@ function renderUltronTransferBalance() {
         `Available Balance: ${amount}`
     );
 
-    updateBalanceVisibility();
+       updateBalanceVisibility();
+
+    renderUltronTransferPreview();
 }
 
 // RENDER WALLET BALANCES
@@ -5024,17 +5250,17 @@ ultronDepositForm.addEventListener(
       return;
     }
 
-        if (
-    !/^sim-wallet-[0-9a-f]{40}$/.test(address) ||
-    !/^sim-tx-[0-9a-f]{64}$/.test(hash)
+      if (
+    !/^0x[0-9a-fA-F]{40}$/.test(address) ||
+    !/^0x[0-9a-fA-F]{64}$/.test(hash)
 ) {
 
-            setUltronDepositMessage(
-               "Enter valid simulation wallet and transaction references."
-            );
+    setUltronDepositMessage(
+        "Enter valid test wallet address and transaction hash."
+    );
 
-            return;
-        }
+    return;
+}
 
         if (!confirmed) {
 
@@ -5239,6 +5465,21 @@ function adminDepositElement(id) {
     return document.getElementById(id);
 }
 
+function formatUltronDepositReference(value) {
+
+    const reference = String(value || "");
+
+    if (/^sim-wallet-[0-9a-f]{40}$/.test(reference)) {
+        return "0x" + reference.slice(11);
+    }
+
+    if (/^sim-tx-[0-9a-f]{64}$/.test(reference)) {
+        return "0x" + reference.slice(7);
+    }
+
+    return reference;
+}
+
 function setAdminDepositText(id, value) {
     adminDepositElement(id).textContent = value;
 }
@@ -5386,12 +5627,18 @@ function renderAdminDepositRecords() {
         );
 
         const searchable = [
-            deposit.id,
-            deposit.member?.member_id,
-            deposit.member?.full_name,
-            deposit.transaction_hash,
-            deposit.wallet_address
-        ].join(" ").toLowerCase();
+                 deposit.id,
+                 deposit.member?.member_id,
+                 deposit.member?.full_name,
+                 deposit.transaction_hash,
+                 deposit.wallet_address,
+              formatUltronDepositReference(
+                 deposit.transaction_hash
+            ),
+              formatUltronDepositReference(
+                deposit.wallet_address
+          )
+              ].join(" ").toLowerCase();
 
         return (
             (!search || searchable.includes(search)) &&
@@ -5497,7 +5744,7 @@ async function loadAdminDeposits() {
 
     setAdminDepositText(
         "admin-deposit-list-message",
-        "Loading simulation records..."
+        "Loading records..."
     );
 
     try {
@@ -5697,13 +5944,17 @@ async function loadAdminDepositDetails(depositId) {
 
         }
 
-        adminDepositElement(
+       adminDepositElement(
             "admin-review-wallet"
-        ).value = deposit.wallet_address;
+        ).value = formatUltronDepositReference(
+             deposit.wallet_address
+         );
 
         adminDepositElement(
             "admin-review-hash"
-        ).value = deposit.transaction_hash;
+        ).value = formatUltronDepositReference(
+             deposit.transaction_hash
+         );
 
         adminDepositElement(
             "admin-deposit-remarks"
@@ -5711,7 +5962,7 @@ async function loadAdminDepositDetails(depositId) {
 
         setAdminDepositText(
             "admin-deposit-review-message",
-            "Simulation record loaded."
+            "Record loaded successfully."
         );
 
         updateAdminDepositReviewButtons();
@@ -6988,3 +7239,2296 @@ document.getElementById(
 });
 
 console.log("ULTRON V17 Admin Network Ready");
+
+// ==========================================
+// ULTRON V18 - MEMBER WITHDRAWAL SYSTEM
+// SIMULATION ONLY - NO REAL FUNDS
+// ==========================================
+
+let ultronWithdrawalRequest = 0;
+let ultronWithdrawalReady = false;
+let ultronWithdrawalBusy = false;
+let ultronWithdrawalAvailable = 0n;
+let ultronWithdrawalAttempt = null;
+
+function withdrawalElement(id) {
+    return document.getElementById(id);
+}
+
+function setWithdrawalText(id, value) {
+
+    const element = withdrawalElement(id);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+function setWithdrawalMessage(message, isError = false) {
+
+    const element = withdrawalElement(
+        "withdrawal-message"
+    );
+
+    if (!element) return;
+
+    element.textContent = message;
+    element.hidden = !message;
+
+    element.style.color = isError
+        ? "#ff647c"
+        : "#00ff9d";
+}
+
+function withdrawalUnits(value) {
+
+    const text = String(value ?? "");
+
+    if (!/^\d{1,16}(\.\d{1,8})?$/.test(text)) {
+        throw new Error("Invalid amount");
+    }
+
+    const [whole, fraction = ""] = text.split(".");
+
+    return BigInt(whole) * 100000000n +
+        BigInt(fraction.padEnd(8, "0"));
+}
+
+function withdrawalFormat(value, currency = "USDT") {
+
+    if (value == null) return "--";
+
+    try {
+
+        const units = withdrawalUnits(value);
+
+        return withdrawalFormatUnits(units, currency);
+
+    } catch {
+
+        return "--";
+
+    }
+}
+
+
+function withdrawalFormatUnits(units, currency = "USDT") {
+
+    const whole = units / 100000000n;
+
+    const fraction = (units % 100000000n)
+        .toString()
+        .padStart(8, "0")
+        .replace(/0+$/, "")
+        .padEnd(2, "0");
+
+    return `${whole.toLocaleString("en-US")}.${fraction} ${currency}`;
+}
+
+
+function getWithdrawalCurrency() {
+
+    return withdrawalElement(
+        "withdrawal-currency"
+    )?.value === "UTR" ? "UTR" : "USDT";
+
+}
+
+
+// ==========================================
+// WITHDRAWAL AMOUNT SUMMARY
+// ==========================================
+
+// ==========================================
+// WITHDRAWAL FORM CONTROL
+// ==========================================
+
+function updateWithdrawalControls() {
+
+    const disabled =
+        !ultronWithdrawalReady ||
+        ultronWithdrawalBusy ||
+        !memberAccessToken;
+
+    [
+        "withdrawal-currency",
+        "withdrawal-address",
+        "withdrawal-amount",
+        "withdrawal-submit-btn"
+
+    ].forEach(id => {
+
+        const element = withdrawalElement(id);
+
+        if (element) {
+
+            element.disabled = disabled;
+
+        }
+
+    });
+
+}
+
+function updateWithdrawalSummary() {
+
+    const input = withdrawalElement(
+        "withdrawal-amount"
+    );
+
+    const amount = input?.value || "0";
+
+    let display = "0.00 USDT";
+
+    try {
+
+        withdrawalUnits(amount);
+
+        display = withdrawalFormat(amount);
+
+    } catch {
+        // Invalid input
+    }
+
+    setWithdrawalText(
+        "withdrawal-summary-amount",
+        display
+    );
+
+    setWithdrawalText(
+        "withdrawal-summary-fee",
+        "0.00 USDT"
+    );
+
+    setWithdrawalText(
+        "withdrawal-summary-net",
+        display
+    );
+}
+
+
+// ==========================================
+// WITHDRAWAL HISTORY
+// ==========================================
+
+function showWithdrawalHistoryMessage(message) {
+
+    const body = withdrawalElement(
+        "withdrawal-history-body"
+    );
+
+    if (!body) return;
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 10;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    body.replaceChildren(row);
+}
+
+function renderUltronWithdrawalHistory(history) {
+
+    const body = withdrawalElement(
+        "withdrawal-history-body"
+    );
+
+    if (!body) return;
+
+    body.replaceChildren();
+
+    if (!Array.isArray(history) || !history.length) {
+
+        showWithdrawalHistoryMessage(
+            "No withdrawal records available."
+        );
+
+        return;
+    }
+
+    history.forEach(item => {
+
+        const date = new Date(item.created_at);
+
+        const dateText = Number.isNaN(date.getTime())
+            ? "--"
+            : date.toLocaleString("en-GB", {
+                timeZone: "Asia/Kolkata"
+            });
+
+        const values = [
+            item.id,
+            dateText,
+            item.currency,
+            withdrawalFormat(item.amount),
+            withdrawalFormat(item.fee_amount),
+            withdrawalFormat(item.amount),
+            item.wallet_address,
+            item.status,
+            item.transaction_hash || "--",
+            item.admin_remark || "--"
+        ];
+
+        const row = document.createElement("tr");
+
+        values.forEach((value, index) => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = String(value ?? "--");
+
+            if (index === 7) {
+
+                const statusColors = {
+                    PENDING: "#ffcc00",
+                    APPROVED: "#00ff9d",
+                    REJECTED: "#ff647c"
+                };
+
+                cell.style.color =
+                    statusColors[item.status] || "";
+
+                cell.style.fontWeight = "600";
+            }
+
+            row.appendChild(cell);
+
+        });
+
+        body.appendChild(row);
+
+    });
+}
+
+
+// ==========================================
+// CLEAR WITHDRAWAL DATA
+// ==========================================
+
+function clearUltronWithdrawal() {
+
+    ultronWithdrawalRequest++;
+    ultronWithdrawalReady = false;
+    ultronWithdrawalBusy = false;
+    ultronWithdrawalAvailable = 0n;
+    ultronWithdrawalAttempt = null;
+
+    [
+        "withdrawal-available-balance",
+        "withdrawal-total-balance",
+        "withdrawal-pending-balance",
+        "withdrawal-locked-balance",
+        "withdrawal-total-withdrawn"
+    ].forEach(id => {
+
+        setWithdrawalText(id, "--");
+
+    });
+
+    withdrawalElement(
+        "withdrawal-request-form"
+    )?.reset();
+
+    updateWithdrawalSummary();
+    updateWithdrawalControls();
+
+    setWithdrawalMessage("");
+
+    showWithdrawalHistoryMessage(
+        "Withdrawal data not loaded."
+    );
+}
+
+
+// ==========================================
+// LOAD WITHDRAWAL DASHBOARD
+// ==========================================
+
+async function loadUltronWithdrawal() {
+
+    if (!memberAccessToken || !authenticatedMember) {
+        clearUltronWithdrawal();
+        return;
+    }
+
+    const token = memberAccessToken;
+    const requestId = ++ultronWithdrawalRequest;
+
+    ultronWithdrawalReady = false;
+
+    updateWithdrawalControls();
+
+    setWithdrawalMessage(
+        "Loading withdrawal data..."
+    );
+
+    try {
+
+        const response = await fetch(
+            "/api/withdrawal/dashboard",
+            {
+                method: "GET",
+                cache: "no-store",
+
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            requestId !== ultronWithdrawalRequest ||
+            token !== memberAccessToken
+        ) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true ||
+            !Array.isArray(data.history)
+        ) {
+
+            throw new Error(
+                data.message ||
+                "Unable to load withdrawal data."
+            );
+        }
+
+        ultronWithdrawalAvailable =
+            withdrawalUnits(data.available_balance);
+
+        const stats = data.stats || data;
+
+        setWithdrawalText(
+            "withdrawal-available-balance",
+            withdrawalFormat(data.available_balance)
+        );
+
+        setWithdrawalText(
+            "withdrawal-total-balance",
+            withdrawalFormat(data.total_balance)
+        );
+
+        setWithdrawalText(
+            "withdrawal-locked-balance",
+            withdrawalFormat(data.locked_balance)
+        );
+
+        setWithdrawalText(
+            "withdrawal-pending-balance",
+            withdrawalFormat(stats.pending_amount)
+        );
+
+        setWithdrawalText(
+            "withdrawal-total-withdrawn",
+            withdrawalFormat(stats.total_withdrawn)
+        );
+
+        renderUltronWithdrawalHistory(data.history);
+
+        ultronWithdrawalReady = true;
+
+        setWithdrawalMessage("");
+
+    } catch (error) {
+
+        if (
+            requestId !== ultronWithdrawalRequest ||
+            token !== memberAccessToken
+        ) return;
+
+        ultronWithdrawalReady = false;
+        ultronWithdrawalAvailable = 0n;
+
+        [
+            "withdrawal-available-balance",
+            "withdrawal-total-balance",
+            "withdrawal-pending-balance",
+            "withdrawal-locked-balance",
+            "withdrawal-total-withdrawn"
+        ].forEach(id => {
+
+            setWithdrawalText(id, "--");
+
+        });
+
+        showWithdrawalHistoryMessage(
+            "Withdrawal history unavailable."
+        );
+
+        setWithdrawalMessage(
+            error.message,
+            true
+        );
+
+    } finally {
+
+        if (
+            requestId === ultronWithdrawalRequest &&
+            token === memberAccessToken
+        ) {
+
+            updateWithdrawalControls();
+
+        }
+    }
+}
+
+
+// ==========================================
+// SUBMIT WITHDRAWAL REQUEST
+// ==========================================
+
+withdrawalElement("withdrawal-request-form")
+    ?.addEventListener("submit", async function (event) {
+
+    event.preventDefault();
+
+    if (
+        !memberAccessToken ||
+        !authenticatedMember ||
+        !ultronWithdrawalReady ||
+        ultronWithdrawalBusy
+    ) return;
+
+    const address = withdrawalElement(
+        "withdrawal-address"
+    ).value.trim();
+
+    const amount = withdrawalElement(
+        "withdrawal-amount"
+    ).value.trim();
+
+    if (
+        !/^0x[0-9a-fA-F]{40}$/.test(address) ||
+        /^0x0{40}$/.test(address)
+    ) {
+
+        setWithdrawalMessage(
+            "Please enter a valid BEP20 wallet address.",
+            true
+        );
+
+        return;
+    }
+
+    let amountUnits;
+
+    try {
+
+        amountUnits = withdrawalUnits(amount);
+
+    } catch {
+
+        setWithdrawalMessage(
+            "Please enter a valid withdrawal amount.",
+            true
+        );
+
+        return;
+    }
+
+    if (amountUnits < 500000000n) {
+
+        setWithdrawalMessage(
+            `Minimum withdrawal is 5 ${getWithdrawalCurrency()}.`,
+            true
+        );
+
+        return;
+    }
+
+    if (
+        amountUnits > ultronWithdrawalAvailable &&
+        !ultronWithdrawalAttempt
+    ) {
+
+        setWithdrawalMessage(
+            "Insufficient available balance.",
+            true
+        );
+
+        return;
+    }
+
+    const token = memberAccessToken;
+
+    const currency = getWithdrawalCurrency();
+
+    const fingerprint =
+       `${currency}:${amountUnits}:${address.toLowerCase()}`;
+
+    if (
+        ultronWithdrawalAttempt &&
+        ultronWithdrawalAttempt.fingerprint !== fingerprint
+    ) {
+
+        setWithdrawalMessage(
+            "Retry the previous request with the same currency, amount and address.",
+            true
+        );
+
+        return;
+    }
+
+    if (!ultronWithdrawalAttempt) {
+
+        if (!window.confirm(
+            `Submit simulated withdrawal of ${amount} ${currency}? No real funds will be transferred.`
+        )) return;
+
+        ultronWithdrawalAttempt = {
+            fingerprint,
+            key: crypto.randomUUID()
+        };
+    }
+
+    ultronWithdrawalBusy = true;
+
+    updateWithdrawalControls();
+
+    setWithdrawalMessage(
+        "Submitting withdrawal request..."
+    );
+
+    try {
+
+        const response = await fetch(
+            "/api/withdrawal/request",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+
+                body: JSON.stringify({
+
+    amount: amount,
+
+    currency: currency,
+
+    wallet_address: address,
+
+    idempotency_key:
+        ultronWithdrawalAttempt.key
+
+})
+            }
+        );
+
+        const data = await response.json();
+
+        if (token !== memberAccessToken) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true
+        ) {
+
+            if ([400, 409].includes(response.status)) {
+                ultronWithdrawalAttempt = null;
+            }
+
+            throw new Error(
+                data.message ||
+                "Withdrawal request failed."
+            );
+        }
+
+        ultronWithdrawalAttempt = null;
+
+        withdrawalElement(
+            "withdrawal-request-form"
+        ).reset();
+
+        updateWithdrawalSummary();
+
+        await loadUltronWithdrawal();
+
+        if (token !== memberAccessToken) return;
+
+        loadUltronWallets();
+
+        setWithdrawalMessage(
+            ultronWithdrawalReady
+                ? "Withdrawal request received. Check your withdrawal history."
+                : "Request received. Reopen this page to refresh your balance."
+        );
+
+    } catch (error) {
+
+        if (token !== memberAccessToken) return;
+
+        setWithdrawalMessage(
+            error.message +
+            (ultronWithdrawalAttempt
+                ? " Retry using the same amount and address."
+                : ""),
+            true
+        );
+
+    } finally {
+
+        if (token === memberAccessToken) {
+
+            ultronWithdrawalBusy = false;
+
+            updateWithdrawalControls();
+
+        }
+    }
+
+});
+
+
+// ==========================================
+// WITHDRAWAL INPUT EVENT
+// ==========================================
+
+withdrawalElement("withdrawal-amount")
+    ?.addEventListener(
+        "input",
+        updateWithdrawalSummary
+    );
+
+clearUltronWithdrawal();
+
+console.log("ULTRON V18 Withdrawal System Ready");
+
+// =========================================
+// ULTRON ADMIN WITHDRAWAL MANAGEMENT
+// SIMULATION ONLY
+// =========================================
+
+let adminWithdrawalRecords = [];
+let adminWithdrawalSelected = null;
+let adminWithdrawalOffset = 0;
+let adminWithdrawalRequestId = 0;
+let adminWithdrawalLoading = false;
+let adminWithdrawalBusy = false;
+let adminWithdrawalHasMore = false;
+
+const ADMIN_WITHDRAWAL_LIMIT = 50;
+
+
+// ELEMENT HELPER
+
+function adminWithdrawalElement(id) {
+    return document.getElementById(id);
+}
+
+
+// TEXT HELPER
+
+function setAdminWithdrawalText(id, value) {
+
+    const element = adminWithdrawalElement(id);
+
+    if (element) {
+        element.textContent = value;
+    }
+
+}
+
+
+// INPUT HELPER
+
+function setAdminWithdrawalValue(id, value) {
+
+    const element = adminWithdrawalElement(id);
+
+    if (element) {
+        element.value = value;
+    }
+
+}
+
+
+// MESSAGE HELPER
+
+function setAdminWithdrawalMessage(id, message, error = false) {
+
+    const element = adminWithdrawalElement(id);
+
+    if (!element) return;
+
+    element.textContent = message || "";
+    element.hidden = !message;
+
+    element.style.color = error
+        ? "#ff5577"
+        : "#00ff9d";
+
+}
+
+
+// AMOUNT FORMAT
+
+function formatAdminWithdrawalAmount(value, currency = "USDT") {
+
+    return withdrawalFormat(value, currency);
+
+}
+
+
+// TABLE MESSAGE
+
+function showAdminWithdrawalTableMessage(message) {
+
+    const body = adminWithdrawalElement(
+        "admin-withdrawal-table-body"
+    );
+
+    if (!body) return;
+
+    body.replaceChildren();
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 14;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    body.appendChild(row);
+
+}
+
+
+// UPDATE BUTTONS
+
+function updateAdminWithdrawalControls() {
+
+    const authenticated = Boolean(
+        adminAccessToken && authenticatedAdmin
+    );
+
+    const disabled =
+        !authenticated ||
+        adminWithdrawalLoading ||
+        adminWithdrawalBusy;
+
+    const canReview =
+        !disabled &&
+        adminWithdrawalSelected &&
+        adminWithdrawalSelected.status === "PENDING";
+
+        const hashInput = adminWithdrawalElement(
+        "admin-withdrawal-hash"
+          );
+
+         if (hashInput) {
+
+        hashInput.readOnly = !canReview;
+
+    }
+
+    const controls = {
+
+        "admin-withdrawal-search-btn": disabled,
+
+        "admin-withdrawal-reset-btn": disabled,
+
+        "admin-withdrawal-prev-btn":
+            disabled || adminWithdrawalOffset === 0,
+
+        "admin-withdrawal-next-btn":
+            disabled || !adminWithdrawalHasMore,
+
+        "admin-withdrawal-approve-btn": !canReview,
+
+        "admin-withdrawal-reject-btn": !canReview,
+
+        "admin-withdrawal-remarks": !canReview,
+
+        "admin-withdrawal-clear-btn":
+            disabled || !adminWithdrawalSelected
+
+    };
+
+    Object.entries(controls).forEach(([id, state]) => {
+
+        const element = adminWithdrawalElement(id);
+
+        if (element) {
+            element.disabled = Boolean(state);
+        }
+
+    });
+
+}
+
+
+// CLEAR SELECTED REQUEST
+
+function clearAdminWithdrawalSelection() {
+
+    adminWithdrawalSelected = null;
+
+    setAdminWithdrawalValue(
+        "admin-selected-withdrawal",
+        "No withdrawal selected"
+    );
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-wallet",
+        "Not available"
+    );
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-hash",
+        ""
+    );
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-remarks",
+        ""
+    );
+
+    [
+        "member",
+        "currency",
+        "network",
+        "status",
+        "amount",
+        "rate",
+        "deduction",
+        "fee",
+        "net"
+    ].forEach(field => {
+
+        setAdminWithdrawalText(
+            "admin-withdrawal-review-" + field,
+            "--"
+        );
+
+    });
+
+    setAdminWithdrawalMessage(
+        "admin-withdrawal-review-message",
+        ""
+    );
+
+    updateAdminWithdrawalControls();
+
+}
+
+
+// CLEAR STATISTICS
+
+function clearAdminWithdrawalStatistics() {
+
+    [
+        "total",
+        "pending-amount",
+        "total-requests",
+        "pending",
+        "approved",
+        "rejected"
+    ].forEach(field => {
+
+        setAdminWithdrawalText(
+            "admin-withdrawal-" + field,
+            "--"
+        );
+
+    });
+
+}
+
+
+// CLEAR ALL DATA
+
+function clearAdminWithdrawalData() {
+
+    adminWithdrawalRequestId++;
+
+    adminWithdrawalRecords = [];
+    adminWithdrawalOffset = 0;
+    adminWithdrawalLoading = false;
+    adminWithdrawalBusy = false;
+    adminWithdrawalHasMore = false;
+
+    clearAdminWithdrawalSelection();
+    clearAdminWithdrawalStatistics();
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-search",
+        ""
+    );
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-currency",
+        "all"
+    );
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-status",
+        "all"
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-pagination-info",
+        "--"
+    );
+
+    setAdminWithdrawalMessage(
+        "admin-withdrawal-list-message",
+        ""
+    );
+
+    showAdminWithdrawalTableMessage(
+        "Withdrawal data not loaded."
+    );
+
+    updateAdminWithdrawalControls();
+
+}
+
+
+// RENDER STATISTICS
+
+function renderAdminWithdrawalStatistics(data) {
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-total",
+        formatAdminWithdrawalAmount(
+            data.approved_amount
+        )
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-pending-amount",
+        formatAdminWithdrawalAmount(
+            data.pending_amount
+        )
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-total-requests",
+        data.total_requests ?? "--"
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-pending",
+        data.pending_requests ?? "--"
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-approved",
+        data.approved_requests ?? "--"
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-rejected",
+        data.rejected_requests ?? "--"
+    );
+
+}
+
+
+// SELECT WITHDRAWAL
+
+function selectAdminWithdrawal(record) {
+
+    if (
+        !adminAccessToken ||
+        !authenticatedAdmin ||
+        adminWithdrawalLoading ||
+        adminWithdrawalBusy
+    ) return;
+
+    clearAdminWithdrawalSelection();
+
+    adminWithdrawalSelected = record;
+
+    const currency = record.currency;
+
+    setAdminWithdrawalValue(
+        "admin-selected-withdrawal",
+        record.request_id
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-review-member",
+        record.member_id
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-review-currency",
+        currency
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-review-network",
+        record.network
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-review-status",
+        record.status
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-review-amount",
+        formatAdminWithdrawalAmount(
+            record.amount,
+            currency
+        )
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-review-rate",
+        "1 " + currency + " = " +
+        record.conversion_rate + " USDT"
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-review-deduction",
+        formatAdminWithdrawalAmount(
+            record.converted_amount,
+            "USDT"
+        )
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-review-fee",
+        formatAdminWithdrawalAmount(
+            record.fee_amount,
+            currency
+        )
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-review-net",
+        formatAdminWithdrawalAmount(
+            record.receiving_amount,
+            currency
+        )
+    );
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-wallet",
+        record.wallet_address
+    );
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-hash",
+        record.transaction_hash || ""
+    );
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-remarks",
+        record.admin_remark || ""
+    );
+
+    updateAdminWithdrawalControls();
+
+    adminWithdrawalElement(
+        "admin-withdrawal-review-panel"
+    )?.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+
+// RENDER WITHDRAWAL TABLE
+
+function renderAdminWithdrawalTable(records) {
+
+    const body = adminWithdrawalElement(
+        "admin-withdrawal-table-body"
+    );
+
+    if (!body) return;
+
+    body.replaceChildren();
+
+    if (!records.length) {
+
+        showAdminWithdrawalTableMessage(
+            "No withdrawal records available."
+        );
+
+        return;
+
+    }
+
+    records.forEach(record => {
+
+        const row = document.createElement("tr");
+
+        const currency = record.currency;
+
+        const date = new Date(
+            record.created_at
+        ).toLocaleString("en-IN", {
+            timeZone: "Asia/Kolkata"
+        });
+
+        const values = [
+
+            record.request_id,
+
+            record.member_id,
+
+            date,
+
+            currency,
+
+            record.network,
+
+            record.wallet_address,
+
+            formatAdminWithdrawalAmount(
+                record.amount,
+                currency
+            ),
+
+            formatAdminWithdrawalAmount(
+                record.converted_amount,
+                "USDT"
+            ),
+
+            formatAdminWithdrawalAmount(
+                record.fee_amount,
+                currency
+            ),
+
+            formatAdminWithdrawalAmount(
+                record.receiving_amount,
+                currency
+            ),
+
+            record.status,
+
+            record.transaction_hash || "--",
+
+            record.admin_remark || "--"
+
+        ];
+
+        values.forEach((value, index) => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value ?? "--";
+
+            if (index === 10) {
+
+                const colors = {
+                    PENDING: "#ffd700",
+                    APPROVED: "#00ff9d",
+                    REJECTED: "#ff5577"
+                };
+
+                cell.style.color =
+                    colors[record.status] || "";
+
+            }
+
+            row.appendChild(cell);
+
+        });
+
+        const actionCell = document.createElement("td");
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "portal-submit";
+
+        button.textContent =
+            record.status === "PENDING"
+                ? "Review"
+                : "View";
+
+        button.addEventListener("click", () => {
+
+            selectAdminWithdrawal(record);
+
+        });
+
+        actionCell.appendChild(button);
+        row.appendChild(actionCell);
+        body.appendChild(row);
+
+    });
+
+}
+
+
+// LOAD WITHDRAWALS FROM BACKEND
+
+async function loadAdminWithdrawals(offset = 0) {
+
+    if (!adminAccessToken || !authenticatedAdmin) {
+
+        clearAdminWithdrawalData();
+        return;
+
+    }
+
+    if (adminWithdrawalBusy) return;
+
+    const token = adminAccessToken;
+
+    const requestId = ++adminWithdrawalRequestId;
+
+    adminWithdrawalLoading = true;
+    adminWithdrawalHasMore = false;
+
+    clearAdminWithdrawalSelection();
+    clearAdminWithdrawalStatistics();
+
+    setAdminWithdrawalMessage(
+        "admin-withdrawal-list-message",
+        ""
+    );
+
+    setAdminWithdrawalText(
+        "admin-withdrawal-pagination-info",
+        "--"
+    );
+
+    showAdminWithdrawalTableMessage(
+        "Loading withdrawal records..."
+    );
+
+    updateAdminWithdrawalControls();
+
+    try {
+
+        const search = adminWithdrawalElement(
+            "admin-withdrawal-search"
+        ).value.trim();
+
+        const status = adminWithdrawalElement(
+            "admin-withdrawal-status"
+        ).value.toUpperCase();
+
+        const currency = adminWithdrawalElement(
+            "admin-withdrawal-currency"
+        ).value.toUpperCase();
+
+        const params = new URLSearchParams({
+
+            status: status,
+
+            search: search,
+
+            currency: currency,
+
+            limit: String(ADMIN_WITHDRAWAL_LIMIT),
+
+            offset: String(offset)
+
+        });
+
+        const response = await fetch(
+            "/api/admin/withdrawals?" + params.toString(),
+            {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            requestId !== adminWithdrawalRequestId ||
+            token !== adminAccessToken
+        ) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true ||
+            !Array.isArray(data.requests)
+        ) {
+
+            throw new Error(
+                data.message ||
+                "Unable to load withdrawal records."
+            );
+
+        }
+
+        adminWithdrawalRecords = data.requests;
+
+        adminWithdrawalOffset = offset;
+
+        adminWithdrawalHasMore =
+            data.has_more === true;
+
+        renderAdminWithdrawalStatistics(data);
+
+        renderAdminWithdrawalTable(
+            adminWithdrawalRecords
+        );
+
+        const total = data.filtered_count;
+
+        const start = adminWithdrawalRecords.length
+            ? offset + 1
+            : 0;
+
+        const end = adminWithdrawalRecords.length
+            ? offset + adminWithdrawalRecords.length
+            : 0;
+
+        setAdminWithdrawalText(
+            "admin-withdrawal-pagination-info",
+            `Showing ${start}-${end} of ${total} records`
+        );
+
+    } catch (error) {
+
+        if (
+            requestId !== adminWithdrawalRequestId ||
+            token !== adminAccessToken
+        ) return;
+
+        adminWithdrawalRecords = [];
+        adminWithdrawalHasMore = false;
+
+        showAdminWithdrawalTableMessage(
+            "Withdrawal records unavailable."
+        );
+
+        setAdminWithdrawalMessage(
+            "admin-withdrawal-list-message",
+            error.message,
+            true
+        );
+
+    } finally {
+
+        if (
+            requestId === adminWithdrawalRequestId &&
+            token === adminAccessToken
+        ) {
+
+            adminWithdrawalLoading = false;
+
+            updateAdminWithdrawalControls();
+
+        }
+
+    }
+
+}
+
+
+// APPROVE OR REJECT WITHDRAWAL
+
+async function reviewAdminWithdrawal(action) {
+
+    if (
+        !adminAccessToken ||
+        !authenticatedAdmin ||
+        !adminWithdrawalSelected ||
+        adminWithdrawalSelected.status !== "PENDING" ||
+        adminWithdrawalLoading ||
+        adminWithdrawalBusy
+    ) return;
+
+    if (!["APPROVE", "REJECT"].includes(action)) return;
+
+    const record = adminWithdrawalSelected;
+
+    const token = adminAccessToken;
+
+    const remark = adminWithdrawalElement(
+        "admin-withdrawal-remarks"
+    ).value.trim();
+
+    if (remark.length > 1000) {
+
+        setAdminWithdrawalMessage(
+            "admin-withdrawal-review-message",
+            "Review remarks are too long.",
+            true
+        );
+
+        return;
+
+    }
+
+    let transactionHash = null;
+
+if (action === "APPROVE") {
+
+    transactionHash = adminWithdrawalElement(
+        "admin-withdrawal-hash"
+    ).value.trim().toLowerCase();
+
+    if (!/^0x[0-9a-f]{64}$/.test(transactionHash)) {
+
+        setAdminWithdrawalMessage(
+            "admin-withdrawal-review-message",
+            "Please enter a valid transaction hash.",
+            true
+        );
+
+        return;
+
+    }
+
+}
+
+    const confirmed = window.confirm(
+
+        `${action} simulated withdrawal?\n\n` +
+
+        `Member: ${record.member_id}\n` +
+
+        `Amount: ${record.amount} ${record.currency}\n` +
+
+        `Wallet: ${record.wallet_address}`
+
+    );
+
+    if (!confirmed) return;
+
+    adminWithdrawalBusy = true;
+
+    updateAdminWithdrawalControls();
+
+    setAdminWithdrawalMessage(
+        "admin-withdrawal-review-message",
+        ""
+    );
+
+    try {
+
+        const response = await fetch(
+            "/api/admin/withdrawals/review",
+            {
+                method: "POST",
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    Authorization: `Bearer ${token}`
+
+                },
+
+                body: JSON.stringify({
+
+                request_id: record.request_id,
+
+                action: action,
+
+                admin_remark: remark,
+
+                transaction_hash: transactionHash
+
+           })
+
+            }
+        );
+
+        const data = await response.json();
+
+        if (token !== adminAccessToken) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true
+        ) {
+
+            throw new Error(
+                data.message ||
+                "Withdrawal review failed."
+            );
+
+        }
+
+        adminWithdrawalBusy = false;
+
+        await loadAdminWithdrawals(0);
+
+        if (token !== adminAccessToken) return;
+
+        setAdminWithdrawalMessage(
+            "admin-withdrawal-review-message",
+
+            action === "APPROVE"
+
+                ? "Simulated withdrawal approved successfully."
+
+                : "Withdrawal rejected. Locked balance released."
+        );
+
+    } catch (error) {
+
+        if (token !== adminAccessToken) return;
+
+        clearAdminWithdrawalSelection();
+
+        setAdminWithdrawalMessage(
+            "admin-withdrawal-review-message",
+            error.message + " Refresh records before retrying.",
+            true
+        );
+
+    } finally {
+
+        if (token === adminAccessToken) {
+
+            adminWithdrawalBusy = false;
+
+            updateAdminWithdrawalControls();
+
+        }
+
+    }
+
+}
+
+
+// SEARCH EVENT
+
+adminWithdrawalElement(
+    "admin-withdrawal-filter-form"
+)?.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    loadAdminWithdrawals(0);
+
+});
+
+
+// RESET EVENT
+
+adminWithdrawalElement(
+    "admin-withdrawal-filter-form"
+)?.addEventListener("reset", event => {
+
+    event.preventDefault();
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-search",
+        ""
+    );
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-currency",
+        "all"
+    );
+
+    setAdminWithdrawalValue(
+        "admin-withdrawal-status",
+        "all"
+    );
+
+    loadAdminWithdrawals(0);
+
+});
+
+
+// PREVIOUS PAGE
+
+adminWithdrawalElement(
+    "admin-withdrawal-prev-btn"
+)?.addEventListener("click", () => {
+
+    loadAdminWithdrawals(
+        Math.max(
+            0,
+            adminWithdrawalOffset -
+            ADMIN_WITHDRAWAL_LIMIT
+        )
+    );
+
+});
+
+
+// NEXT PAGE
+
+adminWithdrawalElement(
+    "admin-withdrawal-next-btn"
+)?.addEventListener("click", () => {
+
+    if (adminWithdrawalHasMore) {
+
+        loadAdminWithdrawals(
+            adminWithdrawalOffset +
+            ADMIN_WITHDRAWAL_LIMIT
+        );
+
+    }
+
+});
+
+
+// APPROVE EVENT
+
+adminWithdrawalElement(
+    "admin-withdrawal-approve-btn"
+)?.addEventListener("click", () => {
+
+    reviewAdminWithdrawal("APPROVE");
+
+});
+
+
+// REJECT EVENT
+
+adminWithdrawalElement(
+    "admin-withdrawal-reject-btn"
+)?.addEventListener("click", () => {
+
+    reviewAdminWithdrawal("REJECT");
+
+});
+
+
+// CLEAR EVENT
+
+adminWithdrawalElement(
+    "admin-withdrawal-clear-btn"
+)?.addEventListener("click", () => {
+
+    clearAdminWithdrawalSelection();
+
+});
+
+
+// INITIALIZE
+
+clearAdminWithdrawalData();
+
+console.log(
+    "ULTRON V18 Admin Withdrawal System Ready"
+);
+
+// ==========================================
+// ULTRON - WALLET TRANSFER ENGINE
+// SIMULATION ONLY - NO REAL FUNDS
+// ==========================================
+
+// Exact decimal conversion
+
+function ultronTransferToUnits(value) {
+
+    const text = String(value).trim();
+
+    if (!/^\d{1,16}(\.\d{1,8})?$/.test(text)) {
+        return null;
+    }
+
+    const [whole, fraction = ""] = text.split(".");
+
+    return (
+        BigInt(whole) * 100000000n +
+        BigInt(fraction.padEnd(8, "0"))
+    );
+
+}
+
+// Convert units to decimal
+
+function ultronTransferFromUnits(value) {
+
+    const whole = value / 100000000n;
+
+    const fraction = (value % 100000000n)
+        .toString()
+        .padStart(8, "0");
+
+    return `${whole}.${fraction}`;
+
+}
+
+// Transfer form elements
+
+function ultronTransferElement(id) {
+
+    return document.getElementById(id);
+
+}
+
+// Update transfer status
+
+function setUltronTransferStatus(message) {
+
+    ultronTransferElement(
+        "transfer-status"
+    ).textContent = message;
+
+}
+
+// Render transfer calculation
+
+function renderUltronTransferPreview() {
+
+    const source = ultronTransferElement(
+        "transfer-wallet"
+    );
+
+    const input = ultronTransferElement(
+        "transfer-amount"
+    );
+
+    const button = ultronTransferElement(
+        "transfer-submit"
+    );
+
+    if (!source || !input || !button) return;
+
+    const walletType = source.value.toUpperCase();
+
+    const wallet = ultronWalletData.get(walletType);
+
+    const available = wallet
+        ? ultronTransferToUnits(
+            wallet.available_balance
+        )
+        : null;
+
+    const ready = Boolean(
+        memberAccessToken &&
+        ultronIncomeTypes.includes(walletType) &&
+        wallet &&
+        wallet.is_simulation === true &&
+        wallet.currency === "USDT" &&
+        available !== null
+    );
+
+    source.disabled = ultronTransferBusy;
+
+    input.disabled = (
+        !ready || ultronTransferBusy
+    );
+
+    // Keep submission disabled until API integration
+
+    button.disabled = true;
+
+    const amount = ultronTransferToUnits(
+        input.value
+    );
+
+    let fee = 0n;
+    let net = 0n;
+
+    if (ready && amount !== null) {
+
+        // 10% fee rounded to 8 decimal places
+
+        fee = (amount + 5n) / 10n;
+
+        net = amount - fee;
+
+    }
+
+    const displayAmount =
+        ready && amount !== null
+            ? amount
+            : 0n;
+
+    ultronTransferElement(
+        "transfer-summary-amount"
+    ).textContent = formatUltronUSDT(
+        ultronTransferFromUnits(displayAmount)
+    );
+
+    ultronTransferElement(
+        "transfer-summary-fee"
+    ).textContent = formatUltronUSDT(
+        ultronTransferFromUnits(fee)
+    );
+
+    ultronTransferElement(
+        "transfer-summary-net"
+    ).textContent = formatUltronUSDT(
+        ultronTransferFromUnits(net)
+    );
+
+    updateBalanceVisibility();
+
+    if (ultronTransferBusy) {
+
+        setUltronTransferStatus(
+            "Processing transfer..."
+        );
+
+        return;
+
+    }
+
+    if (!ready) {
+
+        setUltronTransferStatus(
+            "Select an available income wallet."
+        );
+
+        return;
+
+    }
+
+    if (available < 500000000n) {
+
+        setUltronTransferStatus(
+            "Insufficient available balance."
+        );
+
+        return;
+
+    }
+
+    if (!input.value.trim()) {
+
+        setUltronTransferStatus(
+            "Enter transfer amount."
+        );
+
+        return;
+
+    }
+
+    if (amount === null) {
+
+        setUltronTransferStatus(
+            "Enter a valid amount with up to 8 decimals."
+        );
+
+        return;
+
+    }
+
+    if (amount < 500000000n) {
+
+        setUltronTransferStatus(
+            "Minimum transfer is 5 USDT."
+        );
+
+        return;
+
+    }
+
+    if (amount > available) {
+
+        setUltronTransferStatus(
+            "Insufficient available balance."
+        );
+
+        return;
+
+    }
+
+    button.disabled = false;
+
+    setUltronTransferStatus(
+    "Ready to transfer."
+   );
+
+}
+
+// ==========================================
+// TRANSFER FORM EVENTS
+// ==========================================
+
+ultronTransferElement(
+    "transfer-wallet"
+)?.addEventListener("change", () => {
+
+    ultronTransferElement(
+        "transfer-amount"
+    ).value = "";
+
+    renderUltronTransferBalance();
+
+    renderUltronTransferPreview();
+
+});
+
+ultronTransferElement(
+    "transfer-amount"
+)?.addEventListener(
+    "input",
+    renderUltronTransferPreview
+);
+
+// ==========================================
+// EXECUTE SIMULATED WALLET TRANSFER
+// ==========================================
+
+ultronTransferElement(
+    "wallet-transfer-form"
+)?.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (ultronTransferBusy) return;
+
+    const token = memberAccessToken;
+
+    const memberId = authenticatedMember?.member_id;
+
+    if (!token || !memberId) return;
+
+    const source = ultronTransferElement(
+        "transfer-wallet"
+    ).value.toUpperCase();
+
+    const input = ultronTransferElement(
+        "transfer-amount"
+    );
+
+    const amount = ultronTransferToUnits(
+        input.value
+    );
+
+    const wallet = ultronWalletData.get(source);
+
+    const available = wallet
+        ? ultronTransferToUnits(
+            wallet.available_balance
+        )
+        : null;
+
+    if (
+        !ultronIncomeTypes.includes(source) ||
+        !wallet ||
+        wallet.is_simulation !== true ||
+        wallet.currency !== "USDT" ||
+        amount === null ||
+        available === null ||
+        amount < 500000000n ||
+        amount > available
+    ) {
+
+        renderUltronTransferPreview();
+
+        return;
+
+    }
+
+    const fee = (amount + 5n) / 10n;
+
+    const net = amount - fee;
+
+    const amountText =
+        ultronTransferFromUnits(amount);
+
+    const confirmed = confirm(
+        "Confirm simulated wallet transfer?\n\n" +
+        "Amount: " +
+        formatUltronUSDT(amountText) +
+        "\nFee: " +
+        formatUltronUSDT(
+            ultronTransferFromUnits(fee)
+        ) +
+        "\nNet Transfer: " +
+        formatUltronUSDT(
+            ultronTransferFromUnits(net)
+        ) +
+        "\n\nSimulation Only - No Real Funds"
+    );
+
+    if (!confirmed) return;
+
+    // Preserve request key for safe retry
+
+    const fingerprint =
+        `${memberId}:${source}:${amountText}`;
+
+    if (
+        ultronTransferPending &&
+        ultronTransferPending.fingerprint !== fingerprint
+    ) {
+
+        alert(
+            "A previous transfer is unresolved. " +
+            "Verify its status before starting another."
+        );
+
+        return;
+
+    }
+
+    if (!ultronTransferPending) {
+
+        ultronTransferPending = {
+            fingerprint,
+            key: crypto.randomUUID()
+        };
+
+    }
+
+    ultronTransferBusy = true;
+
+    renderUltronTransferPreview();
+
+    let finalMessage = "";
+
+    try {
+
+        const response = await fetch(
+            "/api/wallet/transfer",
+            {
+                method: "POST",
+
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    source_wallet: source,
+                    amount: amountText,
+                    idempotency_key:
+                        ultronTransferPending.key
+                }),
+
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== memberAccessToken ||
+            memberId !== authenticatedMember?.member_id
+        ) return;
+
+        if (
+            !response.ok ||
+            data.success !== true ||
+            data.is_simulation !== true
+        ) {
+
+            finalMessage =
+                data.message || "Transfer failed.";
+
+            // Keep request key if outcome is uncertain
+
+            return;
+
+        }
+
+        ultronTransferPending = null;
+
+        input.value = "";
+
+        finalMessage =
+            "Simulated transfer completed successfully.";
+
+        await loadUltronWallets();
+
+        await loadUltronTransactions();
+
+    } catch (error) {
+
+        finalMessage =
+            "Transfer status uncertain. " +
+            "Retry the same request only.";
+
+    } finally {
+
+        ultronTransferBusy = false;
+
+        if (
+            token === memberAccessToken &&
+            memberId === authenticatedMember?.member_id
+        ) {
+
+            renderUltronTransferPreview();
+
+            if (finalMessage) {
+
+                setUltronTransferStatus(
+                    finalMessage
+                );
+
+            }
+
+        }
+
+    }
+
+});
+
+// ==========================================
+// ULTRON - INCOME CAPPING SYSTEM
+// SIMULATION ONLY - NO REAL FUNDS
+// ==========================================
+
+let ultronCapRequest = 0;
+
+function clearUltronIncomeCap() {
+
+    ultronCapRequest++;
+
+    const ids = [
+        "cap-total-deposit",
+        "cap-maximum-income",
+        "cap-lifetime-income",
+        "cap-remaining-income",
+        "cap-progress-percent"
+    ];
+
+    ids.forEach(id => {
+        document.getElementById(id).textContent = "—";
+    });
+
+    document.getElementById(
+        "cap-progress-bar"
+    ).value = 0;
+
+    document.getElementById(
+        "cap-status"
+    ).textContent = "Income capping unavailable";
+}
+
+async function loadUltronIncomeCap() {
+
+    clearUltronIncomeCap();
+
+    if (!memberAccessToken || !authenticatedMember) {
+        return;
+    }
+
+    const token = memberAccessToken;
+    const requestId = ultronCapRequest;
+
+    const status = document.getElementById("cap-status");
+
+    status.textContent = "Loading income capping...";
+
+    try {
+
+        const response = await fetch(
+            "/api/wallet/income-cap",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== ultronCapRequest
+        ) return;
+
+        if (
+            !response.ok ||
+            data.success !== true ||
+            data.is_simulation !== true ||
+            data.member_id !== authenticatedMember?.member_id ||
+            data.currency !== "USDT" ||
+            data.cap_rate !== 250
+        ) {
+            throw new Error("Invalid income cap response");
+        }
+
+        const amounts = [
+            data.total_deposit,
+            data.maximum_income,
+            data.lifetime_income,
+            data.remaining_income
+        ].map(value => {
+
+            if (
+                value === null ||
+                value === undefined ||
+                value === ""
+            ) {
+                throw new Error("Missing cap amount");
+            }
+
+            const amount = Number(value);
+
+            if (!Number.isFinite(amount) || amount < 0) {
+                throw new Error("Invalid cap amount");
+            }
+
+            return amount;
+        });
+
+        const [
+            deposit,
+            maximum,
+            lifetime,
+            remaining
+        ] = amounts;
+
+        const format = value =>
+            value.toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 8
+            }) + " USDT";
+
+        document.getElementById(
+            "cap-total-deposit"
+        ).textContent = format(deposit);
+
+        document.getElementById(
+            "cap-maximum-income"
+        ).textContent = format(maximum);
+
+        document.getElementById(
+            "cap-lifetime-income"
+        ).textContent = format(lifetime);
+
+        document.getElementById(
+            "cap-remaining-income"
+        ).textContent = format(remaining);
+
+        const progress = maximum > 0
+            ? Math.min(100, (lifetime / maximum) * 100)
+            : 0;
+
+        document.getElementById(
+            "cap-progress-bar"
+        ).value = progress;
+
+        document.getElementById(
+            "cap-progress-percent"
+        ).textContent = progress.toFixed(2) + "%";
+
+        status.textContent =
+            maximum === 0
+                ? "No approved deposit"
+                : remaining <= 0
+                    ? "Income cap reached"
+                    : "Income cap available";
+
+    } catch (error) {
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== ultronCapRequest
+        ) return;
+
+        clearUltronIncomeCap();
+
+        status.textContent =
+            "Unable to load income capping";
+
+        console.error("Income capping loading failed");
+
+    }
+}

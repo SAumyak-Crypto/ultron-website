@@ -343,17 +343,24 @@ async function registerMember(req, res) {
 
     res.set("Cache-Control", "no-store");
 
-    if (
-        process.env.NODE_ENV === "production" ||
-        process.env.ENABLE_TEST_REGISTRATION !== "true" ||
-        !["127.0.0.1", "::1", "::ffff:127.0.0.1"]
-            .includes(req.socket.remoteAddress)
-    ) {
-        return res.status(403).json({
-            success: false,
-            message: "Test registration is disabled"
-        });
-    }
+    const isProduction =
+    process.env.NODE_ENV === "production";
+
+const isLocalRequest =
+    ["127.0.0.1", "::1", "::ffff:127.0.0.1"]
+        .includes(req.ip);
+
+const registrationEnabled = isProduction
+    ? process.env.ENABLE_PUBLIC_SIMULATION_REGISTRATION === "true"
+    : process.env.ENABLE_TEST_REGISTRATION === "true" &&
+      isLocalRequest;
+
+if (!registrationEnabled) {
+    return res.status(403).json({
+        success: false,
+        message: "Registration is currently unavailable"
+    });
+}
 
     const result =
         registrationSchema.safeParse(req.body);
@@ -387,7 +394,22 @@ try {
         });
     }
 
-        const { data: memberId, error: idError } =
+    const duplicateMember = await checkDuplicateMember(
+    email,
+    mobile
+);
+
+       if (
+          duplicateMember.emailExists ||
+        duplicateMember.mobileExists
+      ) {
+      return res.status(400).json({
+        success: false,
+        message: "Registration details already in use"
+      });
+   }
+
+    const { data: memberId, error: idError } =
             await supabaseAdmin.rpc("generate_member_id");
 
         if (idError || !memberId) {

@@ -6,7 +6,10 @@ const {
 
 const {
     getWalletBalances,
-    getWalletTransactions
+    getWalletTransactions,
+    transferWalletIncome,
+    getIncomeCap,
+    getIncomeAnalytics
 } = require("../controllers/walletController");
 
 const router = express.Router();
@@ -34,6 +37,30 @@ router.get(
 router.get(
     "/transactions",
     getWalletTransactions
+);
+
+// Income wallet transfer
+// SIMULATION ONLY - NO REAL FUNDS
+
+router.post(
+    "/transfer",
+    transferWalletIncome
+);
+
+// ==========================================
+// MEMBER INCOME CAPPING
+// ==========================================
+
+router.get(
+    "/income-cap",
+    getIncomeCap
+);
+
+// MEMBER INCOME ANALYTICS
+
+router.get(
+    "/income-analytics",
+    getIncomeAnalytics
 );
 
 module.exports = router;

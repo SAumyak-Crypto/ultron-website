@@ -18,11 +18,21 @@ const options = {
     }
 };
 
+
+// ========================================
+// PUBLIC SUPABASE CLIENT
+// ========================================
+
 const supabase = createClient(
     supabaseUrl,
     supabaseAnonKey,
     options
 );
+
+
+// ========================================
+// SERVER ADMIN CLIENT
+// ========================================
 
 const supabaseAdmin = createClient(
     supabaseUrl,
@@ -30,7 +40,48 @@ const supabaseAdmin = createClient(
     options
 );
 
+
+// ========================================
+// AUTHENTICATED USER CLIENT
+// ========================================
+
+function createAuthenticatedClient(accessToken) {
+
+    if (
+        typeof accessToken !== "string" ||
+        !accessToken.trim()
+    ) {
+        throw new Error("Access token required");
+    }
+
+    return createClient(
+        supabaseUrl,
+        supabaseAnonKey,
+        {
+            auth: {
+                autoRefreshToken: false,
+                persistSession: false,
+                detectSessionInUrl: false
+            },
+
+            global: {
+                headers: {
+                    Authorization:
+                        `Bearer ${accessToken.trim()}`
+                }
+            }
+        }
+    );
+
+}
+
+
+// ========================================
+// EXPORT CLIENTS
+// ========================================
+
 module.exports = {
     supabase,
-    supabaseAdmin
+    supabaseAdmin,
+    createAuthenticatedClient
 };

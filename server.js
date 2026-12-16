@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const { supabase, supabaseAdmin } = require("./config/supabase");
@@ -8,12 +7,16 @@ const path = require("path");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 const rateLimit = require("express-rate-limit");
+
 const authRoutes = require("./routes/authRoutes");
 const walletRoutes = require("./routes/walletRoutes");
 const depositRoutes = require("./routes/depositRoutes");
 const adminDepositRoutes = require("./routes/adminDepositRoutes");
 const networkRoutes = require("./routes/networkRoutes");
 const adminNetworkRoutes = require("./routes/adminNetworkRoutes");
+
+// NEW: Withdrawal Routes
+const withdrawalRoutes = require("./routes/withdrawalRoutes");
 
 const app = express();
 
@@ -23,10 +26,36 @@ const HOST = "127.0.0.1";
 // Security configuration
 app.disable("x-powered-by");
 
+app.set("trust proxy", "loopback");
+
 app.use(
     helmet({
         contentSecurityPolicy: {
-            reportOnly: true
+            useDefaults: true,
+            reportOnly: false,
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: ["'self'"],
+                scriptSrcAttr: ["'none'"],
+                styleSrc: [
+               "'self'",
+               "'unsafe-inline'",
+               "https://fonts.googleapis.com"
+             ],
+                imgSrc: ["'self'", "data:"],
+                connectSrc: ["'self'"],
+                fontSrc: [
+                "'self'",
+                "data:",
+                "https://fonts.gstatic.com"
+             ],
+                objectSrc: ["'none'"],
+                frameAncestors: ["'none'"],
+                upgradeInsecureRequests:
+                    process.env.NODE_ENV === "production"
+                        ? []
+                        : null
+            }
         }
     })
 );
@@ -43,13 +72,18 @@ const apiLimiter = rateLimit({
     legacyHeaders: false
 });
 
+// API Routes
 app.use("/api", apiLimiter);
+
 app.use("/api/auth", authRoutes);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/deposit", depositRoutes);
 app.use("/api/admin/deposits", adminDepositRoutes);
 app.use("/api/network", networkRoutes);
 app.use("/api/admin/network", adminNetworkRoutes);
+
+// NEW: Withdrawal API
+app.use("/api", withdrawalRoutes);
 
 // Health check
 app.get("/api/health", async (req, res) => {
@@ -111,7 +145,7 @@ app.listen(PORT, HOST, () => {
     console.log(" POWER BEYOND LIMITS");
     console.log("================================");
     console.log(`Server: http://${HOST}:${PORT}`);
-    console.log("Environment: Development");
+    console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
     console.log("Database: Check /api/health");
     console.log("ULTRON Backend Ready");
     console.log("================================");

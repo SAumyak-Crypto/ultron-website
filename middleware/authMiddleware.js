@@ -118,16 +118,25 @@ async function requireAdmin(req, res, next) {
 
     res.set("Cache-Control", "no-store");
 
-    if (
-        process.env.NODE_ENV === "production" ||
-        process.env.ENABLE_TEST_ADMIN !== "true" ||
-        req.socket.remoteAddress !== "127.0.0.1"
-    ) {
-        return res.status(403).json({
-            success: false,
-            message: "Admin access disabled"
-        });
-    }
+   const isProduction =
+    process.env.NODE_ENV === "production";
+
+const isLocalRequest =
+    ["127.0.0.1", "::1", "::ffff:127.0.0.1"]
+        .includes(req.ip);
+
+const adminAccessEnabled = isProduction
+    ? process.env.ENABLE_PRODUCTION_ADMIN === "true" &&
+      isLocalRequest
+    : process.env.ENABLE_TEST_ADMIN === "true" &&
+      isLocalRequest;
+
+if (!adminAccessEnabled) {
+    return res.status(403).json({
+        success: false,
+        message: "Admin access disabled"
+    });
+}
 
     try {
 
