@@ -1223,6 +1223,10 @@ function openDashboardPage(page) {
 
     });
 
+    if (page === "income") {
+    loadUltronIncomeHistory();
+}
+
     if (page === "transactions") {
     loadUltronTransactions();
 }
@@ -5160,6 +5164,9 @@ async function loadUltronTransactions() {
 // CLEAR MEMBER WALLET INFORMATION
 
 function clearUltronWallets() {
+
+    clearUltronIncomeHistory();
+
     ultronWalletRequest++;
     ultronTransactionRequest++;
 
@@ -5191,7 +5198,7 @@ console.log("ULTRON V14 Wallet Integration Ready");
 
 // ==========================================
 // ULTRON V15 - DEPOSIT INTEGRATION
-// SIMULATION ONLY - NO REAL FUNDS
+// VIRTUAL FUNDS
 // ==========================================
 
 const ultronDepositForm =
@@ -10011,3 +10018,126 @@ changePasswordForm.addEventListener("submit", async event => {
     }
 
 });
+
+// ULTRON INCOME HISTORY
+
+function showIncomeHistoryMessage(message) {
+    const body = document.getElementById("income-history-body");
+    if (!body) return;
+
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 5;
+    cell.textContent = message;
+
+    row.appendChild(cell);
+    body.replaceChildren(row);
+}
+
+function clearUltronIncomeHistory() {
+    loadUltronIncomeHistory.requestId =
+        (loadUltronIncomeHistory.requestId || 0) + 1;
+
+    showIncomeHistoryMessage("No income records available.");
+}
+
+async function loadUltronIncomeHistory() {
+    const token = memberAccessToken;
+    const filter = document.getElementById("income-filter");
+    const body = document.getElementById("income-history-body");
+
+    if (!token || !filter || !body) return;
+
+    const selected = filter.value.toUpperCase();
+
+    const requestId =
+        (loadUltronIncomeHistory.requestId || 0) + 1;
+
+    loadUltronIncomeHistory.requestId = requestId;
+
+    const isCurrent = () =>
+        token === memberAccessToken &&
+        requestId === loadUltronIncomeHistory.requestId;
+
+    showIncomeHistoryMessage("Loading income history...");
+
+    try {
+        const query = selected === "ALL"
+            ? ""
+            : `?wallet_type=${encodeURIComponent(selected)}`;
+
+        const response = await fetch(
+            "/api/wallet/transactions" + query,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!isCurrent()) return;
+
+        if (!response.ok ||
+            !data.success ||
+            data.is_simulation !== true ||
+            !Array.isArray(data.transactions)) {
+            throw new Error("Income history loading failed");
+        }
+
+        const records = data.transactions.filter(t =>
+            t.transaction_type === "CREDIT" &&
+            t.reference_type === "SIM_INCOME" &&
+            ["IGNITE", "INFINITY", "PULSE", "SYNERGY", "PRESTIGE"]
+                .includes(t.wallet_type) &&
+            (selected === "ALL" || t.wallet_type === selected)
+        );
+
+        body.replaceChildren();
+
+        if (!records.length) {
+            showIncomeHistoryMessage("No income records available.");
+            return;
+        }
+
+        records.forEach(t => {
+            const row = document.createElement("tr");
+
+            const values = [
+                new Date(t.created_at).toLocaleString("en-IN", {
+                    timeZone: "Asia/Kolkata"
+                }),
+                t.wallet_name,
+                t.reference_id,
+                formatUltronUSDT(t.amount),
+                "Completed"
+            ];
+
+            values.forEach((value, index) => {
+                const cell = document.createElement("td");
+                cell.textContent = String(value ?? "—");
+
+                if (index === 3) {
+                    cell.setAttribute("data-private-balance", "");
+                }
+
+                row.appendChild(cell);
+            });
+
+            body.appendChild(row);
+        });
+
+        updateBalanceVisibility();
+
+    } catch {
+        if (isCurrent()) {
+            showIncomeHistoryMessage("Income history unavailable.");
+        }
+    }
+}
+
+document.getElementById("income-filter")
+    ?.addEventListener("change", loadUltronIncomeHistory);
