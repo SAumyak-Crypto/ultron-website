@@ -1064,6 +1064,8 @@ renderUltronReferralLink("");
 
 clearUltronNetwork();
 
+clearUltronRankDashboard("Please login to view your rank.");
+
 clearUltronWallets();
 
 clearUltronIncomeCap();
@@ -1237,6 +1239,17 @@ function openDashboardPage(page) {
 
 if (page === "network") {
     loadUltronNetwork();
+}
+
+// ==========================================
+// ULTRON AUTOMATIC RANK LOADING
+// ==========================================
+
+if (
+    page === "dashboard" ||
+    page === "rank"
+) {
+    loadUltronRankDashboard();
 }
 
 if (page === "withdrawal") {
@@ -6565,6 +6578,857 @@ setNetworkText("network-root-name", "—");
         "network-direct-table-body",
         "Network not loaded."
     );
+}
+
+// ==========================================
+// ULTRON RANK DASHBOARD ENGINE
+// ==========================================
+
+let ultronRankRequest = 0;
+let ultronRankData = null;
+
+// CLEAR RANK DATA
+
+function clearUltronRankDashboard(
+    message = "Loading rank information..."
+) {
+
+    ultronRankRequest++;
+
+    ultronRankData = null;
+
+    // HIDE RANK BANNER
+
+    const banner = document.getElementById(
+        "dashboard-rank-banner"
+    );
+
+    if (banner) {
+
+        banner.hidden = true;
+
+    }
+
+    // RESET CURRENT RANK ICON
+
+    const rankIcon = document.getElementById(
+        "member-current-rank-icon"
+    );
+
+    if (rankIcon) {
+
+        rankIcon.textContent = "\u2662";
+
+        rankIcon.style.removeProperty("color");
+
+    }
+
+    // RESET CURRENT RANK
+
+    setUltronRankText(
+        "member-current-rank-name",
+        "--"
+    );
+
+    setUltronRankText(
+        "member-current-rank-message",
+        message
+    );
+
+    // RESET NEXT RANK
+
+    setUltronRankText(
+        "member-next-rank-name",
+        "--"
+    );
+
+    setUltronRankText(
+        "member-next-rank-target",
+        "--"
+    );
+
+    // RESET BUSINESS DETAILS
+
+    setUltronRankText(
+        "member-rank-team-business",
+        "--"
+    );
+
+    setUltronRankText(
+        "member-rank-qualified-business",
+        "--"
+    );
+
+    setUltronRankText(
+        "member-rank-remaining-business",
+        "--"
+    );
+
+    // RESET PRESTIGE INCOME
+
+    setUltronRankText(
+        "member-total-prestige-reward",
+        "--"
+    );
+
+    setUltronRankText(
+        "member-prestige-wallet-balance",
+        "--"
+    );
+
+    // RESET PROGRESS BAR
+
+    const progressFill = document.getElementById(
+        "member-rank-progress-fill"
+    );
+
+    if (progressFill) {
+
+        progressFill.style.width = "0%";
+
+    }
+
+    const progressBar = document.getElementById(
+        "member-rank-progress"
+    );
+
+    if (progressBar) {
+
+        progressBar.removeAttribute(
+            "aria-valuenow"
+        );
+
+    }
+
+    setUltronRankText(
+        "member-rank-progress-percent",
+        "--"
+    );
+
+    // RESET ALL RANK CARDS
+
+    renderUltronRankCollection(null);
+
+    renderUltronRankHistory(null, message);
+
+}
+
+// LOAD MEMBER RANK DASHBOARD
+
+// ==========================================
+// ULTRON AUTOMATIC RANK COLLECTION
+// ==========================================
+
+// ==========================================
+// ULTRON LIVE RANK ACHIEVEMENT HISTORY
+// ==========================================
+
+function renderUltronRankHistory(
+    data,
+    message = "Loading achievement history..."
+) {
+
+    const tableBody = document.getElementById(
+        "member-rank-history-body"
+    );
+
+    if (!tableBody) {
+        return;
+    }
+
+    // CLEAR PREVIOUS HISTORY
+
+    tableBody.replaceChildren();
+
+    const history = data?.achievement_history;
+
+    // EMPTY OR UNAVAILABLE HISTORY
+
+    if (
+        !Array.isArray(history) ||
+        history.length === 0
+    ) {
+
+        const row = document.createElement("tr");
+
+        const cell = document.createElement("td");
+
+        cell.colSpan = 4;
+
+        cell.textContent = Array.isArray(history)
+            ? "No achievements available."
+            : message;
+
+        row.appendChild(cell);
+
+        tableBody.appendChild(row);
+
+        return;
+
+    }
+
+    // CREATE ACHIEVEMENT RECORDS
+
+    const fragment =
+        document.createDocumentFragment();
+
+    history.forEach(item => {
+
+        const row = document.createElement("tr");
+
+        // ACHIEVEMENT DATE
+
+        const dateCell =
+            document.createElement("td");
+
+        dateCell.textContent =
+            item.achieved_at_ist || "--";
+
+        // RANK NAME
+
+        const rankCell =
+            document.createElement("td");
+
+        rankCell.textContent =
+            item.rank_name || "--";
+
+        // ACTUAL CREDITED REWARD
+
+        const rewardCell =
+            document.createElement("td");
+
+        rewardCell.textContent =
+            item.credited_reward != null
+
+                ? formatUltronUSDT(
+                    item.credited_reward
+                )
+
+                : "--";
+
+        // CREDIT STATUS
+
+        const statusCell =
+            document.createElement("td");
+
+        const status =
+            item.status || "UNKNOWN";
+
+        switch (status) {
+
+            case "CREDITED":
+
+                statusCell.textContent =
+                    "CREDITED";
+
+                statusCell.style.color =
+                    "#00ff9d";
+
+                break;
+
+            case "PARTIAL":
+
+                statusCell.textContent =
+                    "PARTIAL";
+
+                statusCell.style.color =
+                    "#ffd700";
+
+                break;
+
+            case "CAP_REACHED":
+
+                statusCell.textContent =
+                    "CAP REACHED";
+
+                statusCell.style.color =
+                    "#ff5577";
+
+                break;
+
+            case "PENDING":
+
+                statusCell.textContent =
+                    "PENDING";
+
+                statusCell.style.color =
+                    "#ff9900";
+
+                break;
+
+            case "SKIPPED":
+
+                statusCell.textContent =
+                    "SKIPPED";
+
+                statusCell.style.color =
+                    "#9ca3af";
+
+                break;
+
+            default:
+
+                statusCell.textContent =
+                    "UNKNOWN";
+
+        }
+
+        // APPEND TABLE COLUMNS
+
+        row.appendChild(dateCell);
+
+        row.appendChild(rankCell);
+
+        row.appendChild(rewardCell);
+
+        row.appendChild(statusCell);
+
+        fragment.appendChild(row);
+
+    });
+
+    tableBody.appendChild(fragment);
+
+}
+
+function renderUltronRankCollection(data) {
+
+    const rankCards = document.querySelectorAll(
+        "#page-rank .rank-grid .rank-card"
+    );
+
+    if (!rankCards.length) {
+        return;
+    }
+
+    const rankCollection =
+        Array.isArray(data?.rank_collection)
+            ? data.rank_collection
+            : [];
+
+    rankCards.forEach((card, index) => {
+
+        const rankNumber = index + 1;
+
+        const status = card.querySelector(
+            ".rank-status"
+        );
+
+        if (!status) {
+            return;
+        }
+
+        // RESET PREVIOUS STATUS
+
+        card.classList.remove(
+            "rank-achieved",
+            "rank-in-progress",
+            "rank-locked",
+            "rank-skipped",
+            "rank-pending"
+        );
+
+        status.style.removeProperty("color");
+
+        // FIND DATABASE RANK
+
+        const rank = rankCollection.find(
+
+            item =>
+                Number(item.rank_no) === rankNumber
+
+        );
+
+        if (!rank) {
+
+            status.textContent = "--";
+
+            return;
+
+        }
+
+        // UPDATE ACTUAL RANK STATUS
+
+        switch (rank.rank_status) {
+
+            case "ACHIEVED":
+
+                card.classList.add(
+                    "rank-achieved"
+                );
+
+                status.textContent = "ACHIEVED";
+
+                status.style.color = "#00ff9d";
+
+                break;
+
+            case "IN_PROGRESS":
+
+                card.classList.add(
+                    "rank-in-progress"
+                );
+
+                status.textContent = "IN PROGRESS";
+
+                status.style.color = "#ffd700";
+
+                break;
+
+            case "PENDING":
+
+                card.classList.add(
+                    "rank-pending"
+                );
+
+                status.textContent = "PENDING";
+
+                status.style.color = "#ff9900";
+
+                break;
+
+            case "SKIPPED":
+
+                card.classList.add(
+                    "rank-skipped"
+                );
+
+                status.textContent = "SKIPPED";
+
+                status.style.color = "#ff5577";
+
+                break;
+
+            case "LOCKED":
+
+                card.classList.add(
+                    "rank-locked"
+                );
+
+                status.textContent = "LOCKED";
+
+                break;
+
+            default:
+
+                status.textContent = "--";
+
+        }
+
+    });
+
+}
+
+// ==========================================
+// ULTRON RANK DASHBOARD DISPLAY
+// ==========================================
+
+function setUltronRankText(id, value) {
+
+    const element = document.getElementById(id);
+
+    if (element) {
+
+        element.textContent = value ?? "--";
+
+    }
+
+}
+
+// ==========================================
+// RENDER MEMBER RANK DASHBOARD
+// ==========================================
+
+function renderUltronRankDashboard(data) {
+
+    if (!data || data.success !== true) {
+        return;
+    }
+
+    const currentRank = data.current_rank;
+
+    const rankName =
+        data.current_rank_name || "UNRANKED";
+
+    const maximumRank =
+        data.maximum_rank_achieved === true;
+
+    // CURRENT RANK NAME
+
+    setUltronRankText(
+        "member-current-rank-name",
+        rankName
+    );
+
+    // CURRENT RANK ICON
+
+    const rankIcon = document.getElementById(
+        "member-current-rank-icon"
+    );
+
+    const rankStyle = Object.hasOwn(
+        ultronRankStyles,
+        rankName
+    ) ? ultronRankStyles[rankName] : null;
+
+    if (rankIcon) {
+
+        if (rankStyle && currentRank > 0) {
+
+            rankIcon.textContent =
+                rankStyle.emblem;
+
+            rankIcon.style.color =
+                rankStyle.color;
+
+        } else {
+
+            rankIcon.textContent = "\u2662";
+
+            rankIcon.style.removeProperty(
+                "color"
+            );
+
+        }
+
+    }
+
+    // CURRENT RANK MESSAGE
+
+    if (maximumRank) {
+
+        setUltronRankText(
+            "member-current-rank-message",
+            "Congratulations! All ranks achieved."
+        );
+
+    } else if (currentRank > 0) {
+
+        setUltronRankText(
+            "member-current-rank-message",
+            "Rank " +
+            String(currentRank).padStart(2, "0") +
+            " successfully achieved."
+        );
+
+    } else {
+
+        setUltronRankText(
+            "member-current-rank-message",
+            "No rank achieved yet."
+        );
+
+    }
+
+    // NEXT RANK NAME
+
+    setUltronRankText(
+        "member-next-rank-name",
+        maximumRank
+            ? "ALL RANKS ACHIEVED"
+            : data.next_rank_name || "--"
+    );
+
+    // NEXT RANK TARGET
+
+    setUltronRankText(
+        "member-next-rank-target",
+        maximumRank
+            ? "Completed"
+            : data.next_rank_target != null
+                ? formatUltronUSDT(
+                    data.next_rank_target
+                )
+                : "--"
+    );
+
+    // TOTAL PRESTIGE REWARD
+
+    setUltronRankText(
+        "member-total-prestige-reward",
+        data.total_prestige_reward != null
+            ? formatUltronUSDT(
+                data.total_prestige_reward
+            )
+            : "--"
+    );
+
+    // PRESTIGE WALLET BALANCE
+
+    setUltronRankText(
+        "member-prestige-wallet-balance",
+        data.prestige_wallet_balance != null
+            ? formatUltronUSDT(
+                data.prestige_wallet_balance
+            )
+            : "--"
+    );
+
+        // ======================================
+    // LIVE RANK BUSINESS DETAILS
+    // ======================================
+
+    // TOTAL TEAM BUSINESS
+
+    setUltronRankText(
+
+        "member-rank-team-business",
+
+        data.total_team_business != null
+
+            ? formatUltronUSDT(
+                data.total_team_business
+            )
+
+            : "--"
+
+    );
+
+    // QUALIFIED BUSINESS
+
+    setUltronRankText(
+
+        "member-rank-qualified-business",
+
+        data.qualified_business != null
+
+            ? formatUltronUSDT(
+                data.qualified_business
+            )
+
+            : "--"
+
+    );
+
+    // REMAINING QUALIFIED BUSINESS
+
+    setUltronRankText(
+
+        "member-rank-remaining-business",
+
+        maximumRank
+
+            ? "Completed"
+
+            : data.remaining_business != null
+
+                ? formatUltronUSDT(
+                    data.remaining_business
+                )
+
+                : "--"
+
+    );
+
+    // ======================================
+    // AUTOMATIC RANK PROGRESS BAR
+    // ======================================
+
+    const rawProgress =
+        Number(data.progress_percentage);
+
+    const progress = maximumRank
+
+        ? 100
+
+        : data.progress_percentage != null &&
+          Number.isFinite(rawProgress)
+
+            ? Math.min(
+                100,
+                Math.max(0, rawProgress)
+            )
+
+            : null;
+
+    const progressFill =
+        document.getElementById(
+            "member-rank-progress-fill"
+        );
+
+    const progressBar =
+        document.getElementById(
+            "member-rank-progress"
+        );
+
+    if (progressFill) {
+
+        progressFill.style.width =
+            (progress ?? 0) + "%";
+
+    }
+
+    if (progressBar) {
+
+        if (progress !== null) {
+
+            progressBar.setAttribute(
+                "aria-valuenow",
+                String(progress)
+            );
+
+        } else {
+
+            progressBar.removeAttribute(
+                "aria-valuenow"
+            );
+
+        }
+
+    }
+
+    setUltronRankText(
+
+        "member-rank-progress-percent",
+
+        progress !== null
+
+            ? progress.toFixed(2) + "%"
+
+            : "--"
+
+    );
+
+    // UPDATE RANK COLLECTION
+
+    renderUltronRankCollection(data);
+    
+    renderUltronRankHistory(data);
+
+}
+
+async function loadUltronRankDashboard() {
+
+    clearUltronRankDashboard();
+
+    if (!memberAccessToken || !authenticatedMember) {
+        return;
+    }
+
+    const requestId = ultronRankRequest;
+
+    const token = memberAccessToken;
+
+    const member = authenticatedMember;
+
+    try {
+
+        const response = await fetch(
+            "/api/network/rank",
+            {
+                method: "GET",
+
+                cache: "no-store",
+
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        // PREVENT OUTDATED RESPONSES
+
+        if (
+            requestId !== ultronRankRequest ||
+            token !== memberAccessToken ||
+            member.member_id !==
+                authenticatedMember?.member_id
+        ) {
+            return;
+        }
+
+        // VERIFY RANK RESPONSE
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.member_id !== member.member_id ||
+            data.is_simulation !== true ||
+            !Number.isInteger(data.current_rank) ||
+            data.current_rank < 0 ||
+            data.current_rank > 10 ||
+            typeof data.current_rank_name !== "string"
+        ) {
+
+            throw new Error(
+                "Rank service unavailable"
+            );
+
+        }
+
+        // STORE VERIFIED RANK DATA
+
+        ultronRankData = data;
+
+        // UPDATE DASHBOARD RANK BANNER
+
+        if (
+            data.current_rank > 0 &&
+            data.current_rank_name !== "UNRANKED"
+        ) {
+
+            renderDemoRankBanner(
+                data.current_rank_name
+            );
+
+            const rankNumber =
+                document.getElementById(
+                    "rank-banner-number"
+                );
+
+            if (rankNumber) {
+
+                rankNumber.textContent =
+                    "Rank " +
+                    String(
+                        data.current_rank
+                    ).padStart(2, "0");
+
+            }
+
+        } else {
+
+            renderDemoRankBanner("UNRANKED");
+
+        }
+
+        // UPDATE RANK ACHIEVEMENT PAGE
+
+        if (
+            typeof renderUltronRankDashboard
+            === "function"
+        ) {
+
+            renderUltronRankDashboard(data);
+
+        }
+
+        console.log(
+            "ULTRON Rank Dashboard Loaded"
+        );
+
+    } catch (error) {
+
+        if (
+            requestId !== ultronRankRequest ||
+            token !== memberAccessToken
+        ) {
+            return;
+        }
+
+       clearUltronRankDashboard(
+    "Unable to load rank information. Please try again."
+        );
+
+        console.error(
+            "ULTRON Rank Dashboard Error:",
+            error.message
+        );
+
+    }
+
 }
 
 async function loadUltronNetwork() {

@@ -1,164 +1,19 @@
 BEGIN;
 
 -- ==========================================
--- ULTRON RANK & ACHIEVEMENT ENGINE
--- 1. RANK MASTER TABLE
--- ==========================================
-
-CREATE TABLE public.sim_rank_targets (
-
-    rank_no smallint PRIMARY KEY
-        CHECK (rank_no BETWEEN 1 AND 10),
-
-    target numeric(24,8) NOT NULL UNIQUE
-        CHECK (target > 0),
-
-    prestige_reward numeric(24,8)
-        GENERATED ALWAYS AS (
-            target * 0.005
-        ) STORED
-
-);
-
--- ==========================================
--- 2. RANK BUSINESS TARGETS
--- ==========================================
-
-INSERT INTO public.sim_rank_targets (
-    rank_no,
-    target
-)
-VALUES
-    (1, 2000),
-    (2, 5000),
-    (3, 10000),
-    (4, 20000),
-    (5, 50000),
-    (6, 100000),
-    (7, 250000),
-    (8, 500000),
-    (9, 1000000),
-    (10, 5000000);
-
--- ==========================================
--- 3. RANK TABLE SECURITY
--- ==========================================
-
-ALTER TABLE public.sim_rank_targets
-ENABLE ROW LEVEL SECURITY;
-
-REVOKE ALL ON TABLE
-public.sim_rank_targets
-FROM PUBLIC, anon, authenticated, service_role;
-
-GRANT SELECT ON TABLE
-public.sim_rank_targets
-TO service_role;
-
--- ==========================================
--- 4. RANK ACHIEVEMENT HISTORY
--- ==========================================
-
-CREATE TABLE public.sim_rank_history (
-
-    user_id uuid NOT NULL
-        REFERENCES public.profile(id)
-        ON DELETE RESTRICT,
-
-    rank_no smallint NOT NULL
-        REFERENCES public.sim_rank_targets(rank_no)
-        ON DELETE RESTRICT,
-
-    recorded_at timestamptz NOT NULL
-        DEFAULT clock_timestamp(),
-
-    source_deposit uuid
-        REFERENCES public.deposits(id)
-        ON DELETE RESTRICT,
-
-    event_id uuid UNIQUE
-        REFERENCES public.simulated_income_events(id)
-        ON DELETE RESTRICT,
-
-    outcome text NOT NULL
-        CHECK (
-            outcome IN (
-                'HISTORICAL',
-                'CREDITED',
-                'PARTIAL',
-                'CAP_REACHED',
-                'BLOCKED'
-            )
-        ),
-
-    credited numeric(24,8) NOT NULL
-        DEFAULT 0
-        CHECK (credited >= 0),
-
-    PRIMARY KEY (user_id, rank_no),
-
-    CHECK (
-        (
-            outcome = 'HISTORICAL'
-            AND source_deposit IS NULL
-            AND event_id IS NULL
-            AND credited = 0
-        )
-        OR
-        (
-            outcome <> 'HISTORICAL'
-            AND source_deposit IS NOT NULL
-            AND event_id IS NOT NULL
-        )
-    )
-
-);
-
--- ==========================================
--- 5. RANK HISTORY SECURITY
--- ==========================================
-
-ALTER TABLE public.sim_rank_history
-ENABLE ROW LEVEL SECURITY;
-
-REVOKE ALL ON TABLE
-public.sim_rank_history
-FROM PUBLIC, anon, authenticated, service_role;
-
-GRANT SELECT ON TABLE
-public.sim_rank_history
-TO service_role;
-
--- ==========================================
--- 6. RANK HISTORY INDEX
--- ==========================================
-
-CREATE INDEX idx_sim_rank_history_date
-ON public.sim_rank_history (
-    recorded_at DESC
-);
-
-CREATE INDEX idx_sim_rank_history_rank
-ON public.sim_rank_history (
-    rank_no,
-    recorded_at DESC
-);
-
--- ==========================================
--- 7. INDIVIDUAL LEG BUSINESS ENGINE
+-- ULTRON PRESTIGE INSTANT INCOME ENGINE
+-- 1. FIVE LEVEL LEG BUSINESS
 -- ==========================================
 
 CREATE OR REPLACE FUNCTION
-public.get_simulated_rank_leg_business(
+public.get_simulated_prestige_leg_business(
     p_user_id uuid
 )
 
 RETURNS TABLE (
-    leg_user_id uuid,
-    leg_member_id text,
-    total_members bigint,
-    approved_deposits bigint,
-    leg_business numeric
+    direct_id uuid,
+    direct_member_id text,
+    team_business numeric
 )
 
 LANGUAGE sql
@@ -170,139 +25,132 @@ AS $function$
 
     WITH RECURSIVE network AS (
 
-        -- DIRECT MEMBERS - LEVEL 1
-
         SELECT
-            child.id AS user_id,
-            child.member_id,
-            child.id AS leg_id,
-            child.member_id AS direct_member_id,
+
+            d.id AS leg_id,
+
+            d.id AS node_id,
+
+            d.member_id,
+
             1 AS network_level,
 
-            ARRAY[
-                parent.id,
-                child.id
-            ] AS path
+            ARRAY[p.id, d.id] AS path
 
-        FROM public.profile parent
+        FROM public.profile p
 
-        JOIN public.profile child
-            ON child.referral_id = parent.member_id
+        JOIN public.profile d
+            ON d.referral_id = p.member_id
 
-        WHERE parent.id = p_user_id
-          AND child.id <> parent.id
+        WHERE p.id = p_user_id
+
+          AND d.id <> p.id
 
         UNION ALL
 
-        -- DOWNLINE MEMBERS - LEVEL 2 TO 5
-
         SELECT
-            child.id,
-            child.member_id,
+
             n.leg_id,
-            n.direct_member_id,
+
+            c.id,
+
+            c.member_id,
+
             n.network_level + 1,
-            n.path || child.id
+
+            n.path || c.id
 
         FROM network n
 
-        JOIN public.profile child
-            ON child.referral_id = n.member_id
+        JOIN public.profile c
+            ON c.referral_id = n.member_id
 
         WHERE n.network_level < 5
 
           AND NOT (
-              child.id = ANY(n.path)
+              c.id = ANY(n.path)
           )
-
-    ),
-
-    member_business AS (
-
-        SELECT
-            n.user_id,
-            n.leg_id,
-            n.direct_member_id,
-
-            COUNT(d.id) AS deposit_count,
-
-            COALESCE(
-                SUM(d.converted_amount),
-                0
-            ) AS business_amount
-
-        FROM network n
-
-        LEFT JOIN public.deposits d
-
-            ON d.user_id = n.user_id
-
-            AND d.status = 'APPROVED'
-
-            AND d.is_simulation = true
-
-            AND d.settlement_currency = 'USDT'
-
-        GROUP BY
-            n.user_id,
-            n.leg_id,
-            n.direct_member_id
 
     )
 
     SELECT
-        m.leg_id,
 
-        m.direct_member_id::text,
+        n.leg_id,
 
-        COUNT(m.user_id),
-
-        COALESCE(
-            SUM(m.deposit_count),
-            0
-        )::bigint,
+        p.member_id::text,
 
         COALESCE(
-            SUM(m.business_amount),
+            SUM(d.converted_amount),
             0
-        )
+        ) AS team_business
 
-    FROM member_business m
+    FROM network n
+
+    JOIN public.profile p
+        ON p.id = n.leg_id
+
+    LEFT JOIN public.deposits d
+
+        ON d.user_id = n.node_id
+
+        AND d.status = 'APPROVED'
+
+        AND d.is_simulation = true
+
+        AND d.settlement_currency = 'USDT'
 
     GROUP BY
-        m.leg_id,
-        m.direct_member_id
+
+        n.leg_id,
+
+        p.member_id
 
     ORDER BY
-        SUM(m.business_amount) DESC,
-        m.leg_id;
+
+        COALESCE(
+            SUM(d.converted_amount),
+            0
+        ) DESC,
+
+        n.leg_id;
 
 $function$;
 
--- ==========================================
--- 8. LEG BUSINESS FUNCTION SECURITY
--- ==========================================
-
 REVOKE ALL ON FUNCTION
-public.get_simulated_rank_leg_business(uuid)
+public.get_simulated_prestige_leg_business(uuid)
 FROM PUBLIC, anon, authenticated, service_role;
 
 -- ==========================================
--- 9. RANK BUSINESS QUALIFICATION ENGINE
+-- 2. PRESTIGE RANK QUALIFICATION ENGINE
 -- ==========================================
 
 CREATE OR REPLACE FUNCTION
-public.get_simulated_rank_qualification(
+public.get_simulated_prestige_qualification(
     p_user_id uuid
 )
 
 RETURNS TABLE (
-    total_business_legs bigint,
-    total_team_business numeric,
-    strongest_leg_business numeric,
-    other_legs_business numeric,
+
+    direct_legs integer,
+
+    total_business numeric,
+
+    strongest_leg numeric,
+
+    other_legs numeric,
+
     qualified_business numeric,
-    minimum_legs_completed boolean
+
+    achieved_rank integer,
+
+    rank_name text,
+
+    business_target numeric,
+
+    reward_rate numeric,
+
+    reward_amount numeric
+
 )
 
 LANGUAGE sql
@@ -312,17 +160,15 @@ SET search_path = ''
 
 AS $function$
 
-    WITH active_legs AS (
+    WITH leg_business AS MATERIALIZED (
 
-        SELECT
-            l.leg_user_id,
-            l.leg_business
+        SELECT *
 
-        FROM public.get_simulated_rank_leg_business(
+        FROM public.get_simulated_prestige_leg_business(
             p_user_id
-        ) l
+        )
 
-        WHERE l.leg_business > 0
+        WHERE team_business > 0
 
     ),
 
@@ -330,36 +176,52 @@ AS $function$
 
         SELECT
 
-            COUNT(*) AS business_legs,
+            COUNT(*)::integer AS leg_count,
 
             COALESCE(
-                SUM(a.leg_business),
+                SUM(team_business),
                 0
-            ) AS total_business,
+            ) AS total_amount,
 
             COALESCE(
-                MAX(a.leg_business),
+                MAX(team_business),
                 0
-            ) AS strongest_business
+            ) AS strongest_amount
 
-        FROM active_legs a
+        FROM leg_business
 
     ),
 
-    matching_business AS (
+    matching_summary AS (
 
         SELECT
 
-            b.business_legs,
+            b.leg_count,
 
-            b.total_business,
+            b.total_amount,
 
-            b.strongest_business,
+            b.strongest_amount,
 
-            (
-                b.total_business
-                - b.strongest_business
-            ) AS remaining_business
+            b.total_amount
+                - b.strongest_amount
+                AS other_amount,
+
+            CASE
+
+                WHEN b.leg_count >= 3 THEN
+
+                    LEAST(
+
+                        b.strongest_amount,
+
+                        b.total_amount
+                            - b.strongest_amount
+
+                    ) * 2
+
+                ELSE 0::numeric
+
+            END AS matched_amount
 
         FROM business_summary b
 
@@ -367,231 +229,84 @@ AS $function$
 
     SELECT
 
-        m.business_legs,
+        m.leg_count,
 
-        m.total_business,
+        m.total_amount,
 
-        m.strongest_business,
+        m.strongest_amount,
 
-        m.remaining_business,
+        m.other_amount,
 
-        CASE
+        m.matched_amount,
 
-            WHEN m.business_legs >= 3 THEN
+        COALESCE(r.rank_no, 0),
 
-                LEAST(
-                    m.strongest_business,
-                    m.remaining_business
-                ) * 2
+        COALESCE(
+            r.rank_name::text,
+            'UNRANKED'
+        ),
 
-            ELSE 0::numeric
+        COALESCE(r.business_target, 0),
 
-        END AS qualified_business,
+        COALESCE(r.reward_rate, 0.50),
 
-        (
-            m.business_legs >= 3
-        ) AS minimum_legs_completed
+        COALESCE(
 
-    FROM matching_business m;
+            TRUNC(
 
-$function$;
+                r.business_target
+                * r.reward_rate / 100,
 
--- ==========================================
--- 10. QUALIFICATION FUNCTION SECURITY
--- ==========================================
+                8
 
-REVOKE ALL ON FUNCTION
-public.get_simulated_rank_qualification(uuid)
-FROM PUBLIC, anon, authenticated, service_role;
+            ),
 
--- ==========================================
--- 11. RANK PROGRESS CALCULATION ENGINE
--- ==========================================
+            0
 
-CREATE OR REPLACE FUNCTION
-public.get_simulated_rank_progress(
-    p_user_id uuid
-)
-
-RETURNS TABLE (
-    current_rank integer,
-    current_rank_target numeric,
-    current_rank_reward numeric,
-    next_rank integer,
-    next_rank_target numeric,
-    next_rank_reward numeric,
-    total_business_legs bigint,
-    total_team_business numeric,
-    strongest_leg_business numeric,
-    other_legs_business numeric,
-    qualified_business numeric,
-    remaining_business numeric,
-    strongest_leg_required numeric,
-    other_legs_required numeric,
-    progress_percentage numeric,
-    minimum_legs_completed boolean,
-    maximum_rank_achieved boolean
-)
-
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-
-AS $function$
-
-    WITH qualification AS MATERIALIZED (
-
-        SELECT *
-
-        FROM public.get_simulated_rank_qualification(
-            p_user_id
         )
 
-    ),
+    FROM matching_summary m
 
-    achieved_rank AS (
+    LEFT JOIN LATERAL (
 
         SELECT
 
-            COALESCE(
-                MAX(t.rank_no),
-                0
-            )::integer AS achieved_rank_no
+            t.rank_no,
 
-        FROM public.sim_rank_targets t
+            t.rank_name,
 
-        CROSS JOIN qualification q
+            t.business_target,
 
-        WHERE t.target <= q.qualified_business
+            t.reward_rate
 
-          AND q.minimum_legs_completed = true
+        FROM public.simulated_prestige_ranks t
 
-    )
+        WHERE t.business_target
+              <= m.matched_amount
 
-    SELECT
+          AND t.is_simulation = true
 
-        a.achieved_rank_no,
+          AND m.leg_count >= 3
 
-        COALESCE(
-            c.target,
-            0
-        ),
+        ORDER BY t.rank_no DESC
 
-        COALESCE(
-            c.prestige_reward,
-            0
-        ),
+        LIMIT 1
 
-        n.rank_no::integer,
-
-        n.target,
-
-        n.prestige_reward,
-
-        q.total_business_legs,
-
-        q.total_team_business,
-
-        q.strongest_leg_business,
-
-        q.other_legs_business,
-
-        q.qualified_business,
-
-        CASE
-
-            WHEN n.rank_no IS NULL
-                THEN 0::numeric
-
-            ELSE GREATEST(
-                n.target - q.qualified_business,
-                0
-            )
-
-        END,
-
-        CASE
-
-            WHEN n.rank_no IS NULL
-                THEN 0::numeric
-
-            ELSE GREATEST(
-                (n.target / 2)
-                - q.strongest_leg_business,
-                0
-            )
-
-        END,
-
-        CASE
-
-            WHEN n.rank_no IS NULL
-                THEN 0::numeric
-
-            ELSE GREATEST(
-                (n.target / 2)
-                - q.other_legs_business,
-                0
-            )
-
-        END,
-
-        CASE
-
-            WHEN n.rank_no IS NULL
-                THEN 100::numeric
-
-            ELSE LEAST(
-                100::numeric,
-
-                TRUNC(
-                    (
-                        q.qualified_business
-                        / n.target
-                    ) * 100,
-                    2
-                )
-            )
-
-        END,
-
-        q.minimum_legs_completed,
-
-        (
-            a.achieved_rank_no = 10
-        )
-
-    FROM qualification q
-
-    CROSS JOIN achieved_rank a
-
-    LEFT JOIN public.sim_rank_targets c
-
-        ON c.rank_no = a.achieved_rank_no
-
-    LEFT JOIN public.sim_rank_targets n
-
-        ON n.rank_no = a.achieved_rank_no + 1;
+    ) r ON true;
 
 $function$;
 
--- ==========================================
--- 12. RANK PROGRESS FUNCTION SECURITY
--- ==========================================
-
 REVOKE ALL ON FUNCTION
-public.get_simulated_rank_progress(uuid)
+public.get_simulated_prestige_qualification(uuid)
 FROM PUBLIC, anon, authenticated, service_role;
 
 -- ==========================================
--- 13. PRESTIGE INCOME PROCESSING ENGINE
+-- 3. ONE TIME PRESTIGE INCOME ENGINE
 -- ==========================================
 
 CREATE OR REPLACE FUNCTION
-public.process_simulated_rank_achievement(
-    p_user_id uuid,
-    p_deposit_id uuid
+public.process_simulated_prestige_instant(
+    p_user_id uuid
 )
 
 RETURNS jsonb
@@ -604,21 +319,27 @@ AS $function$
 
 DECLARE
 
-    v_progress record;
-
+    v_qualification record;
     v_rank record;
 
+    v_own_deposit numeric;
+    v_member_status text;
+
     v_event_key text;
-
     v_result jsonb;
+    v_status text;
 
-    v_results jsonb := '[]'::jsonb;
+    v_credited numeric;
+    v_cancelled numeric;
 
-    v_achieved_count integer := 0;
+    v_income_month date;
+
+    v_processed integer := 0;
+    v_total_credited numeric := 0;
 
 BEGIN
 
-    -- VALIDATE INPUT
+    -- VALIDATE MEMBER ID
 
     IF p_user_id IS NULL THEN
 
@@ -627,126 +348,179 @@ BEGIN
 
     END IF;
 
-    IF p_deposit_id IS NULL THEN
-
-        RAISE EXCEPTION
-            'Deposit ID required';
-
-    END IF;
-
-    -- VERIFY APPROVED DEPOSIT
-
-    PERFORM 1
-
-    FROM public.deposits
-
-    WHERE id = p_deposit_id
-
-      AND status = 'APPROVED'
-
-      AND is_simulation = true
-
-      AND settlement_currency = 'USDT';
-
-    IF NOT FOUND THEN
-
-        RAISE EXCEPTION
-            'Approved simulated deposit not found';
-
-    END IF;
-
-    -- SERIALIZE MEMBER INCOME PROCESSING
+    -- PREVENT CONCURRENT INCOME PROCESSING
 
     PERFORM pg_advisory_xact_lock(
 
         hashtextextended(
+
             'ULTRON_SIM_INCOME:'
             || p_user_id::text,
+
             0
+
         )
 
     );
 
-    -- GET CURRENT RANK QUALIFICATION
+    -- VERIFY MEMBER STATUS
+
+    SELECT p.status::text
+
+    INTO v_member_status
+
+    FROM public.profile p
+
+    WHERE p.id = p_user_id
+
+    FOR SHARE;
+
+    IF v_member_status IS DISTINCT FROM 'ACTIVE' THEN
+
+        RETURN jsonb_build_object(
+
+            'success', true,
+
+            'qualified', false,
+
+            'reason', 'MEMBER_NOT_ACTIVE'
+
+        );
+
+    END IF;
+
+    -- CHECK OWN APPROVED DEPOSIT
+
+    SELECT COALESCE(
+
+        SUM(d.converted_amount),
+
+        0
+
+    )
+
+    INTO v_own_deposit
+
+    FROM public.deposits d
+
+    WHERE d.user_id = p_user_id
+
+      AND d.status = 'APPROVED'
+
+      AND d.is_simulation = true
+
+      AND d.settlement_currency = 'USDT';
+
+    IF v_own_deposit < 50 THEN
+
+        RETURN jsonb_build_object(
+
+            'success', true,
+
+            'qualified', false,
+
+            'reason', 'MINIMUM_DEPOSIT_REQUIRED'
+
+        );
+
+    END IF;
+
+    -- GET RANK QUALIFICATION
 
     SELECT *
 
-    INTO v_progress
+    INTO v_qualification
 
-    FROM public.get_simulated_rank_progress(
+    FROM public.get_simulated_prestige_qualification(
         p_user_id
     );
 
-    -- CHECK MINIMUM BUSINESS LEGS
-
-    IF v_progress.minimum_legs_completed
-       IS NOT TRUE THEN
+    IF v_qualification.achieved_rank < 1 THEN
 
         RETURN jsonb_build_object(
+
             'success', true,
+
             'qualified', false,
-            'reason', 'MINIMUM_LEGS_REQUIRED',
-            'is_simulation', true
+
+            'reason', 'RANK_NOT_ACHIEVED'
+
         );
 
     END IF;
 
-    -- CHECK RANK ELIGIBILITY
+    -- CURRENT INCOME MONTH IN IST
 
-    IF v_progress.current_rank < 1 THEN
+    v_income_month :=
 
-        RETURN jsonb_build_object(
-            'success', true,
-            'qualified', false,
-            'reason', 'TARGET_NOT_REACHED',
-            'is_simulation', true
-        );
+        date_trunc(
 
-    END IF;
+            'month',
 
-    -- PROCESS NEWLY ACHIEVED RANKS
+            clock_timestamp()
+            AT TIME ZONE 'Asia/Kolkata'
+
+        )::date;
+
+    -- PROCESS EACH NEW RANK
 
     FOR v_rank IN
 
         SELECT
-            t.rank_no,
-            t.target,
-            t.prestige_reward
 
-        FROM public.sim_rank_targets t
+            r.rank_no,
 
-        WHERE t.rank_no
-              <= v_progress.current_rank
+            r.rank_name,
+
+            r.business_target,
+
+            r.reward_rate,
+
+            TRUNC(
+
+                r.business_target
+                * r.reward_rate / 100,
+
+                8
+
+            ) AS reward_amount
+
+        FROM public.simulated_prestige_ranks r
+
+        WHERE r.rank_no <=
+              v_qualification.achieved_rank
+
+          AND r.is_simulation = true
 
           AND NOT EXISTS (
 
               SELECT 1
 
-              FROM public.sim_rank_history h
+              FROM public.simulated_prestige_achievements a
 
-              WHERE h.user_id = p_user_id
+              WHERE a.user_id = p_user_id
 
-                AND h.rank_no = t.rank_no
+                AND a.rank_no = r.rank_no
 
           )
 
-        ORDER BY t.rank_no ASC
+        ORDER BY r.rank_no ASC
 
     LOOP
 
-        -- UNIQUE PRESTIGE EVENT KEY
+        -- EXISTING UNIQUE EVENT KEY FORMAT
 
         v_event_key :=
 
-            'PRESTIGE:RANK:'
+            'SIM:PRESTIGE:'
 
             || p_user_id::text
 
-            || ':'
+            || ':RANK:'
 
             || v_rank.rank_no::text;
 
-        -- CREDIT PRESTIGE INCOME
+        -- CREDIT PRESTIGE WALLET
 
         v_result :=
 
@@ -758,37 +532,101 @@ BEGIN
 
                 v_event_key,
 
-                v_rank.prestige_reward
+                v_rank.reward_amount
 
             );
 
-        -- VERIFY PROCESSING RESULT
+        -- VERIFY CREDIT RESULT
 
-        IF v_result IS NULL
+        IF NOT COALESCE(
 
-           OR (v_result ->> 'success')::boolean
-              IS NOT TRUE THEN
+            (v_result ->> 'success')::boolean,
+
+            false
+
+        ) THEN
 
             RAISE EXCEPTION
-                'Prestige income processing failed';
+                'Prestige income credit failed';
 
         END IF;
 
-        -- SAVE RANK ACHIEVEMENT HISTORY
+        v_status := v_result ->> 'status';
 
-        INSERT INTO public.sim_rank_history (
+        IF v_status = 'BLOCKED' THEN
+
+            CONTINUE;
+
+        END IF;
+
+        IF v_status IS NULL
+
+           OR v_status NOT IN (
+
+               'CREDITED',
+
+               'PARTIAL',
+
+               'CAP_REACHED'
+
+           )
+
+        THEN
+
+            RAISE EXCEPTION
+                'Invalid prestige credit status';
+
+        END IF;
+
+        -- VERIFY CREDITED AMOUNT
+
+        v_credited :=
+
+            (v_result ->> 'credited_amount')::numeric;
+
+        IF v_credited IS NULL
+
+           OR v_credited < 0
+
+           OR v_credited > v_rank.reward_amount
+
+        THEN
+
+            RAISE EXCEPTION
+                'Invalid prestige credited amount';
+
+        END IF;
+
+        v_cancelled :=
+
+            v_rank.reward_amount - v_credited;
+
+        -- SAVE ACHIEVEMENT HISTORY
+
+        INSERT INTO
+        public.simulated_prestige_achievements (
 
             user_id,
 
             rank_no,
 
-            source_deposit,
+            income_month,
 
-            event_id,
+            team_business,
 
-            outcome,
+            calculated_reward,
 
-            credited
+            credited_reward,
+
+            cancelled_reward,
+
+            status,
+
+            event_key,
+
+            processed_at,
+
+            is_simulation
 
         )
 
@@ -798,51 +636,35 @@ BEGIN
 
             v_rank.rank_no,
 
-            p_deposit_id,
+            v_income_month,
 
-            (v_result ->> 'event_id')::uuid,
+            v_qualification.total_business,
 
-            v_result ->> 'status',
+            v_rank.reward_amount,
 
-            (v_result ->> 'credited_amount')::numeric
+            v_credited,
+
+            v_cancelled,
+
+            v_status,
+
+            v_event_key,
+
+            clock_timestamp(),
+
+            true
 
         );
 
-        -- BUILD ACHIEVEMENT RESULT
+        v_processed := v_processed + 1;
 
-        v_results :=
+        v_total_credited :=
 
-            v_results ||
-
-            jsonb_build_array(
-
-                jsonb_build_object(
-
-                    'rank_no',
-                    v_rank.rank_no,
-
-                    'rank_target',
-                    v_rank.target::text,
-
-                    'prestige_reward',
-                    v_rank.prestige_reward::text,
-
-                    'credited_amount',
-                    v_result ->> 'credited_amount',
-
-                    'status',
-                    v_result ->> 'status'
-
-                )
-
-            );
-
-        v_achieved_count :=
-            v_achieved_count + 1;
+            v_total_credited + v_credited;
 
     END LOOP;
 
-    -- RETURN FINAL RESULT
+    -- RETURN PROCESSING RESULT
 
     RETURN jsonb_build_object(
 
@@ -851,15 +673,19 @@ BEGIN
         'qualified', true,
 
         'current_rank',
-        v_progress.current_rank,
+        v_qualification.achieved_rank,
+
+        'rank_name',
+        v_qualification.rank_name,
 
         'new_achievements',
-        v_achieved_count,
+        v_processed,
 
-        'results',
-        v_results,
+        'total_credited',
+        v_total_credited,
 
-        'is_simulation', true
+        'is_simulation',
+        true
 
     );
 
@@ -868,22 +694,19 @@ END;
 $function$;
 
 -- ==========================================
--- 14. PRESTIGE PROCESSING SECURITY
+-- 4. PRIVATE FUNCTION SECURITY
 -- ==========================================
 
 REVOKE ALL ON FUNCTION
-public.process_simulated_rank_achievement(
-    uuid,
-    uuid
-)
+public.process_simulated_prestige_instant(uuid)
 FROM PUBLIC, anon, authenticated, service_role;
 
 -- ==========================================
--- 15. AUTOMATIC UPLINE RANK CHECKING
+-- 5. AUTOMATIC PRESTIGE APPROVAL TRIGGER
 -- ==========================================
 
 CREATE OR REPLACE FUNCTION
-public.trigger_simulated_rank_achievement()
+public.trigger_simulated_prestige_instant()
 
 RETURNS trigger
 
@@ -895,11 +718,11 @@ AS $function$
 
 DECLARE
 
-    v_upline record;
+    v_member record;
 
 BEGIN
 
-    -- VERIFY DEPOSIT APPROVAL
+    -- VERIFY APPROVED DEPOSIT
 
     IF OLD.status = 'PENDING'
 
@@ -911,13 +734,11 @@ BEGIN
 
     THEN
 
-        -- FIND UP TO 5 UPLINE LEVELS
+        -- FIND DEPOSIT OWNER AND 5 UPLINES
 
-        FOR v_upline IN
+        FOR v_member IN
 
             WITH RECURSIVE upline AS (
-
-                -- DEPOSIT OWNER
 
                 SELECT
 
@@ -936,8 +757,6 @@ BEGIN
                 WHERE p.id = NEW.user_id
 
                 UNION ALL
-
-                -- FIND UPLINE MEMBERS
 
                 SELECT
 
@@ -961,7 +780,9 @@ BEGIN
                 WHERE u.network_level < 5
 
                   AND NOT (
+
                       parent.id = ANY(u.path)
+
                   )
 
             )
@@ -977,20 +798,19 @@ BEGIN
             FROM upline u
 
             WHERE u.network_level
-                  BETWEEN 1 AND 5
+                  BETWEEN 0 AND 5
 
             ORDER BY u.user_id
 
         LOOP
 
-            -- PROCESS RANK ACHIEVEMENT
+            -- PROCESS ONE TIME PRESTIGE INCOME
 
             PERFORM
-                public.process_simulated_rank_achievement(
 
-                    v_upline.user_id,
+                public.process_simulated_prestige_instant(
 
-                    NEW.id
+                    v_member.user_id
 
                 );
 
@@ -1005,162 +825,27 @@ END;
 $function$;
 
 -- ==========================================
--- 16. RANK TRIGGER FUNCTION SECURITY
+-- 6. PRESTIGE TRIGGER SECURITY
 -- ==========================================
 
 REVOKE ALL ON FUNCTION
-public.trigger_simulated_rank_achievement()
+public.trigger_simulated_prestige_instant()
 
 FROM PUBLIC, anon, authenticated, service_role;
 
 -- ==========================================
--- 17. HISTORICAL RANK PROTECTION
--- ==========================================
-
-SET LOCAL lock_timeout = '5s';
-
-LOCK TABLE public.deposits
-IN SHARE ROW EXCLUSIVE MODE;
-
--- ==========================================
--- 18. FIND EXISTING QUALIFIED MEMBERS
--- ==========================================
-
-WITH RECURSIVE existing_upline AS (
-
-    SELECT DISTINCT
-
-        p.referral_id AS upline_member_id,
-
-        1 AS network_level
-
-    FROM public.deposits d
-
-    JOIN public.profile p
-        ON p.id = d.user_id
-
-    WHERE d.status = 'APPROVED'
-
-      AND d.is_simulation = true
-
-      AND d.settlement_currency = 'USDT'
-
-      AND p.referral_id IS NOT NULL
-
-    UNION
-
-    SELECT
-
-        parent.referral_id,
-
-        u.network_level + 1
-
-    FROM existing_upline u
-
-    JOIN public.profile parent
-
-        ON parent.member_id
-           = u.upline_member_id
-
-    WHERE u.network_level < 5
-
-      AND parent.referral_id IS NOT NULL
-
-),
-
-existing_members AS (
-
-    SELECT DISTINCT
-
-        p.id AS user_id
-
-    FROM public.profile p
-
-    JOIN existing_upline u
-
-        ON p.member_id
-           = u.upline_member_id
-
-),
-
-existing_ranks AS MATERIALIZED (
-
-    SELECT
-
-        m.user_id,
-
-        r.current_rank
-
-    FROM existing_members m
-
-    CROSS JOIN LATERAL
-
-        public.get_simulated_rank_progress(
-            m.user_id
-        ) r
-
-    WHERE r.current_rank > 0
-
-)
-
--- ==========================================
--- 19. SAVE HISTORICAL RANK ACHIEVEMENTS
--- ==========================================
-
-INSERT INTO public.sim_rank_history (
-
-    user_id,
-
-    rank_no,
-
-    source_deposit,
-
-    event_id,
-
-    outcome,
-
-    credited
-
-)
-
-SELECT
-
-    e.user_id,
-
-    t.rank_no,
-
-    NULL,
-
-    NULL,
-
-    'HISTORICAL',
-
-    0
-
-FROM existing_ranks e
-
-JOIN public.sim_rank_targets t
-
-    ON t.rank_no <= e.current_rank
-
-ON CONFLICT (
-    user_id,
-    rank_no
-)
-
-DO NOTHING;
-
--- ==========================================
--- 20. AUTOMATIC RANK TRIGGER ACTIVATION
+-- 7. CONNECT DEPOSIT APPROVAL
 -- ==========================================
 
 DROP TRIGGER IF EXISTS
-trg_simulated_rank_approval
+trg_simulated_prestige_approval
+
 ON public.deposits;
 
-CREATE TRIGGER trg_simulated_rank_approval
+CREATE TRIGGER trg_simulated_prestige_approval
 
 AFTER UPDATE OF status
+
 ON public.deposits
 
 FOR EACH ROW
@@ -1178,10 +863,469 @@ WHEN (
 )
 
 EXECUTE FUNCTION
-public.trigger_simulated_rank_achievement();
+public.trigger_simulated_prestige_instant();
 
 -- ==========================================
--- 21. MEMBER RANK DASHBOARD ENGINE
+-- 8. UPDATE AUTOMATIC INCOME SCHEDULER
+-- ==========================================
+
+CREATE OR REPLACE FUNCTION
+public.run_simulated_income_scheduler()
+
+RETURNS jsonb
+
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+
+AS $function$
+
+DECLARE
+
+    v_now timestamp;
+
+    v_today date;
+
+    v_month date;
+
+    v_result jsonb := '{}'::jsonb;
+
+BEGIN
+
+    -- INDIAN STANDARD TIME
+
+    v_now :=
+
+        clock_timestamp()
+        AT TIME ZONE 'Asia/Kolkata';
+
+    v_today := v_now::date;
+
+    v_month :=
+
+        date_trunc(
+            'month',
+            v_now
+        )::date;
+
+    -- PREVENT SIMULTANEOUS SCHEDULER RUNS
+
+    IF NOT pg_try_advisory_xact_lock(
+
+        hashtextextended(
+
+            'ULTRON_SIM_INCOME_SCHEDULER',
+
+            0
+
+        )
+
+    ) THEN
+
+        RETURN jsonb_build_object(
+
+            'success', false,
+
+            'message', 'Scheduler already running'
+
+        );
+
+    END IF;
+
+    -- ======================================
+    -- INFINITY INCOME
+    -- 1ST OF EVERY MONTH
+    -- ======================================
+
+    IF EXTRACT(DAY FROM v_today) = 1 THEN
+
+        v_result := v_result ||
+
+            jsonb_build_object(
+
+                'infinity',
+
+                public.process_simulated_infinity_month(
+                    v_month
+                )
+
+            );
+
+    END IF;
+
+    -- ======================================
+    -- PULSE INCOME
+    -- EVERY SUNDAY
+    -- ======================================
+
+    IF EXTRACT(ISODOW FROM v_today) = 7 THEN
+
+        v_result := v_result ||
+
+            jsonb_build_object(
+
+                'pulse',
+
+                public.process_simulated_pulse_week(
+                    v_today
+                )
+
+            );
+
+    END IF;
+
+    -- ======================================
+    -- SYNERGY INCOME
+    -- 2ND OF EVERY MONTH
+    -- ======================================
+
+    IF EXTRACT(DAY FROM v_today) = 2 THEN
+
+        v_result := v_result ||
+
+            jsonb_build_object(
+
+                'synergy',
+
+                public.process_simulated_synergy_month(
+                    v_month
+                )
+
+            );
+
+    END IF;
+
+    -- ======================================
+    -- PRESTIGE INCOME
+    -- HANDLED BY DEPOSIT APPROVAL TRIGGER
+    -- ======================================
+
+    RETURN jsonb_build_object(
+
+        'success', true,
+
+        'timezone', 'Asia/Kolkata',
+
+        'processing_date', v_today,
+
+        'results', v_result,
+
+        'is_simulation', true
+
+    );
+
+END;
+
+$function$;
+
+-- ==========================================
+-- 9. PRESTIGE RANK DASHBOARD PROGRESS
+-- ==========================================
+
+CREATE OR REPLACE FUNCTION
+public.get_simulated_prestige_rank_progress(
+    p_user_id uuid
+)
+
+RETURNS jsonb
+
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+
+AS $function$
+
+DECLARE
+
+    v_dashboard jsonb;
+
+    v_qualification record;
+
+    v_next_target numeric;
+
+    v_progress numeric := 0;
+
+    v_remaining numeric := 0;
+
+    v_strong_required numeric := 0;
+
+    v_other_required numeric := 0;
+
+    v_next_reward numeric := 0;
+
+    v_own_deposit numeric := 0;
+
+    v_next_rank integer;
+
+    v_maximum_rank boolean;
+
+BEGIN
+
+    -- VALIDATE MEMBER
+
+    IF p_user_id IS NULL THEN
+
+        RAISE EXCEPTION
+            'Member ID required';
+
+    END IF;
+
+    -- LOAD EXISTING PRESTIGE DASHBOARD
+
+    v_dashboard :=
+
+        public.get_simulated_prestige_dashboard(
+            p_user_id
+        );
+
+    -- LOAD FIVE LEVEL QUALIFICATION
+
+    SELECT *
+
+    INTO v_qualification
+
+    FROM public.get_simulated_prestige_qualification(
+        p_user_id
+    );
+
+    -- LOAD OWN APPROVED DEPOSIT
+
+    SELECT COALESCE(
+
+        SUM(d.converted_amount),
+
+        0
+
+    )
+
+    INTO v_own_deposit
+
+    FROM public.deposits d
+
+    WHERE d.user_id = p_user_id
+
+      AND d.status = 'APPROVED'
+
+      AND d.is_simulation = true
+
+      AND d.settlement_currency = 'USDT';
+
+    -- GET NEXT RANK DETAILS
+
+    v_next_rank :=
+
+        (v_dashboard ->> 'next_rank')::integer;
+
+    v_next_target :=
+
+        COALESCE(
+
+            (v_dashboard ->> 'next_rank_target')::numeric,
+
+            0
+
+        );
+
+    v_maximum_rank :=
+
+        COALESCE(
+
+            (v_dashboard ->> 'maximum_rank_achieved')::boolean,
+
+            false
+
+        );
+
+    -- MAXIMUM RANK ACHIEVED
+
+    IF v_maximum_rank THEN
+
+        v_progress := 100;
+
+        v_remaining := 0;
+
+        v_strong_required := 0;
+
+        v_other_required := 0;
+
+        v_next_reward := 0;
+
+    ELSIF v_next_target > 0 THEN
+
+        -- PROGRESS PERCENTAGE
+
+        v_progress :=
+
+            LEAST(
+
+                100::numeric,
+
+                TRUNC(
+
+                    (
+                        v_qualification.qualified_business
+                        / v_next_target
+                    ) * 100,
+
+                    2
+
+                )
+
+            );
+
+        -- REMAINING QUALIFIED BUSINESS
+
+        v_remaining :=
+
+            GREATEST(
+
+                v_next_target
+                - v_qualification.qualified_business,
+
+                0
+
+            );
+
+        -- STRONGEST LEG REQUIREMENT
+
+        v_strong_required :=
+
+            GREATEST(
+
+                (v_next_target / 2)
+                - v_qualification.strongest_leg,
+
+                0
+
+            );
+
+        -- OTHER LEGS REQUIREMENT
+
+        v_other_required :=
+
+            GREATEST(
+
+                (v_next_target / 2)
+                - v_qualification.other_legs,
+
+                0
+
+            );
+
+        -- NEXT RANK PRESTIGE REWARD
+
+        SELECT TRUNC(
+
+            r.business_target
+            * r.reward_rate / 100,
+
+            8
+
+        )
+
+        INTO v_next_reward
+
+        FROM public.simulated_prestige_ranks r
+
+        WHERE r.rank_no = v_next_rank
+
+          AND r.is_simulation = true;
+
+    END IF;
+
+    -- RETURN COMPLETE DASHBOARD DATA
+
+    RETURN v_dashboard ||
+
+        jsonb_build_object(
+
+            'total_team_business',
+            v_qualification.total_business::text,
+
+            'qualified_business',
+            v_qualification.qualified_business::text,
+
+            'strongest_leg_business',
+            v_qualification.strongest_leg::text,
+
+            'other_legs_business',
+            v_qualification.other_legs::text,
+
+            'total_business_legs',
+            v_qualification.direct_legs,
+
+            'minimum_legs_completed',
+            v_qualification.direct_legs >= 3,
+
+            'remaining_business_legs',
+
+            GREATEST(
+
+                3 - v_qualification.direct_legs,
+
+                0
+
+            ),
+
+            'remaining_business',
+            v_remaining::text,
+
+            'strongest_leg_required',
+            v_strong_required::text,
+
+            'other_legs_required',
+            v_other_required::text,
+
+            'progress_percentage',
+            v_progress,
+
+            'next_rank_reward',
+            COALESCE(v_next_reward, 0)::text,
+
+            'own_approved_deposit',
+            v_own_deposit::text,
+
+            'own_deposit_qualified',
+            v_own_deposit >= 50,
+
+            'minimum_own_deposit',
+            50,
+
+            'network_depth',
+            5,
+
+            'matching_rule',
+            '50:50',
+
+            'minimum_business_legs',
+            3,
+
+            'is_simulation',
+            true
+
+        );
+
+END;
+
+$function$;
+
+-- ==========================================
+-- 10. RANK PROGRESS SECURITY
+-- ==========================================
+
+REVOKE ALL ON FUNCTION
+public.get_simulated_prestige_rank_progress(uuid)
+
+FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION
+public.get_simulated_prestige_rank_progress(uuid)
+
+TO service_role;
+
+-- ==========================================
+-- 11. COMPLETE RANK ACHIEVEMENT DASHBOARD
 -- ==========================================
 
 CREATE OR REPLACE FUNCTION
@@ -1191,1121 +1335,377 @@ public.get_simulated_rank_dashboard(
 
 RETURNS jsonb
 
-LANGUAGE sql
+LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
 
 AS $function$
 
-    WITH progress AS MATERIALIZED (
+DECLARE
 
-        SELECT *
+    v_dashboard jsonb;
 
-        FROM public.get_simulated_rank_progress(
+    v_rank_collection jsonb;
+
+    v_achievement_history jsonb;
+
+    v_next_rank integer;
+
+    v_total_achievements integer;
+
+BEGIN
+
+    -- VALIDATE MEMBER
+
+    IF p_user_id IS NULL THEN
+
+        RAISE EXCEPTION
+            'Member ID required';
+
+    END IF;
+
+    -- LOAD COMPLETE RANK PROGRESS
+
+    v_dashboard :=
+
+        public.get_simulated_prestige_rank_progress(
             p_user_id
-        )
+        );
 
-    ),
+    v_next_rank :=
 
-    member_history AS MATERIALIZED (
+        (v_dashboard ->> 'next_rank')::integer;
 
-        SELECT
+    -- LOAD ALL RANK CARDS
 
-            h.rank_no,
+    SELECT COALESCE(
 
-            h.recorded_at,
+        jsonb_agg(
 
-            h.outcome,
+            jsonb_build_object(
 
-            h.credited,
+                'rank_no',
+                r.rank_no,
 
-            t.target,
+                'rank_name',
+                r.rank_name,
 
-            t.prestige_reward
+                'business_target',
+                r.business_target::text,
 
-        FROM public.sim_rank_history h
+                'reward_rate',
+                r.reward_rate::text,
 
-        JOIN public.sim_rank_targets t
-
-            ON t.rank_no = h.rank_no
-
-        WHERE h.user_id = p_user_id
-
-    ),
-
-    history_summary AS (
-
-        SELECT
-
-            COUNT(*) AS achieved_ranks,
-
-            COALESCE(
-                MAX(h.rank_no),
-                0
-            ) AS highest_rank,
-
-            COALESCE(
-                SUM(h.credited),
-                0
-            ) AS total_prestige_received
-
-        FROM member_history h
-
-    )
-
-    SELECT jsonb_build_object(
-
-        'success',
-        true,
-
-        'is_simulation',
-        true,
-
-        -- CURRENT RANK
-
-        'current_rank',
-        s.highest_rank,
-
-        'current_rank_target',
-        COALESCE(c.target, 0)::text,
-
-        'current_rank_reward',
-        COALESCE(c.prestige_reward, 0)::text,
-
-        -- NEXT RANK
-
-        'next_rank',
-        n.rank_no,
-
-        'next_rank_target',
-        n.target::text,
-
-        'next_rank_reward',
-        n.prestige_reward::text,
-
-        -- BUSINESS DETAILS
-
-        'total_business_legs',
-        p.total_business_legs,
-
-        'total_team_business',
-        p.total_team_business::text,
-
-        'strongest_leg_business',
-        p.strongest_leg_business::text,
-
-        'other_legs_business',
-        p.other_legs_business::text,
-
-        'qualified_business',
-        p.qualified_business::text,
-
-        -- REMAINING BUSINESS
-
-        'remaining_business',
-
-        GREATEST(
-            COALESCE(n.target, 0)
-            - p.qualified_business,
-            0
-        )::text,
-
-        'strongest_leg_required',
-
-        GREATEST(
-            COALESCE(n.target, 0) / 2
-            - p.strongest_leg_business,
-            0
-        )::text,
-
-        'other_legs_required',
-
-        GREATEST(
-            COALESCE(n.target, 0) / 2
-            - p.other_legs_business,
-            0
-        )::text,
-
-        -- PROGRESS DETAILS
-
-        'progress_percentage',
-
-        CASE
-
-            WHEN n.rank_no IS NULL
-                THEN 100::numeric
-
-            ELSE LEAST(
-
-                100::numeric,
+                'prestige_reward',
 
                 TRUNC(
-                    p.qualified_business
-                    / n.target * 100,
-                    2
-                )
 
-            )
+                    r.business_target
+                    * r.reward_rate / 100,
 
-        END,
+                    8
 
-        'minimum_legs_completed',
-        p.minimum_legs_completed,
+                )::text,
 
-        'remaining_business_legs',
+                'achieved',
 
-        GREATEST(
-            3 - p.total_business_legs,
-            0
-        ),
+                COALESCE(
 
-        'maximum_rank_achieved',
-        (s.highest_rank = 10),
+                    a.status IN (
 
-        -- ACHIEVEMENT SUMMARY
+                        'CREDITED',
+                        'PARTIAL',
+                        'CAP_REACHED'
 
-        'total_ranks',
-        10,
-
-        'achieved_ranks',
-        s.achieved_ranks,
-
-        'total_prestige_received',
-        s.total_prestige_received::text,
-
-        -- RANK COLLECTION
-
-        'rank_collection',
-
-        (
-
-            SELECT jsonb_agg(
-
-                jsonb_build_object(
-
-                    'rank_no',
-                    t.rank_no,
-
-                    'target',
-                    t.target::text,
-
-                    'prestige_reward',
-                    t.prestige_reward::text,
-
-                    'achieved',
-
-                    (
-                        h.rank_no IS NOT NULL
                     ),
 
-                    'status',
-
-                    CASE
-
-                        WHEN h.rank_no IS NOT NULL
-                            THEN 'ACHIEVED'
-
-                        WHEN t.rank_no = n.rank_no
-                            THEN 'IN_PROGRESS'
-
-                        ELSE 'LOCKED'
-
-                    END,
-
-                    'achievement_date',
-                    h.recorded_at,
-
-                    'income_status',
-                    h.outcome,
-
-                    'credited_amount',
-                    COALESCE(h.credited, 0)::text
-
-                )
-
-                ORDER BY t.rank_no
-
-            )
-
-            FROM public.sim_rank_targets t
-
-            LEFT JOIN member_history h
-
-                ON h.rank_no = t.rank_no
-
-        ),
-
-        -- ACHIEVEMENT HISTORY
-
-        'achievement_history',
-
-        (
-
-            SELECT COALESCE(
-
-                jsonb_agg(
-
-                    jsonb_build_object(
-
-                        'rank_no',
-                        h.rank_no,
-
-                        'target',
-                        h.target::text,
-
-                        'prestige_reward',
-                        h.prestige_reward::text,
-
-                        'credited_amount',
-                        h.credited::text,
-
-                        'income_status',
-                        h.outcome,
-
-                        'achievement_date',
-                        h.recorded_at
-
-                    )
-
-                    ORDER BY
-                        h.recorded_at DESC,
-                        h.rank_no DESC
+                    false
 
                 ),
 
-                '[]'::jsonb
+                'rank_status',
+
+                CASE
+
+                    WHEN a.status IN (
+
+                        'CREDITED',
+                        'PARTIAL',
+                        'CAP_REACHED'
+
+                    ) THEN 'ACHIEVED'
+
+                    WHEN a.status = 'SKIPPED'
+                        THEN 'SKIPPED'
+
+                    WHEN a.status = 'PENDING'
+                        THEN 'PENDING'
+
+                    WHEN r.rank_no = v_next_rank
+                        THEN 'IN_PROGRESS'
+
+                    ELSE 'LOCKED'
+
+                END,
+
+                'income_status',
+                a.status,
+
+                'credited_reward',
+                COALESCE(a.credited_reward, 0)::text,
+
+                'achievement_date',
+                a.achieved_at
 
             )
 
-            FROM member_history h
+            ORDER BY r.rank_no
 
-        )
+        ),
+
+        '[]'::jsonb
 
     )
 
-    FROM progress p
+    INTO v_rank_collection
 
-    CROSS JOIN history_summary s
+    FROM public.simulated_prestige_ranks r
 
-    LEFT JOIN public.sim_rank_targets c
+    LEFT JOIN public.simulated_prestige_achievements a
 
-        ON c.rank_no = s.highest_rank
+        ON a.rank_no = r.rank_no
 
-    LEFT JOIN public.sim_rank_targets n
+        AND a.user_id = p_user_id
 
-        ON n.rank_no = s.highest_rank + 1
+        AND a.is_simulation = true
 
-    WHERE EXISTS (
+    WHERE r.is_simulation = true;
 
-        SELECT 1
+    -- LOAD ACHIEVEMENT HISTORY
 
-        FROM public.profile
+    SELECT COALESCE(
 
-        WHERE id = p_user_id
+        jsonb_agg(
 
-    );
+            jsonb_build_object(
+
+                'achievement_id',
+                a.id,
+
+                'rank_no',
+                a.rank_no,
+
+                'rank_name',
+                r.rank_name,
+
+                'business_target',
+                r.business_target::text,
+
+                'team_business',
+                a.team_business::text,
+
+                'calculated_reward',
+                a.calculated_reward::text,
+
+                'credited_reward',
+                a.credited_reward::text,
+
+                'cancelled_reward',
+                a.cancelled_reward::text,
+
+                'status',
+                a.status,
+
+                'achieved_at',
+                a.achieved_at,
+
+                'achieved_at_ist',
+
+                TO_CHAR(
+
+                    a.achieved_at
+                    AT TIME ZONE 'Asia/Kolkata',
+
+                    'DD-MM-YYYY HH24:MI:SS'
+
+                ),
+
+                'processed_at_ist',
+
+                TO_CHAR(
+
+                    a.processed_at
+                    AT TIME ZONE 'Asia/Kolkata',
+
+                    'DD-MM-YYYY HH24:MI:SS'
+
+                )
+
+            )
+
+            ORDER BY
+
+                a.achieved_at DESC,
+
+                a.rank_no DESC
+
+        ),
+
+        '[]'::jsonb
+
+    )
+
+    INTO v_achievement_history
+
+    FROM public.simulated_prestige_achievements a
+
+    JOIN public.simulated_prestige_ranks r
+
+        ON r.rank_no = a.rank_no
+
+    WHERE a.user_id = p_user_id
+
+      AND a.is_simulation = true
+
+      AND r.is_simulation = true;
+
+    -- COUNT ACHIEVED RANKS
+
+    SELECT COUNT(*)::integer
+
+    INTO v_total_achievements
+
+    FROM public.simulated_prestige_achievements a
+
+    WHERE a.user_id = p_user_id
+
+      AND a.is_simulation = true
+
+      AND a.status IN (
+
+          'CREDITED',
+          'PARTIAL',
+          'CAP_REACHED'
+
+      );
+
+    -- RETURN COMPLETE DASHBOARD
+
+    RETURN v_dashboard ||
+
+        jsonb_build_object(
+
+            'success',
+            true,
+
+            'total_ranks',
+            jsonb_array_length(v_rank_collection),
+
+            'total_achievements',
+            v_total_achievements,
+
+            'rank_collection',
+            v_rank_collection,
+
+            'achievement_history',
+            v_achievement_history,
+
+            'is_simulation',
+            true
+
+        );
+
+END;
 
 $function$;
 
 -- ==========================================
--- 22. MEMBER RANK DASHBOARD SECURITY
+-- 12. COMPLETE DASHBOARD SECURITY
 -- ==========================================
 
 REVOKE ALL ON FUNCTION
 public.get_simulated_rank_dashboard(uuid)
+
 FROM PUBLIC, anon, authenticated, service_role;
 
 GRANT EXECUTE ON FUNCTION
 public.get_simulated_rank_dashboard(uuid)
+
 TO service_role;
 
 -- ==========================================
--- 23. ADMIN RANK DASHBOARD ENGINE
+-- 13. DISABLE LEGACY MONTHLY PRESTIGE ENGINE
 -- ==========================================
 
 CREATE OR REPLACE FUNCTION
-public.get_simulated_admin_rank_dashboard()
-
-RETURNS jsonb
-
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-
-AS $function$
-
-    WITH member_ranks AS MATERIALIZED (
-
-        SELECT
-
-            p.id AS user_id,
-
-            COALESCE(
-                MAX(h.rank_no),
-                0
-            ) AS current_rank
-
-        FROM public.profile p
-
-        LEFT JOIN public.sim_rank_history h
-
-            ON h.user_id = p.id
-
-        GROUP BY p.id
-
-    ),
-
-    member_summary AS (
-
-        SELECT
-
-            COUNT(*) AS total_members,
-
-            COUNT(*) FILTER (
-
-                WHERE current_rank > 0
-
-            ) AS ranked_members,
-
-            COUNT(*) FILTER (
-
-                WHERE current_rank = 0
-
-            ) AS unranked_members,
-
-            COUNT(*) FILTER (
-
-                WHERE current_rank = 10
-
-            ) AS maximum_rank_members
-
-        FROM member_ranks
-
-    ),
-
-    achievement_summary AS (
-
-        SELECT
-
-            COUNT(*) AS total_achievements,
-
-            COALESCE(
-                SUM(h.credited),
-                0
-            ) AS total_prestige_credited,
-
-            COUNT(*) FILTER (
-
-                WHERE h.outcome = 'HISTORICAL'
-
-            ) AS historical_achievements,
-
-            COUNT(*) FILTER (
-
-                WHERE h.outcome = 'CREDITED'
-
-            ) AS fully_credited,
-
-            COUNT(*) FILTER (
-
-                WHERE h.outcome = 'PARTIAL'
-
-            ) AS partially_credited,
-
-            COUNT(*) FILTER (
-
-                WHERE h.outcome = 'CAP_REACHED'
-
-            ) AS cap_reached,
-
-            COUNT(*) FILTER (
-
-                WHERE h.outcome = 'BLOCKED'
-
-            ) AS blocked_achievements
-
-        FROM public.sim_rank_history h
-
-    ),
-
-    rank_counts AS (
-
-        SELECT
-
-            t.rank_no,
-
-            t.target,
-
-            t.prestige_reward,
-
-            COUNT(m.user_id) AS member_count
-
-        FROM public.sim_rank_targets t
-
-        LEFT JOIN member_ranks m
-
-            ON m.current_rank = t.rank_no
-
-        GROUP BY
-
-            t.rank_no,
-
-            t.target,
-
-            t.prestige_reward
-
-    )
-
-    SELECT jsonb_build_object(
-
-        'success',
-        true,
-
-        'is_simulation',
-        true,
-
-        -- MEMBER STATISTICS
-
-        'total_members',
-        m.total_members,
-
-        'ranked_members',
-        m.ranked_members,
-
-        'unranked_members',
-        m.unranked_members,
-
-        'maximum_rank_members',
-        m.maximum_rank_members,
-
-        -- ACHIEVEMENT STATISTICS
-
-        'total_achievements',
-        a.total_achievements,
-
-        'total_prestige_credited',
-        a.total_prestige_credited::text,
-
-        'historical_achievements',
-        a.historical_achievements,
-
-        'fully_credited',
-        a.fully_credited,
-
-        'partially_credited',
-        a.partially_credited,
-
-        'cap_reached',
-        a.cap_reached,
-
-        'blocked_achievements',
-        a.blocked_achievements,
-
-        -- RANK COLLECTION
-
-        'total_rank_categories',
-
-        (
-
-            SELECT COUNT(*)
-
-            FROM public.sim_rank_targets
-
-        ),
-
-        'rank_collection',
-
-        (
-
-            SELECT jsonb_agg(
-
-                jsonb_build_object(
-
-                    'rank_no',
-                    r.rank_no,
-
-                    'target',
-                    r.target::text,
-
-                    'prestige_reward',
-                    r.prestige_reward::text,
-
-                    'member_count',
-                    r.member_count
-
-                )
-
-                ORDER BY r.rank_no
-
-            )
-
-            FROM rank_counts r
-
-        )
-
-    )
-
-    FROM member_summary m
-
-    CROSS JOIN achievement_summary a;
-
-$function$;
-
--- ==========================================
--- 24. ADMIN RANK DASHBOARD SECURITY
--- ==========================================
-
-REVOKE ALL ON FUNCTION
-public.get_simulated_admin_rank_dashboard()
-FROM PUBLIC, anon, authenticated, service_role;
-
-GRANT EXECUTE ON FUNCTION
-public.get_simulated_admin_rank_dashboard()
-TO service_role;
-
--- ==========================================
--- 25. ADMIN RANK ACHIEVEMENT HISTORY
--- ==========================================
-
-CREATE OR REPLACE FUNCTION
-public.get_simulated_admin_rank_history(
-
-    p_search text DEFAULT NULL,
-
-    p_rank integer DEFAULT NULL,
-
-    p_from_date date DEFAULT NULL,
-
-    p_to_date date DEFAULT NULL,
-
-    p_limit integer DEFAULT 50,
-
-    p_offset integer DEFAULT 0
-
+public.process_simulated_prestige_month(
+    p_income_month date
 )
 
 RETURNS jsonb
 
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
+LANGUAGE plpgsql
+SECURITY INVOKER
 SET search_path = ''
 
 AS $function$
 
-    WITH achievement_records AS (
+BEGIN
 
-        SELECT
+    RETURN jsonb_build_object(
 
-            h.user_id,
+        'success', false,
 
-            p.member_id,
+        'status', 'DISABLED',
 
-            p.full_name,
+        'message',
+        'Monthly Prestige processing disabled. Instant rank processing enabled.',
 
-            p.status AS member_status,
+        'income_month',
+        p_income_month,
 
-            h.rank_no,
+        'processed_members',
+        0,
 
-            h.recorded_at,
-
-            h.source_deposit,
-
-            h.event_id,
-
-            h.outcome,
-
-            h.credited,
-
-            t.target,
-
-            t.prestige_reward,
-
-            LAG(h.rank_no) OVER (
-
-                PARTITION BY h.user_id
-
-                ORDER BY h.rank_no
-
-            ) AS previous_rank
-
-        FROM public.sim_rank_history h
-
-        JOIN public.profile p
-
-            ON p.id = h.user_id
-
-        JOIN public.sim_rank_targets t
-
-            ON t.rank_no = h.rank_no
-
-    ),
-
-    filtered_records AS MATERIALIZED (
-
-        SELECT *
-
-        FROM achievement_records a
-
-        WHERE (
-
-            NULLIF(
-                TRIM(p_search),
-                ''
-            ) IS NULL
-
-            OR a.member_id ILIKE
-                '%' || TRIM(p_search) || '%'
-
-            OR a.full_name ILIKE
-                '%' || TRIM(p_search) || '%'
-
-        )
-
-        AND (
-
-            p_rank IS NULL
-
-            OR a.rank_no = p_rank
-
-        )
-
-        AND (
-
-            p_from_date IS NULL
-
-            OR a.recorded_at >= (
-
-                p_from_date::timestamp
-                AT TIME ZONE 'Asia/Kolkata'
-
-            )
-
-        )
-
-        AND (
-
-            p_to_date IS NULL
-
-            OR a.recorded_at < (
-
-                (p_to_date + 1)::timestamp
-                AT TIME ZONE 'Asia/Kolkata'
-
-            )
-
-        )
-
-    ),
-
-    paginated_records AS (
-
-        SELECT *
-
-        FROM filtered_records
-
-        ORDER BY
-
-            recorded_at DESC,
-
-            rank_no DESC,
-
-            user_id
-
-        LIMIT LEAST(
-            GREATEST(
-                COALESCE(p_limit, 50),
-                1
-            ),
-            100
-        )
-
-        OFFSET GREATEST(
-            COALESCE(p_offset, 0),
-            0
-        )
-
-    )
-
-    SELECT jsonb_build_object(
-
-        'success',
-        true,
+        'total_credited',
+        0,
 
         'is_simulation',
-        true,
-
-        'total_records',
-
-        (
-
-            SELECT COUNT(*)
-
-            FROM filtered_records
-
-        ),
-
-        'limit',
-
-        LEAST(
-            GREATEST(
-                COALESCE(p_limit, 50),
-                1
-            ),
-            100
-        ),
-
-        'offset',
-
-        GREATEST(
-            COALESCE(p_offset, 0),
-            0
-        ),
-
-        'records',
-
-        (
-
-            SELECT COALESCE(
-
-                jsonb_agg(
-
-                    jsonb_build_object(
-
-                        'achievement_id',
-
-                        'RANK-'
-                        || r.member_id::text
-                        || '-'
-                        || LPAD(
-                            r.rank_no::text,
-                            2,
-                            '0'
-                        ),
-
-                        'member_id',
-                        r.member_id,
-
-                        'full_name',
-                        r.full_name,
-
-                        'member_status',
-                        r.member_status,
-
-                        'previous_rank',
-                        COALESCE(r.previous_rank, 0),
-
-                        'achieved_rank',
-                        r.rank_no,
-
-                        'rank_target',
-                        r.target::text,
-
-                        'prestige_reward',
-                        r.prestige_reward::text,
-
-                        'credited_amount',
-                        r.credited::text,
-
-                        'income_status',
-                        r.outcome,
-
-                        'source_deposit',
-                        r.source_deposit,
-
-                        'event_id',
-                        r.event_id,
-
-                        'recorded_at',
-                        r.recorded_at,
-
-                        'recorded_at_ist',
-
-                        TO_CHAR(
-
-                            r.recorded_at
-                            AT TIME ZONE 'Asia/Kolkata',
-
-                            'DD-MM-YYYY HH24:MI:SS'
-
-                        )
-
-                    )
-
-                    ORDER BY
-
-                        r.recorded_at DESC,
-
-                        r.rank_no DESC,
-
-                        r.user_id
-
-                ),
-
-                '[]'::jsonb
-
-            )
-
-            FROM paginated_records r
-
-        )
+        true
 
     );
 
-$function$;
-
--- ==========================================
--- 26. ADMIN RANK HISTORY SECURITY
--- ==========================================
-
-REVOKE ALL ON FUNCTION
-public.get_simulated_admin_rank_history(
-    text,
-    integer,
-    date,
-    date,
-    integer,
-    integer
-)
-FROM PUBLIC, anon, authenticated, service_role;
-
-GRANT EXECUTE ON FUNCTION
-public.get_simulated_admin_rank_history(
-    text,
-    integer,
-    date,
-    date,
-    integer,
-    integer
-)
-TO service_role;
-
--- ==========================================
--- 27. ADMIN UNRANKED MEMBER ENGINE
--- ==========================================
-
-CREATE OR REPLACE FUNCTION
-public.get_simulated_admin_unranked_members(
-
-    p_search text DEFAULT NULL,
-
-    p_limit integer DEFAULT 50,
-
-    p_offset integer DEFAULT 0
-
-)
-
-RETURNS jsonb
-
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-
-AS $function$
-
-    WITH unranked_members AS MATERIALIZED (
-
-        SELECT
-
-            p.id AS user_id,
-
-            p.member_id,
-
-            p.full_name,
-
-            p.status AS member_status,
-
-            p.created_at
-
-        FROM public.profile p
-
-        WHERE NOT EXISTS (
-
-            SELECT 1
-
-            FROM public.sim_rank_history h
-
-            WHERE h.user_id = p.id
-
-        )
-
-        AND (
-
-            NULLIF(
-                TRIM(p_search),
-                ''
-            ) IS NULL
-
-            OR p.member_id ILIKE
-                '%' || TRIM(p_search) || '%'
-
-            OR p.full_name ILIKE
-                '%' || TRIM(p_search) || '%'
-
-        )
-
-    ),
-
-    paginated_members AS (
-
-        SELECT *
-
-        FROM unranked_members
-
-        ORDER BY
-
-            created_at DESC,
-
-            user_id
-
-        LIMIT LEAST(
-
-            GREATEST(
-                COALESCE(p_limit, 50),
-                1
-            ),
-
-            100
-
-        )
-
-        OFFSET GREATEST(
-            COALESCE(p_offset, 0),
-            0
-        )
-
-    )
-
-    SELECT jsonb_build_object(
-
-        'success',
-        true,
-
-        'is_simulation',
-        true,
-
-        'total_records',
-
-        (
-
-            SELECT COUNT(*)
-
-            FROM unranked_members
-
-        ),
-
-        'limit',
-
-        LEAST(
-
-            GREATEST(
-                COALESCE(p_limit, 50),
-                1
-            ),
-
-            100
-
-        ),
-
-        'offset',
-
-        GREATEST(
-            COALESCE(p_offset, 0),
-            0
-        ),
-
-        'records',
-
-        (
-
-            SELECT COALESCE(
-
-                jsonb_agg(
-
-                    jsonb_build_object(
-
-                        'member_id',
-                        m.member_id,
-
-                        'full_name',
-                        m.full_name,
-
-                        'member_status',
-                        m.member_status,
-
-                        'current_rank',
-                        0,
-
-                        'rank_name',
-                        'UNRANKED',
-
-                        'registered_at',
-                        m.created_at,
-
-                        'registered_at_ist',
-
-                        TO_CHAR(
-
-                            m.created_at
-                            AT TIME ZONE 'Asia/Kolkata',
-
-                            'DD-MM-YYYY HH24:MI:SS'
-
-                        )
-
-                    )
-
-                    ORDER BY
-
-                        m.created_at DESC,
-
-                        m.user_id
-
-                ),
-
-                '[]'::jsonb
-
-            )
-
-            FROM paginated_members m
-
-        )
-
-    );
+END;
 
 $function$;
 
 -- ==========================================
--- 28. UNRANKED MEMBER ACCESS SECURITY
+-- 14. LEGACY FUNCTION ACCESS PROTECTION
 -- ==========================================
 
 REVOKE ALL ON FUNCTION
-public.get_simulated_admin_unranked_members(
-    text,
-    integer,
-    integer
-)
+public.process_simulated_prestige_month(date)
+
 FROM PUBLIC, anon, authenticated, service_role;
 
-GRANT EXECUTE ON FUNCTION
-public.get_simulated_admin_unranked_members(
-    text,
-    integer,
-    integer
-)
-TO service_role;
+-- ==========================================
+-- 15. PROTECT AUTOMATIC INCOME SCHEDULER
+-- ==========================================
+
+REVOKE ALL ON FUNCTION
+public.run_simulated_income_scheduler()
+
+FROM PUBLIC, anon, authenticated;
 
 -- ==========================================
--- 29. RELOAD DATABASE SCHEMA
+-- 16. RELOAD SUPABASE API SCHEMA
 -- ==========================================
 
 NOTIFY pgrst, 'reload schema';
 
 -- ==========================================
--- 30. COMPLETE RANK ACHIEVEMENT MIGRATION
+-- 17. COMPLETE PRESTIGE ENGINE MIGRATION
 -- ==========================================
 
 COMMIT;

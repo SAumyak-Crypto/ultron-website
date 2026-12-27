@@ -5,10 +5,15 @@ const {
 } = require("../middleware/authMiddleware");
 
 const {
-    getMemberNetwork
+    getMemberNetwork,
+    getMemberRankDashboard
 } = require("../controllers/networkController");
 
 const router = express.Router();
+
+// ==========================================
+// DISABLE RESPONSE CACHING
+// ==========================================
 
 router.use((req, res, next) => {
 
@@ -18,8 +23,22 @@ router.use((req, res, next) => {
 
 });
 
+// ==========================================
+// MEMBER AUTHENTICATION
+// ==========================================
+
 router.use(requireMember);
 
+// ==========================================
+// MEMBER NETWORK
+// ==========================================
+
 router.get("/", getMemberNetwork);
+
+// ==========================================
+// RANK & ACHIEVEMENT DASHBOARD
+// ==========================================
+
+router.get("/rank", getMemberRankDashboard);
 
 module.exports = router;

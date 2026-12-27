@@ -1747,26 +1747,105 @@
         <p>Explore Your Achievement Journey</p>
     </div>
 
-    <!-- CURRENT RANK -->
+   <!-- CURRENT RANK -->
 
-    <div class="portal-panel current-rank-panel">
+<div class="portal-panel current-rank-panel">
 
-        <div class="current-rank-icon">♢</div>
+    <div class="current-rank-icon"
+         id="member-current-rank-icon">
+        &#9826;
+    </div>
 
-        <p>Current Rank</p>
+    <p>Current Rank</p>
 
-        <h2>UNRANKED</h2>
+    <h2 id="member-current-rank-name">
+        --
+    </h2>
 
-        <small>No rank achieved yet.</small>
+    <small id="member-current-rank-message"
+           role="status">
+        Loading rank information...
+    </small>
 
-        <div class="rank-progress">
-            <div class="rank-progress-fill"
-                 style="width: 0%"></div>
+    <!-- NEXT RANK -->
+
+    <p>
+        Next Rank:
+        <strong id="member-next-rank-name">
+            --
+        </strong>
+    </p>
+
+    <p>
+        Next Rank Target:
+        <strong id="member-next-rank-target">
+            --
+        </strong>
+    </p>
+
+    <!-- BUSINESS DETAILS -->
+
+    <p>
+        Total Team Business:
+        <strong id="member-rank-team-business">
+            --
+        </strong>
+    </p>
+
+    <p>
+        Qualified Business:
+        <strong id="member-rank-qualified-business">
+            --
+        </strong>
+    </p>
+
+    <p>
+        Remaining Qualified Business:
+        <strong id="member-rank-remaining-business">
+            --
+        </strong>
+    </p>
+
+    <!-- RANK PROGRESS -->
+
+    <div class="rank-progress"
+         id="member-rank-progress"
+         role="progressbar"
+         aria-label="Rank Progress"
+         aria-valuemin="0"
+         aria-valuemax="100">
+
+        <div class="rank-progress-fill"
+             id="member-rank-progress-fill"
+             style="width: 0%">
         </div>
 
-        <p>Rank Progress: 0%</p>
-
     </div>
+
+    <p>
+        Rank Progress:
+        <strong id="member-rank-progress-percent">
+            --
+        </strong>
+    </p>
+
+    <!-- PRESTIGE INCOME -->
+
+    <p>
+        Total Prestige Reward:
+        <strong id="member-total-prestige-reward">
+            --
+        </strong>
+    </p>
+
+    <p>
+        Prestige Wallet Balance:
+        <strong id="member-prestige-wallet-balance">
+            --
+        </strong>
+    </p>
+
+</div>
 
     <!-- RANK COLLECTION -->
 
@@ -1899,13 +1978,19 @@
                     </tr>
                 </thead>
 
-                <tbody>
-                    <tr>
-                        <td colspan="4">
-                            No achievements available.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="member-rank-history-body">
+
+                 <tr>
+
+                  <td colspan="4">
+
+                 Loading achievement history...
+
+                  </td>
+
+                </tr>
+
+               </tbody>
 
             </table>
 
