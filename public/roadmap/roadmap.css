@@ -1,0 +1,1929 @@
+/* =====================================
+   ULTRON FUTURE ROADMAP
+   PREMIUM GALAXY DESIGN
+===================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --cyan: #00eaff;
+    --purple: #a855f7;
+    --pink: #ff2da4;
+    --gold: #ffce45;
+    --green: #00ff9d;
+    --white: #ffffff;
+    --text: #acb5d1;
+    --background: #040611;
+    --border: rgba(168, 85, 247, 0.25);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--background);
+    color: var(--white);
+    overflow-x: hidden;
+}
+
+a {
+    text-decoration: none;
+}
+
+a:focus-visible {
+    outline: 3px solid var(--cyan);
+    outline-offset: 5px;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+/* =====================================
+   GALAXY BACKGROUND
+===================================== */
+
+.background-glow {
+    position: fixed;
+    inset: 0;
+    z-index: -4;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            circle at 20% 15%,
+            rgba(0, 234, 255, 0.12),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 85% 35%,
+            rgba(168, 85, 247, 0.17),
+            transparent 40%
+        ),
+        radial-gradient(
+            circle at 30% 85%,
+            rgba(255, 45, 164, 0.09),
+            transparent 35%
+        ),
+        #040611;
+}
+
+.background-grid {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    pointer-events: none;
+
+    background-image:
+        linear-gradient(
+            rgba(255, 255, 255, 0.025) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.025) 1px,
+            transparent 1px
+        );
+
+    background-size: 70px 70px;
+}
+
+/* TWINKLING STARS */
+
+.stars {
+    position: fixed;
+    inset: 0;
+
+    z-index: -2;
+    pointer-events: none;
+}
+
+.stars-one {
+    background-image:
+        radial-gradient(
+            1px 1px at 20px 30px,
+            #ffffff,
+            transparent
+        ),
+        radial-gradient(
+            2px 2px at 120px 80px,
+            #8beaff,
+            transparent
+        ),
+        radial-gradient(
+            1px 1px at 90px 160px,
+            #ffffff,
+            transparent
+        ),
+        radial-gradient(
+            1.5px 1.5px at 210px 135px,
+            #d8b4fe,
+            transparent
+        );
+
+    background-size: 260px 230px;
+
+    animation: starTwinkle 5s ease-in-out infinite;
+}
+
+.stars-two {
+    background-image:
+        radial-gradient(
+            1px 1px at 55px 100px,
+            #ffffff,
+            transparent
+        ),
+        radial-gradient(
+            1.5px 1.5px at 180px 210px,
+            #ff94d1,
+            transparent
+        ),
+        radial-gradient(
+            2px 2px at 280px 60px,
+            #ffffff,
+            transparent
+        );
+
+    background-size: 330px 290px;
+
+    animation: starTwinkle 7s ease-in-out infinite reverse;
+}
+
+@keyframes starTwinkle {
+
+    0%, 100% {
+        opacity: 0.3;
+    }
+
+    50% {
+        opacity: 0.95;
+    }
+}
+
+.light-orb {
+    position: fixed;
+
+    width: 420px;
+    height: 420px;
+
+    border-radius: 50%;
+
+    filter: blur(150px);
+    opacity: 0.1;
+
+    pointer-events: none;
+    z-index: -1;
+}
+
+.orb-one {
+    top: 15%;
+    right: -120px;
+    background: var(--purple);
+}
+
+.orb-two {
+    bottom: 10%;
+    left: -120px;
+    background: var(--cyan);
+}
+
+/* =====================================
+   NAVIGATION BAR
+===================================== */
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 18px 7%;
+
+    background: rgba(4, 6, 17, 0.88);
+
+    backdrop-filter: blur(20px);
+
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand img {
+    width: 48px;
+    height: 48px;
+
+    border-radius: 50%;
+
+    filter: drop-shadow(
+        0 0 12px rgba(255, 206, 69, 0.4)
+    );
+}
+
+.brand span {
+    font-family: 'Orbitron', sans-serif;
+
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 3px;
+
+    background: linear-gradient(
+        90deg,
+        #00eaff,
+        #b88bff,
+        #ff61ba
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.back-button {
+    padding: 12px 24px;
+
+    border-radius: 30px;
+
+    color: var(--cyan);
+
+    font-size: 14px;
+    font-weight: 500;
+
+    border: 1px solid
+        rgba(0, 234, 255, 0.30);
+
+    background: rgba(0, 234, 255, 0.04);
+
+    transition: 0.35s ease;
+}
+
+.back-button:hover {
+    color: #030712;
+    background: var(--cyan);
+
+    box-shadow: 0 0 25px
+        rgba(0, 234, 255, 0.35);
+}
+
+/* =====================================
+   HERO SECTION
+===================================== */
+
+.hero {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 88vh;
+
+    text-align: center;
+
+    padding: 85px 20px 65px;
+
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 11px 22px;
+
+    border-radius: 30px;
+
+    color: var(--cyan);
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+
+    background: rgba(0, 234, 255, 0.05);
+
+    border: 1px solid
+        rgba(0, 234, 255, 0.25);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: var(--cyan);
+
+    box-shadow: 0 0 12px var(--cyan);
+
+    animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.35;
+    }
+}
+
+.hero-subtitle {
+    margin-top: 30px;
+    margin-bottom: 18px;
+
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 5px;
+
+    color: #d8b4fe;
+}
+
+.hero h1 {
+    font-family: 'Orbitron', sans-serif;
+
+    font-size: clamp(40px, 7.5vw, 105px);
+    font-weight: 900;
+
+    line-height: 1.15;
+}
+
+.hero h1 span {
+    display: block;
+}
+
+.future-text {
+    color: #ffffff;
+
+    text-shadow: 0 0 35px
+        rgba(255, 255, 255, 0.12);
+}
+
+.ultron-text {
+    background: linear-gradient(
+        90deg,
+        #00eaff,
+        #a855f7,
+        #ff2da4,
+        #00eaff
+    );
+
+    background-size: 250% auto;
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    animation: textShine 8s linear infinite;
+
+    filter: drop-shadow(
+        0 0 25px rgba(168, 85, 247, 0.25)
+    );
+}
+
+@keyframes textShine {
+
+    to {
+        background-position: 250% center;
+    }
+}
+
+.hero h2 {
+    margin-top: 25px;
+
+    color: var(--white);
+
+    font-size: clamp(18px, 2.2vw, 28px);
+    font-weight: 500;
+}
+
+.hero-description {
+    max-width: 680px;
+
+    margin: 18px auto 32px;
+
+    font-size: 16px;
+    line-height: 1.9;
+
+    color: var(--text);
+}
+
+/* =====================================
+   PREMIUM BUTTON
+===================================== */
+
+.primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 16px 32px;
+
+    border-radius: 35px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #ffffff;
+
+    background: linear-gradient(
+        135deg,
+        #005acb,
+        #7c3aed,
+        #c60078
+    );
+
+    box-shadow: 0 0 28px
+        rgba(168, 85, 247, 0.32);
+
+    transition: 0.35s ease;
+}
+
+.primary-button:hover {
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 0 35px rgba(168, 85, 247, 0.5),
+        0 0 55px rgba(0, 234, 255, 0.16);
+}
+
+/* =====================================
+   HERO DIGITAL ORBIT
+===================================== */
+
+.hero-orbit {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 220px;
+    height: 220px;
+
+    margin-top: 45px;
+
+    perspective: 900px;
+}
+
+.orbit {
+    position: absolute;
+    border-radius: 50%;
+    aspect-ratio: 1;
+}
+
+.orbit-one {
+    width: 100%;
+
+    border: 1px dashed
+        rgba(0, 234, 255, 0.45);
+
+    animation: orbitSpin 25s linear infinite;
+}
+
+.orbit-two {
+    width: 82%;
+
+    border: 1px solid
+        rgba(168, 85, 247, 0.5);
+
+    animation: orbitReverse 18s linear infinite;
+}
+
+.orbit-three {
+    width: 65%;
+
+    border: 1px dashed
+        rgba(255, 206, 69, 0.45);
+
+    animation: orbitSpin 12s linear infinite;
+}
+
+.orbit::before,
+.orbit::after {
+    content: "";
+
+    position: absolute;
+
+    left: calc(50% - 4px);
+
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: var(--cyan);
+
+    box-shadow:
+        0 0 12px var(--cyan),
+        0 0 22px var(--cyan);
+}
+
+.orbit::before {
+    top: -4px;
+}
+
+.orbit::after {
+    bottom: -4px;
+}
+
+.orbit-two::before,
+.orbit-two::after {
+    background: var(--purple);
+
+    box-shadow: 0 0 15px var(--purple);
+}
+
+.orbit-three::before,
+.orbit-three::after {
+    background: var(--gold);
+
+    box-shadow: 0 0 15px var(--gold);
+}
+
+@keyframes orbitSpin {
+
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes orbitReverse {
+
+    from {
+        transform: rotate(360deg);
+    }
+
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+.orbit-core {
+    position: relative;
+
+    width: 105px;
+    height: 105px;
+
+    z-index: 5;
+
+    animation: coinFloat 5s ease-in-out infinite;
+}
+
+.orbit-core img {
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    filter: drop-shadow(
+        0 0 22px rgba(255, 206, 69, 0.45)
+    );
+
+    animation: coinRotate 8s ease-in-out infinite;
+}
+
+@keyframes coinFloat {
+
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes coinRotate {
+
+    0%, 100% {
+        transform: rotateY(0deg);
+    }
+
+    25% {
+        transform: rotateY(30deg);
+    }
+
+    75% {
+        transform: rotateY(-30deg);
+    }
+}
+
+/* =====================================
+   ROADMAP SECTION
+===================================== */
+
+.roadmap-section {
+    width: 100%;
+    max-width: 1350px;
+
+    margin: auto;
+
+    padding: 70px 6%;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 80px;
+}
+
+.section-heading span {
+    color: var(--cyan);
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 4px;
+}
+
+.section-heading h2 {
+    font-family: 'Orbitron', sans-serif;
+
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+
+    margin-top: 14px;
+}
+
+.section-heading h2::after {
+    content: "";
+
+    display: block;
+
+    width: 110px;
+    height: 3px;
+
+    margin: 20px auto;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--cyan),
+        var(--purple),
+        var(--pink),
+        transparent
+    );
+}
+
+.section-heading p {
+    color: var(--text);
+
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+/* =====================================
+   MAIN TIMELINE
+===================================== */
+
+.timeline {
+    position: relative;
+
+    width: 100%;
+    max-width: 1150px;
+
+    margin: auto;
+    padding: 35px 0;
+}
+
+.timeline-line {
+    position: absolute;
+
+    top: 0;
+    bottom: 0;
+    left: 50%;
+
+    width: 3px;
+
+    transform: translateX(-50%);
+
+    border-radius: 20px;
+
+    background: rgba(255, 255, 255, 0.12);
+
+    overflow: hidden;
+}
+
+.timeline-progress {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    transform-origin: top center;
+    transform: scaleY(0);
+
+    background: linear-gradient(
+        180deg,
+        #00ff9d,
+        #ffce45,
+        #00eaff,
+        #a855f7,
+        #00cc88,
+        #ff2da4
+    );
+
+    transition: transform 0.15s linear;
+}
+
+.energy-flow {
+    position: absolute;
+
+    top: -150px;
+    left: 0;
+
+    width: 100%;
+    height: 150px;
+
+    background: linear-gradient(
+        180deg,
+        transparent,
+        #00eaff,
+        #ffffff,
+        #a855f7,
+        transparent
+    );
+
+    animation: energyFlow 8s linear infinite;
+}
+
+@keyframes energyFlow {
+
+    from {
+        top: -150px;
+    }
+
+    to {
+        top: 100%;
+    }
+}
+
+/* =====================================
+   TIMELINE ITEM POSITION
+===================================== */
+
+.timeline-item {
+    position: relative;
+
+    width: 50%;
+
+    margin-bottom: 55px;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-item.left {
+    margin-right: auto;
+    padding-right: 65px;
+}
+
+.timeline-item.right {
+    margin-left: auto;
+    padding-left: 65px;
+}
+
+/* =====================================
+   INDIVIDUAL PHASE COLORS
+===================================== */
+
+.phase-one {
+    --phase-color: #00ff9d;
+    --phase-border: rgba(0, 255, 157, 0.30);
+    --phase-shadow: rgba(0, 255, 157, 0.17);
+}
+
+.phase-two {
+    --phase-color: #ffce45;
+    --phase-border: rgba(255, 206, 69, 0.32);
+    --phase-shadow: rgba(255, 206, 69, 0.17);
+}
+
+.phase-three {
+    --phase-color: #00eaff;
+    --phase-border: rgba(0, 234, 255, 0.30);
+    --phase-shadow: rgba(0, 234, 255, 0.17);
+}
+
+.phase-four {
+    --phase-color: #c084fc;
+    --phase-border: rgba(192, 132, 252, 0.32);
+    --phase-shadow: rgba(192, 132, 252, 0.18);
+}
+
+.phase-five {
+    --phase-color: #27e6a1;
+    --phase-border: rgba(39, 230, 161, 0.30);
+    --phase-shadow: rgba(39, 230, 161, 0.17);
+}
+
+.phase-six {
+    --phase-color: #ff65bb;
+    --phase-border: rgba(255, 101, 187, 0.32);
+    --phase-shadow: rgba(255, 101, 187, 0.18);
+}
+
+/* =====================================
+   GLOWING TIMELINE DOTS
+===================================== */
+
+.timeline-dot {
+    position: absolute;
+
+    top: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    border-radius: 50%;
+
+    background: #050815;
+
+    border: 2px solid var(--phase-color);
+
+    box-shadow: 0 0 20px var(--phase-shadow);
+
+    z-index: 5;
+}
+
+.left .timeline-dot {
+    right: -14px;
+}
+
+.right .timeline-dot {
+    left: -14px;
+}
+
+.timeline-dot span {
+    width: 12px;
+    height: 12px;
+
+    border-radius: 50%;
+
+    background: var(--phase-color);
+
+    box-shadow: 0 0 15px var(--phase-color);
+}
+
+.timeline-dot::before {
+    content: "";
+
+    position: absolute;
+    inset: -2px;
+
+    border-radius: 50%;
+
+    border: 1px solid var(--phase-color);
+
+    animation: dotWave 3s ease-out infinite;
+}
+
+@keyframes dotWave {
+
+    0% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+/* CONNECTING LINES */
+
+.timeline-item::before {
+    content: "";
+
+    position: absolute;
+    top: 61px;
+
+    width: 65px;
+    height: 2px;
+
+    background: var(--phase-border);
+}
+
+.timeline-item.left::before {
+    right: 0;
+}
+
+.timeline-item.right::before {
+    left: 0;
+}
+
+/* =====================================
+   ROADMAP CARD DESIGN
+===================================== */
+
+.roadmap-card {
+    position: relative;
+    isolation: isolate;
+
+    padding: 35px;
+
+    border-radius: 25px;
+
+    border: 1px solid var(--phase-border);
+
+    overflow: hidden;
+
+    background: linear-gradient(
+        145deg,
+        rgba(19, 24, 47, 0.97),
+        rgba(7, 10, 25, 0.98)
+    );
+
+    box-shadow: 0 15px 45px
+        rgba(0, 0, 0, 0.30);
+
+    transition:
+        transform 0.4s ease,
+        border-color 0.4s ease,
+        box-shadow 0.4s ease;
+}
+
+.roadmap-card:hover {
+    transform: translateY(-8px);
+
+    border-color: var(--phase-color);
+
+    box-shadow:
+        0 0 35px var(--phase-shadow),
+        0 25px 55px rgba(0, 0, 0, 0.4);
+}
+
+.card-glow {
+    position: absolute;
+
+    top: -90px;
+    right: -75px;
+
+    width: 220px;
+    height: 220px;
+
+    border-radius: 50%;
+
+    background: var(--phase-color);
+
+    filter: blur(85px);
+    opacity: 0.13;
+
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* =====================================
+   PHASE LABEL & STATUS
+===================================== */
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-bottom: 28px;
+}
+
+.phase-label {
+    font-family: 'Orbitron', sans-serif;
+
+    color: var(--phase-color);
+
+    font-size: 14px;
+    font-weight: 800;
+
+    letter-spacing: 2px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    border-radius: 30px;
+
+    padding: 7px 13px;
+
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+
+    color: var(--phase-color);
+
+    border: 1px solid var(--phase-border);
+
+    background: rgba(255, 255, 255, 0.035);
+}
+
+.status-badge span {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: var(--phase-color);
+
+    box-shadow: 0 0 10px var(--phase-color);
+
+    animation: pulseDot 2s infinite;
+}
+
+/* =====================================
+   PROJECT ICONS
+===================================== */
+
+.project-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 75px;
+    height: 75px;
+
+    border-radius: 22px;
+
+    margin-bottom: 25px;
+
+    color: var(--phase-color);
+
+    border: 1px solid var(--phase-border);
+
+    background: rgba(255, 255, 255, 0.035);
+
+    box-shadow: 0 0 20px var(--phase-shadow);
+
+    transition: 0.35s ease;
+}
+
+.project-icon svg {
+    width: 38px;
+    height: 38px;
+}
+
+.roadmap-card:hover .project-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.coin-icon {
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+}
+
+.coin-icon img {
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    filter: drop-shadow(
+        0 0 15px rgba(255, 206, 69, 0.35)
+    );
+
+    animation: coinRotate 8s ease-in-out infinite;
+}
+
+/* =====================================
+   NFT ARTWORK PREVIEW
+===================================== */
+
+.nft-preview {
+    display: flex;
+    align-items: center;
+
+    margin: 10px 0 30px;
+
+    padding-left: 6px;
+}
+
+.nft-preview img {
+    width: clamp(60px, 6vw, 90px);
+    aspect-ratio: 1;
+
+    object-fit: cover;
+
+    border-radius: 16px;
+
+    border: 2px solid #bc78ff;
+
+    box-shadow: 0 0 20px
+        rgba(168, 85, 247, 0.25);
+
+    transition: 0.35s ease;
+}
+
+.nft-preview img:first-child {
+    transform: rotate(-10deg);
+}
+
+.nft-preview img:nth-child(2) {
+    margin-left: -12px;
+    z-index: 2;
+
+    transform: translateY(-8px);
+}
+
+.nft-preview img:last-child {
+    margin-left: -12px;
+
+    transform: rotate(10deg);
+}
+
+.nft-preview img:hover {
+    position: relative;
+    z-index: 5;
+
+    transform: scale(1.18) translateY(-8px);
+}
+
+/* =====================================
+   ROADMAP CARD CONTENT
+===================================== */
+
+.roadmap-card h3 {
+    font-family: 'Orbitron', sans-serif;
+
+    font-size: clamp(18px, 1.8vw, 24px);
+    font-weight: 700;
+
+    color: #ffffff;
+
+    line-height: 1.5;
+
+    margin-bottom: 15px;
+
+    overflow-wrap: anywhere;
+}
+
+.roadmap-card p {
+    color: var(--text);
+
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+
+    margin: 25px 0;
+}
+
+.feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    color: #e0e6f8;
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.feature-item span {
+    color: var(--phase-color);
+    font-weight: 700;
+    font-size: 16px;
+
+    line-height: 1.3;
+}
+
+/* =====================================
+   EXPLORE BUTTON
+===================================== */
+
+.explore-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 12px 23px;
+    margin-top: 5px;
+
+    border-radius: 30px;
+
+    color: var(--phase-color);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    border: 1px solid var(--phase-border);
+
+    background: rgba(255, 255, 255, 0.025);
+
+    transition: 0.35s ease;
+}
+
+.explore-button:hover {
+    color: #040611;
+    background: var(--phase-color);
+
+    transform: translateX(5px);
+
+    box-shadow: 0 0 25px var(--phase-shadow);
+}
+
+/* =====================================
+   STAKING MYSTERY BOX
+===================================== */
+
+.mystery-box {
+    position: relative;
+
+    padding: 20px;
+    margin: 25px 0;
+
+    border-radius: 16px;
+
+    border: 1px dashed var(--phase-border);
+
+    background: rgba(0, 255, 157, 0.045);
+}
+
+.mystery-title {
+    font-family: 'Orbitron', sans-serif;
+
+    color: var(--gold);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+
+    margin-bottom: 10px;
+}
+
+.mystery-box p {
+    font-size: 13px;
+    color: #b6dacf;
+}
+
+/* =====================================
+   SCROLL REVEAL ANIMATION
+===================================== */
+
+.reveal-enabled .timeline-item {
+    opacity: 0;
+
+    transition:
+        opacity 0.8s ease,
+        transform 0.8s ease;
+}
+
+.reveal-enabled .timeline-item.left {
+    transform: translateX(-55px);
+}
+
+.reveal-enabled .timeline-item.right {
+    transform: translateX(55px);
+}
+
+.reveal-enabled .timeline-item.visible,
+.reveal-enabled .timeline-item:focus-within {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* =====================================
+   FUTURE VISION BANNER
+===================================== */
+
+.vision-section {
+    max-width: 1350px;
+    margin: auto;
+
+    padding: 65px 7% 100px;
+}
+
+.vision-card {
+    position: relative;
+    isolation: isolate;
+
+    overflow: hidden;
+
+    text-align: center;
+
+    padding: 75px 30px;
+
+    border-radius: 32px;
+
+    border: 1px solid
+        rgba(168, 85, 247, 0.4);
+
+    background: linear-gradient(
+        135deg,
+        #07192d,
+        #130e2b,
+        #240d26
+    );
+
+    box-shadow: 0 0 50px
+        rgba(168, 85, 247, 0.12);
+}
+
+.vision-glow {
+    position: absolute;
+
+    top: -180px;
+    left: 50%;
+
+    width: 600px;
+    height: 400px;
+
+    transform: translateX(-50%);
+
+    border-radius: 50%;
+
+    background: rgba(168, 85, 247, 0.25);
+
+    filter: blur(110px);
+
+    z-index: -1;
+    pointer-events: none;
+}
+
+.vision-logo {
+    width: 110px;
+    height: 110px;
+
+    margin: 0 auto 28px;
+}
+
+.vision-logo img {
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    filter: drop-shadow(
+        0 0 25px rgba(255, 206, 69, 0.4)
+    );
+
+    animation: coinRotate 8s ease-in-out infinite;
+}
+
+.vision-tag {
+    color: var(--cyan);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    letter-spacing: 4px;
+}
+
+.vision-card h2 {
+    font-family: 'Orbitron', sans-serif;
+
+    font-size: clamp(26px, 4vw, 55px);
+    font-weight: 900;
+
+    max-width: 850px;
+
+    margin: 22px auto;
+
+    line-height: 1.35;
+
+    background: linear-gradient(
+        90deg,
+        #00eaff,
+        #ffffff,
+        #c084fc,
+        #ff65bb,
+        #00eaff
+    );
+
+    background-size: 250% auto;
+
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    animation: textShine 8s linear infinite;
+}
+
+.vision-card p {
+    color: var(--text);
+
+    font-size: 17px;
+    line-height: 1.9;
+
+    margin-bottom: 30px;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+footer {
+    padding: 45px 20px;
+
+    text-align: center;
+
+    background: #040611;
+
+    border-top: 1px solid var(--border);
+}
+
+.footer-brand {
+    font-family: 'Orbitron', sans-serif;
+
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 4px;
+
+    color: var(--cyan);
+}
+
+footer p {
+    color: var(--text);
+
+    font-size: 13px;
+    letter-spacing: 1px;
+
+    margin: 12px 0;
+}
+
+footer a {
+    color: #c084fc;
+    font-size: 15px;
+}
+
+footer .copyright {
+    margin-top: 25px;
+    font-size: 12px;
+    color: #858899;
+}
+
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
+
+@media (max-width: 1000px) {
+
+    .roadmap-section {
+        padding: 60px 4%;
+    }
+
+    .timeline-item.left {
+        padding-right: 40px;
+    }
+
+    .timeline-item.right {
+        padding-left: 40px;
+    }
+
+    .timeline-item::before {
+        width: 40px;
+    }
+
+    .roadmap-card {
+        padding: 25px;
+    }
+
+    .phase-label {
+        font-size: 12px;
+    }
+
+    .status-badge {
+        font-size: 9px;
+        padding: 6px 10px;
+    }
+
+}
+
+/* =====================================
+   MOBILE TIMELINE
+===================================== */
+
+@media (max-width: 768px) {
+
+    .hero {
+        min-height: auto;
+
+        padding: 65px 18px 45px;
+    }
+
+    .hero-subtitle {
+        font-size: 11px;
+        letter-spacing: 3px;
+        line-height: 1.8;
+    }
+
+    .hero h1 {
+        font-size: clamp(30px, 7.5vw, 58px);
+    }
+
+    .hero h2 {
+        font-size: 18px;
+        line-height: 1.6;
+    }
+
+    .hero-description {
+        font-size: 14px;
+    }
+
+    .hero-orbit {
+        width: 180px;
+        height: 180px;
+        margin-top: 40px;
+    }
+
+    .orbit-core {
+        width: 85px;
+        height: 85px;
+    }
+
+    .roadmap-section {
+        padding: 45px 16px;
+    }
+
+    .section-heading {
+        margin-bottom: 50px;
+    }
+
+    .section-heading span {
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .section-heading h2 {
+        font-size: 26px;
+    }
+
+    .section-heading p {
+        font-size: 13px;
+    }
+
+    .timeline {
+        padding: 20px 0;
+    }
+
+    .timeline-line {
+        left: 13px;
+    }
+
+    .timeline-item,
+    .timeline-item.left,
+    .timeline-item.right {
+        width: 100%;
+
+        margin-left: 0;
+        margin-right: 0;
+
+        padding-left: 45px;
+        padding-right: 0;
+
+        margin-bottom: 35px;
+    }
+
+    .timeline-item::before,
+    .timeline-item.left::before,
+    .timeline-item.right::before {
+        left: 13px;
+        right: auto;
+
+        top: 42px;
+
+        width: 32px;
+    }
+
+    .timeline-dot,
+    .left .timeline-dot,
+    .right .timeline-dot {
+        left: 2px;
+        right: auto;
+
+        top: 32px;
+
+        width: 22px;
+        height: 22px;
+    }
+
+    .timeline-dot span {
+        width: 9px;
+        height: 9px;
+    }
+
+    .roadmap-card {
+        padding: 23px 18px;
+        border-radius: 20px;
+    }
+
+    .card-top {
+        gap: 10px;
+        margin-bottom: 23px;
+    }
+
+    .phase-label {
+        font-size: 11px;
+        letter-spacing: 1px;
+    }
+
+    .status-badge {
+        font-size: 9px;
+        padding: 6px 10px;
+        letter-spacing: 0.3px;
+    }
+
+    .project-icon {
+        width: 60px;
+        height: 60px;
+
+        border-radius: 17px;
+
+        margin-bottom: 20px;
+    }
+
+    .project-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .coin-icon {
+        border-radius: 50%;
+    }
+
+    .roadmap-card h3 {
+        font-size: 17px;
+    }
+
+    .roadmap-card p {
+        font-size: 13px;
+    }
+
+    .feature-list {
+        margin: 20px 0;
+        gap: 10px;
+    }
+
+    .feature-item {
+        font-size: 12px;
+        gap: 9px;
+    }
+
+    .feature-item span {
+        font-size: 14px;
+    }
+
+    .explore-button {
+        font-size: 12px;
+        padding: 11px 17px;
+    }
+
+    .nft-preview img {
+        width: min(31%, 75px);
+        border-radius: 12px;
+    }
+
+    .mystery-box {
+        padding: 15px;
+    }
+
+    .mystery-title {
+        font-size: 10px;
+        line-height: 1.6;
+    }
+
+    .reveal-enabled .timeline-item.left,
+    .reveal-enabled .timeline-item.right {
+        transform: translateY(35px);
+    }
+
+    .reveal-enabled .timeline-item.visible,
+    .reveal-enabled .timeline-item:focus-within {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .vision-section {
+        padding: 40px 16px 65px;
+    }
+
+    .vision-card {
+        padding: 45px 18px;
+        border-radius: 22px;
+    }
+
+    .vision-logo {
+        width: 85px;
+        height: 85px;
+    }
+
+    .vision-tag {
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .vision-card h2 {
+        font-size: 24px;
+    }
+
+    .vision-card p {
+        font-size: 14px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 14px 15px;
+    }
+
+    .brand {
+        gap: 7px;
+    }
+
+    .brand img {
+        width: 36px;
+        height: 36px;
+    }
+
+    .brand span {
+        font-size: 16px;
+        letter-spacing: 1px;
+    }
+
+    .back-button {
+        padding: 9px 13px;
+        font-size: 11px;
+    }
+
+    .hero-tag {
+        font-size: 10px;
+        padding: 9px 15px;
+        letter-spacing: 1.5px;
+    }
+
+    .primary-button {
+        font-size: 13px;
+        padding: 13px 23px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .hero h1 {
+        font-size: 26px;
+    }
+
+    .roadmap-card {
+        padding: 20px 14px;
+    }
+
+    .roadmap-card h3 {
+        font-size: 15px;
+    }
+
+    .timeline-item.left,
+    .timeline-item.right {
+        padding-left: 37px;
+    }
+
+    .timeline-item::before {
+        width: 24px;
+    }
+
+    .vision-card h2 {
+        font-size: 20px;
+    }
+
+}
+
+/* =====================================
+   ACCESSIBILITY
+===================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal-enabled .timeline-item {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+}
+
+/* =====================================
+   END OF ULTRON ROADMAP CSS
+===================================== */
+
+/* =====================================
+   ACTIVE ROADMAP PHASE EFFECT
+===================================== */
+
+.timeline-item.active-phase .roadmap-card {
+    border-color: var(--phase-color);
+
+    box-shadow:
+        0 0 25px var(--phase-shadow),
+        0 0 50px var(--phase-shadow),
+        0 20px 45px rgba(0, 0, 0, 0.35);
+}
+
+.timeline-item.active-phase .timeline-dot {
+    border-color: var(--phase-color);
+
+    box-shadow:
+        0 0 15px var(--phase-color),
+        0 0 30px var(--phase-shadow);
+}
+
+.timeline-item.active-phase .timeline-dot span {
+    transform: scale(1.2);
+
+    box-shadow:
+        0 0 18px var(--phase-color),
+        0 0 30px var(--phase-color);
+}
+
+.timeline-item.active-phase::before {
+    background: var(--phase-color);
+
+    box-shadow: 0 0 10px var(--phase-shadow);
+}
+
+.timeline-item.active-phase .project-icon {
+    box-shadow:
+        0 0 25px var(--phase-shadow),
+        inset 0 0 15px var(--phase-shadow);
+}
+
+.timeline-item.active-phase .phase-label {
+    text-shadow: 0 0 15px var(--phase-shadow);
+}
+
+.timeline-dot,
+.timeline-dot span,
+.timeline-item::before {
+    transition:
+        background 0.4s ease,
+        box-shadow 0.4s ease,
+        transform 0.4s ease;
+}
+
+.timeline-item.active-phase .card-glow {
+    opacity: 0.22;
+}
+
+.card-glow {
+    transition: opacity 0.5s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .timeline-dot,
+    .timeline-dot span,
+    .timeline-item::before,
+    .card-glow {
+        transition: none;
+    }
+
+}
+
+/* ACTIVE PHASE EFFECT END */

@@ -55,14 +55,14 @@ if (units < 5n) {
             if (!/^0x[0-9a-f]{40}$/.test(address)) {
             return res.status(400).json({
             success: false,
-            message: "Invalid test wallet address"
+            message: "Invalid wallet address"
              });
             }
 
         if (!/^0x[0-9a-f]{64}$/.test(hash)) {
         return res.status(400).json({
         success: false,
-        message: "Invalid test transaction hash"
+        message: "Invalid transaction hash"
            });
              }
 

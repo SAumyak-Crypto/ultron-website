@@ -5423,7 +5423,7 @@ ultronDepositForm.addEventListener(
 ) {
 
     setUltronDepositMessage(
-        "Enter valid test wallet address and transaction hash."
+        "Enter a valid wallet address and transaction hash."
     );
 
     return;
