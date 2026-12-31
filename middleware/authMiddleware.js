@@ -152,22 +152,28 @@ async function requireAdmin(req, res, next) {
    const isProduction =
     process.env.NODE_ENV === "production";
 
-const isLocalRequest =
+   const isLocalRequest =
     ["127.0.0.1", "::1", "::ffff:127.0.0.1"]
         .includes(req.ip);
 
-const adminAccessEnabled = isProduction
+  const directAdminEnabled =
+    process.env.ENABLE_DIRECT_ADMIN === "true";
+
+   const adminAccessEnabled = isProduction
     ? process.env.ENABLE_PRODUCTION_ADMIN === "true" &&
-      isLocalRequest
+      (
+          isLocalRequest ||
+          (directAdminEnabled && req.secure)
+      )
     : process.env.ENABLE_TEST_ADMIN === "true" &&
       isLocalRequest;
 
-if (!adminAccessEnabled) {
-    return res.status(403).json({
-        success: false,
-        message: "Admin access disabled"
-    });
-}
+    if (!adminAccessEnabled) {
+        return res.status(403).json({
+            success: false,
+            message: "Admin access disabled"
+        });
+    }
 
     try {
 
