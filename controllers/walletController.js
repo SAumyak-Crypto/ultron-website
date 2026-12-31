@@ -221,13 +221,44 @@ async function getWalletTransactions(req, res) {
             is_simulation: true
         }));
 
-        return res.json({
-            success: true,
-            is_simulation: true,
-            notice: "Simulation only - No real funds",
-            total_returned: transactions.length,
-            transactions
-        });
+        // MEMBER TRANSACTION SUMMARY
+
+let transactionSummary = null;
+
+  if (!walletType) {
+
+    const {
+        data: summaryData,
+        error: summaryError
+    } = await supabaseAdmin.rpc(
+        "get_member_transaction_summary",
+        {
+            p_user_id: userId
+        }
+    );
+
+    if (summaryError) {
+
+        console.error(
+            "Transaction summary retrieval failed",
+            summaryError.code
+        );
+
+    } else {
+
+        transactionSummary = summaryData;
+
+    }
+    }
+
+   return res.json({
+       success: true,
+       is_simulation: true,
+       notice: "Simulation only - No real funds",
+       total_returned: transactions.length,
+       summary: transactionSummary,
+       transactions
+ });
 
     } catch (error) {
         console.error("Wallet transaction retrieval failed");
@@ -543,10 +574,104 @@ async function getIncomeAnalytics(req, res) {
 // CONTROLLER EXPORTS
 // ==========================================
 
+// PULSE INCOME DASHBOARD
+
+async function getPulseDetails(req, res) {
+
+    try {
+
+        const { data, error } = await supabaseAdmin.rpc(
+            "get_member_pulse_details",
+            {
+                p_user_id: req.member.id
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || data.is_simulation !== true) {
+            throw new Error("Pulse data unavailable");
+        }
+
+        return res.json({
+            success: true,
+            member_id: req.member.member_id,
+            currency: "USDT",
+            is_simulation: true,
+            eligible_deposit: data.eligible_deposit,
+            weekly_rate: data.weekly_rate,
+            estimated_credit: data.estimated_credit,
+            lifetime_income: data.lifetime_income,
+            wallet_balance: data.wallet_balance,
+            income_week: data.income_week
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Pulse dashboard retrieval failed",
+            error.code || "PULSE_ERROR"
+        );
+
+        return res.status(503).json({
+            success: false,
+            message: "Pulse service unavailable"
+        });
+    }
+}
+
+// MEMBER INCOME WALLET DETAILS
+
+async function getIncomeWalletDetails(req, res) {
+
+    try {
+
+        const { data, error } = await supabaseAdmin.rpc(
+            "get_member_income_wallet_details",
+            {
+                p_user_id: req.member.id
+            }
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        if (!data || typeof data !== "object") {
+            throw new Error("Income details unavailable");
+        }
+
+        return res.json({
+            success: true,
+            member_id: req.member.member_id,
+            currency: "USDT",
+            is_simulation: true,
+            wallets: data
+        });
+
+    } catch (error) {
+
+        console.error(
+            "Income wallet details failed",
+            error.code || "INCOME_WALLET_ERROR"
+        );
+
+        return res.status(503).json({
+            success: false,
+            message: "Income details unavailable"
+        });
+
+    }
+}
+
 module.exports = {
     getWalletBalances,
     getWalletTransactions,
     transferWalletIncome,
     getIncomeCap,
-    getIncomeAnalytics
+    getIncomeAnalytics,
+    getPulseDetails,
+    getIncomeWalletDetails
 };

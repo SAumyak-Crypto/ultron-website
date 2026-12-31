@@ -1140,6 +1140,7 @@ const portalPageTitles = {
     transfer: "Wallet Transfer",
     withdrawal: "Withdrawal",
     transactions: "Transaction History",
+    "project-wallet": "Project Wallet",
     profile: "My Profile",
     support: "Support Center"
 
@@ -1225,12 +1226,23 @@ function openDashboardPage(page) {
 
     });
 
-    if (page === "income") {
-    loadUltronIncomeHistory();
-}
+   if (page === "income") {
 
+    loadUltronIncomeHistory();
+
+    loadPulseDetails();
+
+    loadIncomeWalletDetails();
+
+    loadUltronIncomeCap();
+
+   }
     if (page === "transactions") {
     loadUltronTransactions();
+}
+
+if (page === "project-wallet") {
+    loadProjectWallet();
 }
 
     if (page === "deposit") {
@@ -4948,18 +4960,13 @@ function renderUltronWallets() {
             amount
         );
 
-        setUltronWalletText(
-            `#page-income .${card}-card .income-detail-row h2`,
-            amount
-        );
-    });
+        // INDIVIDUAL INCOME WALLET BALANCE
 
-    // Lifetime income is not implemented yet.
-
-    setUltronWalletText(
-        "#dashboard-home .total-card h2",
-        "—"
-    );
+          setUltronWalletText(
+          `#${card}-wallet-balance`,
+           amount
+         );
+       });
 
     renderUltronTransferBalance();
 
@@ -5070,11 +5077,39 @@ function showUltronTransactionMessage(message) {
 
 // LOAD TRANSACTION HISTORY
 
+// MEMBER TRANSACTION SUMMARY
+
+function renderTransactionSummary(summary = null) {
+
+    const fields = {
+        "transaction-total-count": "total_transactions",
+        "transaction-completed-count": "completed",
+        "transaction-pending-count": "pending",
+        "transaction-rejected-count": "rejected"
+    };
+
+    for (const [id, key] of Object.entries(fields)) {
+
+        const element = document.getElementById(id);
+
+        if (!element) continue;
+
+        const value = summary?.[key];
+
+        element.textContent =
+            Number.isSafeInteger(value) && value >= 0
+                ? value.toLocaleString("en-IN")
+                : "—";
+    }
+}
+
 async function loadUltronTransactions() {
     if (!memberAccessToken) return;
 
     const token = memberAccessToken;
     const requestId = ++ultronTransactionRequest;
+
+    renderTransactionSummary();
 
     showUltronTransactionMessage(
         "Loading transactions..."
@@ -5114,6 +5149,8 @@ async function loadUltronTransactions() {
         if (!body) return;
 
         body.replaceChildren();
+
+        renderTransactionSummary(data.summary);
 
         if (data.transactions.length === 0) {
             showUltronTransactionMessage(
@@ -5179,9 +5216,14 @@ async function loadUltronTransactions() {
 function clearUltronWallets() {
 
     clearUltronIncomeHistory();
+    clearPulseDetails();
+    clearIncomeWalletDetails();
+    clearProjectWallet();
 
     ultronWalletRequest++;
     ultronTransactionRequest++;
+
+    renderTransactionSummary();
 
     ultronWalletData.clear();
 
@@ -5204,8 +5246,6 @@ document.getElementById(
 );
 
 // INITIALIZE WALLET DISPLAY
-
-clearUltronWallets();
 
 console.log("ULTRON V14 Wallet Integration Ready");
 
@@ -10396,6 +10436,11 @@ function clearUltronIncomeCap() {
 
     ultronCapRequest++;
 
+    setUltronWalletText(
+    "#dashboard-home .total-card h2, #income-total-lifetime",
+    "—"
+     );
+
     const ids = [
         "cap-total-deposit",
         "cap-maximum-income",
@@ -10510,6 +10555,15 @@ async function loadUltronIncomeCap() {
         document.getElementById(
             "cap-lifetime-income"
         ).textContent = format(lifetime);
+
+        // MAIN DASHBOARD TOTAL INCOME
+
+        setUltronWalletText(
+            "#dashboard-home .total-card h2, #income-total-lifetime",
+        formatUltronUSDT(lifetime)
+        );
+
+        updateBalanceVisibility();
 
         document.getElementById(
             "cap-remaining-income"
@@ -11005,3 +11059,429 @@ async function loadUltronIncomeHistory() {
 
 document.getElementById("income-filter")
     ?.addEventListener("change", loadUltronIncomeHistory);
+
+// PULSE INCOME DASHBOARD
+
+let pulseDetailsRequest = 0;
+
+function clearPulseDetails() {
+
+    pulseDetailsRequest++;
+
+    const ids = [
+        "pulse-eligible-deposit",
+        "pulse-weekly-rate",
+        "pulse-estimated-income",
+        "pulse-lifetime-income",
+        "pulse-wallet-balance"
+    ];
+
+    ids.forEach(id => {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = "—";
+            element.removeAttribute("data-original-value");
+        }
+    });
+}
+
+async function loadPulseDetails() {
+
+    if (!memberAccessToken) return;
+
+    const token = memberAccessToken;
+    const requestId = ++pulseDetailsRequest;
+
+    try {
+
+        const response = await fetch(
+            "/api/wallet/pulse-details",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== pulseDetailsRequest
+        ) return;
+
+        if (
+            !response.ok ||
+            !data.success ||
+            data.is_simulation !== true ||
+            data.member_id !== authenticatedMember?.member_id ||
+            data.currency !== "USDT"
+        ) {
+            throw new Error("Invalid Pulse response");
+        }
+
+        const amounts = [
+            data.eligible_deposit,
+            data.estimated_credit,
+            data.lifetime_income,
+            data.wallet_balance
+        ];
+
+        if (amounts.some(value =>
+            value == null ||
+            value === "" ||
+            !Number.isFinite(Number(value)) ||
+            Number(value) < 0
+        )) {
+            throw new Error("Invalid Pulse amount");
+        }
+
+        const rate = Number(data.weekly_rate);
+
+        if (
+            data.weekly_rate == null ||
+            ![0, 2, 2.5, 3].includes(rate)
+        ) {
+            throw new Error("Invalid Pulse rate");
+        }
+
+        setUltronWalletText(
+            "#pulse-eligible-deposit",
+            formatUltronUSDT(data.eligible_deposit)
+        );
+
+        setUltronWalletText(
+            "#pulse-weekly-rate",
+            `${rate}%`
+        );
+
+        setUltronWalletText(
+            "#pulse-estimated-income",
+            formatUltronUSDT(data.estimated_credit)
+        );
+
+        setUltronWalletText(
+            "#pulse-lifetime-income",
+            formatUltronUSDT(data.lifetime_income)
+        );
+
+        setUltronWalletText(
+            "#pulse-wallet-balance",
+            formatUltronUSDT(data.wallet_balance)
+        );
+
+        updateBalanceVisibility();
+
+    } catch (error) {
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== pulseDetailsRequest
+        ) return;
+
+        clearPulseDetails();
+
+        console.error("Pulse details unavailable");
+
+    }
+}
+
+// INDIVIDUAL LIFETIME INCOME
+
+let incomeWalletDetailsRequest = 0;
+
+const incomeWalletDetailTypes = [
+    "IGNITE",
+    "INFINITY",
+    "SYNERGY",
+    "PRESTIGE"
+];
+
+function clearIncomeWalletDetails() {
+
+    incomeWalletDetailsRequest++;
+
+    incomeWalletDetailTypes.forEach(type => {
+
+        const card = type.toLowerCase();
+
+        setUltronWalletText(
+            `#${card}-lifetime-income`,
+            "—"
+        );
+
+    });
+}
+
+async function loadIncomeWalletDetails() {
+
+    clearIncomeWalletDetails();
+
+    if (!memberAccessToken) return;
+
+    const token = memberAccessToken;
+    const requestId = ++incomeWalletDetailsRequest;
+
+    try {
+
+        const response = await fetch(
+            "/api/wallet/income-wallet-details",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== incomeWalletDetailsRequest
+        ) return;
+
+        if (
+            !response.ok ||
+            data.success !== true ||
+            data.is_simulation !== true ||
+            data.member_id !== authenticatedMember?.member_id ||
+            data.currency !== "USDT" ||
+            !data.wallets
+        ) {
+            throw new Error("Invalid income response");
+        }
+
+        incomeWalletDetailTypes.forEach(type => {
+
+            const wallet = data.wallets[type];
+
+            if (!wallet) return;
+
+            const card = type.toLowerCase();
+
+            const lifetime = wallet.lifetime_income;
+
+            if (
+                lifetime == null ||
+                lifetime === "" ||
+                !Number.isFinite(Number(lifetime)) ||
+                Number(lifetime) < 0
+            ) return;
+
+            setUltronWalletText(
+                `#${card}-lifetime-income`,
+                formatUltronUSDT(lifetime)
+            );
+
+        });
+
+        updateBalanceVisibility();
+
+    } catch (error) {
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== incomeWalletDetailsRequest
+        ) return;
+
+        clearIncomeWalletDetails();
+
+        console.error(
+            "Income wallet details unavailable"
+        );
+    }
+}
+
+// ULTRON PROJECT WALLET
+
+let projectWalletImageURL = null;
+let projectWalletAddress = "";
+let projectWalletRequest = 0;
+
+// CLEAR PROJECT WALLET
+
+function clearProjectWallet() {
+
+    projectWalletRequest++;
+
+    projectWalletAddress = "";
+
+    const qr = document.getElementById(
+        "project-wallet-qr"
+    );
+
+    const address = document.getElementById(
+        "project-wallet-address"
+    );
+
+    const copy = document.getElementById(
+        "project-wallet-copy"
+    );
+
+    const message = document.getElementById(
+        "project-wallet-message"
+    );
+
+    if (projectWalletImageURL) {
+        URL.revokeObjectURL(projectWalletImageURL);
+        projectWalletImageURL = null;
+    }
+
+    qr.hidden = true;
+    qr.removeAttribute("src");
+
+    address.textContent = "—";
+    copy.disabled = true;
+    message.textContent = "";
+}
+
+// LOAD PROJECT WALLET
+
+async function loadProjectWallet() {
+
+    clearProjectWallet();
+
+    if (!memberAccessToken) return;
+
+    const token = memberAccessToken;
+    const requestId = ++projectWalletRequest;
+
+    const qr = document.getElementById(
+        "project-wallet-qr"
+    );
+
+    const address = document.getElementById(
+        "project-wallet-address"
+    );
+
+    const copy = document.getElementById(
+        "project-wallet-copy"
+    );
+
+    const message = document.getElementById(
+        "project-wallet-message"
+    );
+
+    address.textContent = "Loading...";
+
+    try {
+
+        const options = {
+            headers: {
+                Authorization: `Bearer ${token}`
+            },
+            cache: "no-store"
+        };
+
+        const [walletResponse, qrResponse] =
+            await Promise.all([
+
+                fetch(
+                    "/api/wallet/project-wallet",
+                    options
+                ),
+
+                fetch(
+                    "/api/wallet/project-wallet-qr",
+                    options
+                )
+
+            ]);
+
+        if (!walletResponse.ok || !qrResponse.ok) {
+            throw new Error("Wallet unavailable");
+        }
+
+        const data = await walletResponse.json();
+        const image = await qrResponse.blob();
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== projectWalletRequest
+        ) return;
+
+        if (
+            data.success !== true ||
+            !/^0x[a-fA-F0-9]{40}$/.test(data.address) ||
+            image.type !== "image/webp" ||
+            image.size === 0
+        ) {
+            throw new Error("Invalid wallet data");
+        }
+
+        projectWalletImageURL =
+            URL.createObjectURL(image);
+
+        qr.src = projectWalletImageURL;
+
+        await qr.decode();
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== projectWalletRequest
+        ) return;
+
+        projectWalletAddress = data.address;
+
+        address.textContent = projectWalletAddress;
+
+        qr.hidden = false;
+        copy.disabled = false;
+
+    } catch (error) {
+
+        if (
+            token !== memberAccessToken ||
+            requestId !== projectWalletRequest
+        ) return;
+
+        clearProjectWallet();
+
+        address.textContent = "Wallet unavailable";
+
+        message.style.color = "#ff5577";
+        message.textContent = "Please try again.";
+
+    }
+}
+
+// COPY PROJECT WALLET ADDRESS
+
+document.getElementById(
+    "project-wallet-copy"
+).addEventListener("click", async () => {
+
+    if (!memberAccessToken || !projectWalletAddress) {
+        return;
+    }
+
+    const message = document.getElementById(
+        "project-wallet-message"
+    );
+
+    try {
+
+        await navigator.clipboard.writeText(
+            projectWalletAddress
+        );
+
+        message.style.color = "#00ff99";
+        message.textContent =
+            "Wallet address copied successfully!";
+
+    } catch {
+
+        message.style.color = "#ff5577";
+        message.textContent =
+            "Please copy the address manually.";
+
+    }
+
+});
+
+// INITIALIZE WALLET SYSTEM
+
+clearUltronWallets();

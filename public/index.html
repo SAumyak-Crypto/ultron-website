@@ -607,6 +607,9 @@
             <button class="dashboard-link"
                 data-page="transactions">Transaction History</button>
 
+                <button class="dashboard-link"
+                data-page="project-wallet">Project Wallet</button>
+
             <button class="dashboard-link"
                 data-page="profile">My Profile</button>
 
@@ -1677,7 +1680,7 @@
 
     <div class="withdrawal-overview">
         <p>Total Lifetime Income</p>
-        <h2>$0.00</h2>
+        <h2 id="income-total-lifetime" data-private-balance>—</h2>
         <small>All Income Categories</small>
     </div>
 
@@ -1695,12 +1698,12 @@
 
             <div class="income-detail-row">
                 <p>Lifetime Income</p>
-                <h2>$0.00</h2>
+                <h2 id="ignite-lifetime-income" data-private-balance>—</h2>
             </div>
 
             <div class="income-detail-row">
                 <p>Wallet Balance</p>
-                <h2>$0.00</h2>
+                <h2 id="ignite-wallet-balance" data-private-balance>—</h2>
             </div>
 
         </div>
@@ -1715,12 +1718,12 @@
 
             <div class="income-detail-row">
                 <p>Lifetime Income</p>
-                <h2>$0.00</h2>
+                <h2 id="infinity-lifetime-income" data-private-balance>—</h2>
             </div>
 
             <div class="income-detail-row">
                 <p>Wallet Balance</p>
-                <h2>$0.00</h2>
+                <h2 id="infinity-wallet-balance" data-private-balance>—</h2>
             </div>
 
         </div>
@@ -1729,19 +1732,38 @@
 
         <div class="income-card pulse-card">
 
-            <div class="income-icon">ϟ</div>
+     <div class="income-icon">&#9889;</div>
 
-            <h3>Pulse Income</h3>
+     <h3>Pulse Income</h3>
 
-            <div class="income-detail-row">
-                <p>Lifetime Income</p>
-                <h2>$0.00</h2>
-            </div>
+      <div class="income-detail-row">
+        <p>Eligible Deposit</p>
+        <h2 id="pulse-eligible-deposit"
+            data-private-balance>—</h2>
+     </div>
 
-            <div class="income-detail-row">
-                <p>Wallet Balance</p>
-                <h2>$0.00</h2>
-            </div>
+      <div class="income-detail-row">
+        <p>Current Weekly Rate</p>
+        <h2 id="pulse-weekly-rate">—</h2>
+      </div>
+
+      <div class="income-detail-row">
+        <p>Estimated Weekly Income</p>
+        <h2 id="pulse-estimated-income"
+            data-private-balance>—</h2>
+      </div>
+
+      <div class="income-detail-row">
+        <p>Lifetime Income</p>
+        <h2 id="pulse-lifetime-income"
+            data-private-balance>—</h2>
+       </div>
+
+      <div class="income-detail-row">
+        <p>Wallet Balance</p>
+        <h2 id="pulse-wallet-balance"
+            data-private-balance>—</h2>
+       </div>
 
         </div>
 
@@ -1755,12 +1777,12 @@
 
             <div class="income-detail-row">
                 <p>Lifetime Income</p>
-                <h2>$0.00</h2>
+                <h2 id="synergy-lifetime-income" data-private-balance>—</h2>
             </div>
 
             <div class="income-detail-row">
                 <p>Wallet Balance</p>
-                <h2>$0.00</h2>
+                <h2 id="synergy-wallet-balance" data-private-balance>—</h2>
             </div>
 
         </div>
@@ -1775,12 +1797,12 @@
 
             <div class="income-detail-row">
                 <p>Lifetime Income</p>
-                <h2>$0.00</h2>
+                <h2 id="prestige-lifetime-income" data-private-balance>—</h2>
             </div>
 
             <div class="income-detail-row">
                 <p>Wallet Balance</p>
-                <h2>$0.00</h2>
+                <h2 id="prestige-wallet-balance" data-private-balance>—</h2>
             </div>
 
         </div>
@@ -2645,6 +2667,69 @@
 
 </div>
 
+<!-- ULTRON PROJECT WALLET PAGE -->
+
+<div class="dashboard-content dashboard-page"
+     id="page-project-wallet" hidden>
+
+    <div class="dashboard-welcome">
+        <h1><span>Project Wallet</span></h1>
+        <p>Official USDT &amp; UTR Deposit Wallet</p>
+    </div>
+
+    <div class="portal-panel project-wallet-panel">
+
+        <h2>ULTRON PROJECT WALLET</h2>
+
+        <div class="project-wallet-network">
+            BNB Smart Chain (BEP-20)
+        </div>
+
+        <div class="project-wallet-tokens">
+            <span>USDT</span>
+            <span>UTR</span>
+        </div>
+
+        <div class="project-wallet-qr">
+            <img
+                id="project-wallet-qr"
+                alt="Project Wallet QR Code"
+                hidden
+            >
+        </div>
+
+        <p>Scan QR Code to Deposit</p>
+
+        <div class="project-wallet-address">
+            <h3>Wallet Address</h3>
+
+            <p id="project-wallet-address">
+                Loading...
+            </p>
+        </div>
+
+        <button
+            type="button"
+            id="project-wallet-copy"
+            class="project-wallet-copy"
+            disabled>
+            Copy Wallet Address
+        </button>
+
+        <p id="project-wallet-message"
+           role="status"></p>
+
+        <div class="project-wallet-notice">
+            Send only USDT or UTR using
+            BNB Smart Chain (BEP-20).
+            Always verify the receiving address
+            before confirming your transaction.
+        </div>
+
+    </div>
+
+</div>
+
 <!-- ULTRON TRANSACTION HISTORY PAGE -->
 
 <div class="dashboard-content dashboard-page"
@@ -2660,41 +2745,40 @@
 
     <!-- TRANSACTION SUMMARY -->
 
-    <div class="income-grid">
+   <div class="income-grid">
 
-        <div class="income-card pulse-card">
+    <div class="income-card pulse-card">
 
-            <div class="income-icon">↻</div>
-            <p>Total Transactions</p>
-            <h2>0</h2>
-
-        </div>
-
-        <div class="income-card synergy-card">
-
-            <div class="income-icon">✓</div>
-            <p>Completed</p>
-            <h2>0</h2>
-
-        </div>
-
-        <div class="income-card ignite-card">
-
-            <div class="income-icon">◷</div>
-            <p>Pending</p>
-            <h2>0</h2>
-
-        </div>
-
-        <div class="income-card total-card">
-
-            <div class="income-icon">×</div>
-            <p>Rejected</p>
-            <h2>0</h2>
-
-        </div>
+        <div class="income-icon">&#8635;</div>
+        <p>Total Transactions</p>
+        <h2 id="transaction-total-count">—</h2>
 
     </div>
+
+    <div class="income-card synergy-card">
+
+        <div class="income-icon">&#10003;</div>
+        <p>Completed</p>
+        <h2 id="transaction-completed-count">—</h2>
+
+    </div>
+
+    <div class="income-card ignite-card">
+
+        <div class="income-icon">&#9719;</div>
+        <p>Pending</p>
+        <h2 id="transaction-pending-count">—</h2>
+
+    </div>
+
+    <div class="income-card total-card">
+
+        <div class="income-icon">&#215;</div>
+        <p>Rejected</p>
+        <h2 id="transaction-rejected-count">—</h2>
+
+    </div>
+   </div>
 
     <!-- TRANSACTION FILTERS -->
 

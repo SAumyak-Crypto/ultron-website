@@ -58,7 +58,7 @@ app.use(
                "'unsafe-inline'",
                "https://fonts.googleapis.com"
              ],
-                imgSrc: ["'self'", "data:"],
+                imgSrc: ["'self'", "data:", "blob:"],
                 connectSrc: ["'self'"],
                 fontSrc: [
                 "'self'",
